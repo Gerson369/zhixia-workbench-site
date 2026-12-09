@@ -1,6 +1,6 @@
 import { parseDirectMcpImport, summarizeDirectConnector } from './direct-mcp.mjs';
 import { appRelease } from './firmware-release.mjs';
-import { openRobotUsb, UsbError } from './usb.mjs?v=usb-setup-access-1';
+import { openRobotUsb, UsbError } from './usb.mjs?v=usb-setup-access-2';
 
 const byId = id => document.getElementById(id);
 const filters = [{ usbVendorId: 0x303a, usbProductId: 0x1001 }];
@@ -72,6 +72,7 @@ const mirrorReconnect = 'USB 画面已断开。请点「连接机器人」重试
 const usbLost = 'USB 已断开。如果机身刚回到主页，请等它稳定，再点「连接机器人」。';
 const allowSetup = '搜索或更换 Wi‑Fi、配置连接器前，请在机身「设置 → 林知夏 → 屏幕镜像」点「允许网页配置」，再检查授权。';
 const setupExpired = '机身授权已结束。' + allowSetup;
+const setupUnverified = '未能确认机身授权，已清空待提交资料。请重新检查授权。';
 const scanInterruption = '搜索附近网络时，机器人当前的 Wi‑Fi 可能短暂断开，搜索后会恢复。';
 const setupAccessPollMs = 10000;
 const firmwareAvailability = appRelease?.status === 'released'
@@ -497,9 +498,11 @@ async function pollSetupAccess() {
   const client = usb, run = epoch;
   const current = () => run === epoch && client === usb;
   const operation = client.request('access', { session }, 1500).then(grant => {
-    if (current() && validSetupGrant(grant)) observeSetupGrant(grant);
+    if (!current()) return;
+    if (validSetupGrant(grant)) observeSetupGrant(grant);
+    else revokeSetup(setupUnverified);
   }, error => {
-    if (current() && error?.message === 'locked') revokeSetup(setupExpired);
+    if (current()) revokeSetup(error?.message === 'locked' ? setupExpired : setupUnverified);
   });
   usbBackground = operation;
   try {
@@ -551,7 +554,7 @@ async function checkSetupAccess() {
     scheduleSetupAccess();
   } catch (error) {
     if (run !== epoch || client !== usb) return;
-    revokeSetup(error?.message === 'locked' ? setupExpired : '未能确认网页配置授权。请重新检查。');
+    revokeSetup(error?.message === 'locked' ? setupExpired : setupUnverified);
   } finally {
     if (run === epoch && client === usb) { busy = false; setControls(); if (screenSupported) scheduleScreen(0); }
   }
