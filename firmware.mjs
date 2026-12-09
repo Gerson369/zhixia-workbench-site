@@ -1,5 +1,5 @@
 import { appRelease } from './firmware-release.mjs';
-import { prepareAppUpdate } from './flash-update.mjs';
+import { prepareAppUpdate } from './flash-update.mjs?v=setup-guide-1';
 import { openFlashUsb, robotUsbFilters } from './flash-usb.mjs';
 import { openRobotUsb } from './usb.mjs';
 import { verifyUpdateImage } from './verify-app-update.mjs';
@@ -19,7 +19,9 @@ const serial = navigator.serial;
 const supported = Boolean(isSecureContext && serial);
 const localPreview = appRelease?.status === 'hardware-test-only';
 const loopback = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
-const available = supported && Boolean(appRelease && (appRelease.status === 'released' || (localPreview && loopback)));
+const offered = appRelease?.status === 'released' || (localPreview && loopback);
+const available = supported && offered;
+const bootHint = '若设备未回应，请在机身开启屏幕镜像或电脑配置后再核对。';
 
 let connection;
 let romPort;
@@ -68,10 +70,10 @@ if (available) {
   details.textContent = (localPreview ? '仅用于本机真机验收。' : '') +
     '适用版本 ' + appRelease.from.version + ' → ' + appRelease.to.version + '。请插好数据线。';
   show('连接后先检查机身，确认兼容才会开放更新。');
-} else if (!supported) {
+} else if (offered) {
   show('请使用桌面版 Chrome 或 Edge 打开 HTTPS 工作台。', 'warning');
 } else {
-  show('当前没有可安装的固件。原厂新机的首次安装在真机验收后开放。');
+  show('当前没有可从本站下载和安装的固件。');
 }
 controls();
 
@@ -143,7 +145,7 @@ async function writeFirmware(restoring) {
     } else {
       state = 'boot';
       show('固件写入并回读成功。' + (autoReset ? '重启后' : '请用机身按键重启，再') +
-        '打开「设置 → 小伴 → MCP / 电脑工具」，然后核对启动版本。');
+        '点击「核对启动后的版本」。' + bootHint);
     }
   } catch (error) {
     if (state === 'ready') state = transaction.recoveryAvailable() ? 'recovery' : 'waiting';
@@ -164,17 +166,21 @@ async function confirmBoot() {
   busy = true;
   controls();
   let client;
+  let mirrorSession;
   try {
     const port = await serial.requestPort({ filters: robotUsbFilters });
     client = await openRobotUsb(port, () => {});
-    transaction.confirmBoot(await client.request('info', {}));
+    const info = await client.request('info', {});
+    transaction.confirmBoot(info);
+    if (info.mode === 'mirror') mirrorSession = info.session;
     state = 'done';
-    show('已从同一台机器人确认 ' + transaction.version + ' 正常启动。现在可以返回工作台配置连接器。', 'ok');
+    show('已从同一台机器人确认 ' + transaction.version + ' 正常启动。现在可以返回工作台查看机身支持的功能。', 'ok');
   } catch (error) {
     show(error.name === 'NotFoundError' ? '未选择 USB 设备。' :
-      '还没有确认新版本启动。请在机身打开「设置 → 小伴 → MCP / 电脑工具」后再核对。', 'warning');
+      '还没有确认新版本启动。' + bootHint, 'warning');
   } finally {
-    await client?.close();
+    if (mirrorSession) await client.closeGracefully(mirrorSession);
+    else await client?.close();
     busy = false;
     controls();
   }

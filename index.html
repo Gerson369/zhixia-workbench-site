@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <title>知夏工作台 · 桌面机器人配置</title>
-  <link rel="stylesheet" href="./workbench.css?v=device-overview-1">
-  <script type="module" src="./workbench.mjs?v=device-overview-1"></script>
+  <link rel="stylesheet" href="./workbench.css?v=setup-guide-1">
+  <script type="module" src="./workbench.mjs?v=setup-guide-1"></script>
 </head>
 <body>
   <main class="workbench dashboard">
@@ -19,7 +19,7 @@
         <a href="#connect">设备连接</a>
         <a href="#connectors">连接器</a>
         <a href="#wifi">Wi-Fi</a>
-        <a href="./firmware.html">固件更新</a>
+        <a href="./firmware.html">固件与兼容性</a>
       </nav>
     </header>
 
@@ -27,18 +27,41 @@
       <div class="panel-title">
         <div>
           <h2 id="device-heading">设备连接</h2>
-          <p>用 USB 数据线接上机器人。首次连接需在浏览器中选择设备并允许访问。已授权且固件支持自动镜像时，重新打开页面或插线即可看到画面。</p>
+          <p>适用于已安装兼容固件的 StackChan 机器人。</p>
         </div>
-        <button id="connect-button" type="button" class="primary">连接机器人</button>
+        <div class="connection-actions">
+          <button id="connect-button" type="button" class="primary">连接机器人</button>
+          <button id="refresh-button" type="button" class="quiet" disabled hidden>重新读取设备</button>
+          <button id="disconnect-button" type="button" class="quiet" hidden>断开 USB</button>
+        </div>
       </div>
-      <p id="connection-status" class="feedback" role="status">等待连接机器人。</p>
+      <p id="connection-status" class="feedback" role="status">用 USB 数据线接上已开机的机器人，再点击「连接机器人」。</p>
       <dl class="device-facts" id="device-facts" hidden>
         <div><dt>当前固件</dt><dd id="connected-version">—</dd></div>
         <div><dt>连接方式</dt><dd>USB 数据线</dd></div>
         <div><dt>工具运行方式</dt><dd id="connected-mode">尚未读取</dd></div>
         <div><dt>本次连接支持</dt><dd id="connected-capabilities">尚未读取</dd></div>
       </dl>
-      <button id="disconnect-button" type="button" class="quiet" hidden>断开并清空表单</button>
+      <p id="connection-next" class="secondary operation-status"></p>
+      <details class="setup-guide" id="setup-guide" open>
+        <summary>首次使用或连不上？</summary>
+        <div class="guide-paths">
+          <div>
+            <h3>已装知夏固件</h3>
+            <ol>
+              <li>打开机器人，用能传数据的 USB 线连接电脑。</li>
+              <li>用电脑版 Chrome 或 Edge 打开工作台，点「连接机器人」，在浏览器弹窗中选中设备。</li>
+              <li>连上后查看机身状态。网页会显示这台设备可用的操作。</li>
+            </ol>
+          </div>
+          <div>
+            <h3>刚拆箱的原厂新机</h3>
+            <p>网页首装暂未开放。可以先按 M5Stack 原厂说明完成开机和原厂设置。</p>
+            <p><a class="back-link" href="https://docs.m5stack.com/zh_CN/StackChan" target="_blank" rel="noopener noreferrer">查看原厂使用说明 ↗</a></p>
+          </div>
+        </div>
+        <p class="secondary">浏览器列表没有设备时，先换一根能传数据的线或换一个 USB 接口。提示端口被占用时，关闭其他打开同一台机器人的网页或工具，再连接一次。</p>
+      </details>
     </section>
 
     <div class="dashboard-body">
@@ -62,7 +85,6 @@
               <h2 id="connector-heading">机器人上的连接器</h2>
               <span class="readout-count" id="connector-count" hidden></span>
             </div>
-            <button id="refresh-button" type="button" class="quiet" disabled hidden>重新读取</button>
           </div>
           <p id="saved-empty" class="feedback" role="status">等待连接机器人，尚未读取配置。</p>
           <ul class="saved-connectors" id="saved-connectors"></ul>
@@ -75,7 +97,8 @@
                 <a href="https://ai.kairusi.com/" target="_blank" rel="noopener noreferrer">易效能 ↗</a>
               </div>
               <label for="connector-text">服务方给出的连接配置</label>
-              <textarea id="connector-text" rows="4" maxlength="16384" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="粘贴完整的 MCP 配置" disabled></textarea>
+              <textarea id="connector-text" rows="4" maxlength="16384" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="粘贴从服务方复制的完整连接配置" aria-describedby="connector-input-help" disabled></textarea>
+              <p class="secondary" id="connector-input-help">如果只看到一个令牌，请先在服务方生成完整连接配置。</p>
               <p id="connector-draft" class="draft" hidden></p>
               <div class="actions">
                 <button id="test-button" type="button" class="secondary-button" disabled>测试直连</button>
@@ -116,10 +139,10 @@
 
         <section class="panel firmware" aria-labelledby="firmware-heading">
           <div class="panel-title">
-            <h2 id="firmware-heading">固件更新</h2>
-            <a href="./firmware.html" class="back-link">查看可用版本</a>
+            <h2 id="firmware-heading">固件与兼容性</h2>
+            <a href="./firmware.html" class="back-link">查看说明</a>
           </div>
-          <p id="firmware-status" class="secondary">更新功能会先检查设备与当前版本。</p>
+          <p id="firmware-status" class="secondary">公开预览暂无可安装的固件。</p>
         </section>
       </div>
     </div>

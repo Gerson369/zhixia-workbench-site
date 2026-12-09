@@ -37,10 +37,11 @@ export async function prepareAppUpdate(release, image, connection, expectedMac) 
     awaitsBoot: () => result === 'update' && !confirmed,
     recoveryAvailable: () => attempted && !confirmed && result !== 'rollback',
     confirmBoot(info) {
-      if (writing || result !== 'update' || info?.protocol !== 1 ||
-          info.mode !== 'direct' || info.firmware !== plan.version || info.device !== plan.device ||
+      const knownMode = info?.mode === 'direct' || (info?.mode === 'mirror' && info.screenMirror === true);
+      if (writing || result !== 'update' || info?.protocol !== 1 || !knownMode ||
+          info.firmware !== plan.version || info.device !== plan.device ||
           typeof info.session !== 'string' || !/^[0-9a-f]{16}$/.test(info.session)) {
-        throw new Error('未确认同一台机器人已启动新版。请在机身打开「MCP / 电脑工具」后再核对。');
+        throw new Error('还未确认同一台机器人已启动新版。');
       }
       confirmed = true;
     },

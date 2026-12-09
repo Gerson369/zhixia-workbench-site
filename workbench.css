@@ -99,6 +99,7 @@ a, button, textarea, input, select { scroll-margin-block: 12px; }
   gap: 8px 12px;
 }
 .panel-title > div { flex: 1 1 240px; min-width: 0; }
+.panel-title > .connection-actions { display: flex; flex: 0 1 auto; flex-wrap: wrap; gap: 8px; }
 .panel-title + .feedback, .panel-title + .secondary { margin-top: 8px; }
 .heading-group { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; }
 .readout-count { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
@@ -149,7 +150,12 @@ button:disabled { color: var(--muted); background: var(--field); border-color: v
 .secondary-button:hover:enabled, .quiet:hover:enabled { background: var(--raised); }
 .quiet { background: transparent; color: inherit; border-color: var(--control-line); }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-#disconnect-button { margin-top: 8px; }
+.setup-guide { margin-top: 8px; border-top: 1px solid var(--line); }
+.setup-guide summary { padding: 8px 0; color: var(--accent); cursor: pointer; font-weight: 650; }
+.guide-paths { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; }
+.guide-paths > div { min-width: 0; padding: 8px; background: var(--raised); border-radius: 4px; }
+.guide-paths h3 { margin: 0; font-size: 14px; }
+.guide-paths ol { margin: 4px 0 0; padding-inline-start: 21px; }
 
 .device-facts {
   display: flex;
@@ -227,10 +233,12 @@ textarea::placeholder { color: var(--muted); }
   .dashboard-body { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .screen-panel { position: static; }
   .screen-stage { max-width: 508px; }
+  .screen-stage:has(img[hidden]) { aspect-ratio: auto; min-height: 90px; }
 }
 
 @media (max-width: 600px) {
   .workbench { padding-inline: 12px; }
   .wifi-fields { grid-template-columns: minmax(0, 1fr); }
+  .guide-paths { grid-template-columns: minmax(0, 1fr); }
   .section-links a, button, :is(input, select, textarea), .config-details summary { min-height: 40px; }
 }

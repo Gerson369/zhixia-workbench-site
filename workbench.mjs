@@ -1,4 +1,5 @@
 import { parseDirectMcpImport, summarizeDirectConnector } from './direct-mcp.mjs';
+import { appRelease } from './firmware-release.mjs';
 import { openRobotUsb, UsbError } from './usb.mjs?v=device-overview-1';
 
 const byId = id => document.getElementById(id);
@@ -6,6 +7,7 @@ const filters = [{ usbVendorId: 0x303a, usbProductId: 0x1001 }];
 const ui = {
   connect: byId('connect-button'), disconnect: byId('disconnect-button'),
   connection: byId('connection-status'), facts: byId('device-facts'),
+  next: byId('connection-next'), guide: byId('setup-guide'),
   version: byId('connected-version'), mode: byId('connected-mode'), firmware: byId('firmware-status'),
   capabilities: byId('connected-capabilities'),
   screen: byId('screen-status'), screenImage: byId('screen-image'), screenEmpty: byId('screen-empty'),
@@ -47,19 +49,23 @@ let draftTimer;
 let screenSupported = false;
 let screenRequiresChecksum = false;
 let screenAutoConnect = false;
-let screenInFlight = false;
+let backgroundFrame = null;
 let screenUrl = null;
 let screenTimer = null;
 let screenFailures = 0;
 let wifiSupported = false;
 let wifiScanSupported = false;
+let wifiConnected = null;
 let directSupported = false;
 let closingPromise = null;
 let hiddenSince = null;
 let manualDisconnect = false;
+let manuallyClosedPort = null;
 const mirrorReauthorize = '旧版镜像会话已结束。如果机身正常，打开「设置 → 林知夏 → 屏幕镜像」，开启一次后再连接。遇到白屏或返回主页，请停止反复开启。';
 const mirrorReconnect = 'USB 画面已断开。请点「连接机器人」重试。';
 const usbLost = 'USB 已断开。如果机身刚回到主页，请等它稳定，再点「连接机器人」。';
+const firmwareAvailability = appRelease?.status === 'released'
+  ? `已发布 ${appRelease.to.version}，更新前请查看适用版本。` : '公开预览暂无可安装的固件。';
 
 function message(element, text, tone = '') {
   element.textContent = text;
@@ -83,9 +89,14 @@ function clearDraft() {
   ui.draft.hidden = true;
 }
 
+function canScanWifi() {
+  return wifiScanSupported && (wifiSupported || wifiConnected !== false);
+}
+
 function setControls() {
   const ready = Boolean(state && usb);
-  const operationBusy = busy || screenInFlight;
+  const operationBusy = busy;
+  ui.connect.hidden = Boolean(session);
   ui.connect.disabled = Boolean(busy || usb || closingPromise || !navigator.serial || !isSecureContext);
   ui.disconnect.hidden = !usb;
   // Screen reads are read-only and can be cancelled immediately by closing USB.
@@ -99,11 +110,12 @@ function setControls() {
   ui.clear.disabled = operationBusy;
   ui.refresh.hidden = !directSupported && !inventorySupported;
   ui.refresh.disabled = operationBusy || !usb || ui.refresh.hidden;
-  ui.screenRefresh.disabled = operationBusy || !usb || !screenSupported;
+  ui.screenRefresh.disabled = operationBusy || !usb || !screenSupported || Boolean(backgroundFrame);
   ui.connectorEditor.hidden = !directSupported;
   ui.wifiEditor.hidden = !wifiSupported;
   ui.wifiScan.hidden = !wifiScanSupported;
-  ui.wifiScan.disabled = operationBusy || !usb || !wifiScanSupported;
+  ui.wifiScan.disabled = operationBusy || !usb || !canScanWifi();
+  ui.wifiScan.title = wifiScanSupported && !canScanWifi() ? '请先在机身连接 Wi‑Fi' : '';
   for (const control of [ui.wifiList, ui.wifiSsid, ui.wifiPassword, ui.wifiClear]) {
     control.disabled = operationBusy || !usb || !wifiSupported;
   }
@@ -172,10 +184,12 @@ function showScreen(frame, run) {
 
 async function refreshScreen(manual = false) {
   if (!usb || !screenSupported || document.hidden) return;
-  if (busy || screenInFlight) { scheduleScreen(250); return; }
+  if (busy || backgroundFrame) { scheduleScreen(250); return; }
   const client = usb;
   const run = epoch;
-  screenInFlight = true;
+  let settle;
+  const currentFrame = new Promise(resolve => { settle = resolve; });
+  backgroundFrame = currentFrame;
   setControls();
   if (manual || !screenUrl) ui.screen.textContent = '正在读取机器人画面…';
   try {
@@ -190,11 +204,11 @@ async function refreshScreen(manual = false) {
     if (run !== epoch || client !== usb) return;
     screenFailures = Math.min(screenFailures + 1, 5);
     if (screenRequiresChecksum && (error?.message === 'invalid' || error?.message === 'locked' ||
-        error?.message === 'disconnected' || screenFailures >= 3)) {
+        error?.message === 'disconnected' || (screenFailures >= 3 && error?.message !== 'screen_unavailable'))) {
       void disconnect(screenAutoConnect ? mirrorReconnect : mirrorReauthorize);
       return;
     }
-    if (!screenRequiresChecksum && screenFailures >= 3) {
+    if (screenFailures >= 3) {
       discardScreenImage();
       ui.screen.textContent = '暂时无法读取实时画面，正在重试。';
       return;
@@ -204,8 +218,9 @@ async function refreshScreen(manual = false) {
       : error?.message === 'timeout' ? '读取画面超时，正在重试。'
         : '读取画面失败，正在重试。';
   } finally {
+    if (backgroundFrame === currentFrame) backgroundFrame = null;
+    settle();
     if (run === epoch && client === usb) {
-      screenInFlight = false;
       setControls();
       scheduleScreen(screenFailures ? Math.min(1000 * (2 ** (screenFailures - 1)), 16000) : 1000);
     }
@@ -221,7 +236,9 @@ function renderSaved() {
   if (connectors) {
     message(ui.empty, state ? '机器人上还没有 MCP 连接器。' : '机器人上还没有保存连接器。');
   } else if (inventoryFailed) {
-    message(ui.empty, '读取失败。请点「重新读取」。', 'warning');
+    message(ui.empty, '读取失败。请点「重新读取设备」。', 'warning');
+  } else if (directSupported) {
+    message(ui.empty, '连接器状态待核对。请点「重新读取设备」。', 'warning');
   } else if (inventorySupported) {
     message(ui.empty, '正在读取机身连接器…');
   } else {
@@ -259,9 +276,16 @@ function plainText(value, maxLength) {
 }
 
 function updateWifiCurrent(wifi) {
+  wifiConnected = wifi.connected;
+  if (!wifi.connected) {
+    ui.wifiResults.replaceChildren();
+    ui.wifiResults.hidden = true;
+    message(ui.wifiStatus, '');
+  }
   message(ui.wifiCurrent, wifi.connected
     ? [wifi.ssid ? `已连接「${wifi.ssid}」` : 'Wi‑Fi 已连接', wifi.ip].filter(Boolean).join(' · ')
-    : '机器人当前未连接 Wi‑Fi。', wifi.connected ? 'ok' : 'warning');
+    : wifiSupported ? '机器人当前未连接 Wi‑Fi，可展开「更换 Wi-Fi」。'
+      : '机器人当前未连接 Wi‑Fi，请先在机身「Wi-Fi 设置」配网。', wifi.connected ? 'ok' : 'warning');
 }
 
 async function readInventory(client, run) {
@@ -290,7 +314,9 @@ async function readInventory(client, run) {
     if (run !== epoch || client !== usb) return;
     inventory = null;
     inventoryFailed = true;
-    message(ui.wifiCurrent, '当前 Wi‑Fi 状态未读到，可点击「重新读取」。', 'warning');
+    wifiConnected = null;
+    ui.mode.textContent = '尚未读取';
+    message(ui.wifiCurrent, '当前 Wi‑Fi 状态未读到，可点击「重新读取设备」。', 'warning');
   }
   renderSaved();
 }
@@ -325,15 +351,17 @@ async function disconnect(text = 'USB 已断开。可重新插线或点击「连
   inventoryFailed = false;
   busy = false;
   writing = false;
-  screenInFlight = false;
+  backgroundFrame = null;
   wifiSupported = false;
   wifiScanSupported = false;
+  wifiConnected = null;
   directSupported = false;
   hiddenSince = null;
   clearWifi();
   ui.connectorEditor.open = false;
   ui.wifiEditor.open = false;
   ui.capabilities.textContent = '';
+  ui.next.textContent = '';
   message(ui.wifiStatus, '');
   message(ui.wifiCurrent, '连接机器人后读取 Wi‑Fi 状态。');
   clearScreen();
@@ -342,7 +370,7 @@ async function disconnect(text = 'USB 已断开。可重新插线或点击「连
   ui.facts.hidden = true;
   ui.version.textContent = '—';
   ui.mode.textContent = '尚未读取';
-  ui.firmware.textContent = '更新功能会先检查设备与当前版本。';
+  ui.firmware.textContent = firmwareAvailability;
   renderSaved();
   message(ui.connection, text, tone);
   if (unconfirmed) {
@@ -363,6 +391,7 @@ async function readCurrent(client, run) {
   const snapshot = readSnapshot(await client.request('read', { session }));
   if (run !== epoch) return;
   state = snapshot;
+  ui.mode.textContent = snapshot.enabled ? '机器人直连' : '直连未启用';
   tested = false;
   renderSaved();
 }
@@ -413,17 +442,22 @@ async function connect(interactive = true) {
     if (!mirrorOnly) await readCurrent(client, run);
     if (run !== epoch) return;
     ui.version.textContent = info.firmware;
-    ui.mode.textContent = mirrorOnly ? '尚未读取' : '机器人直连';
+    if (mirrorOnly) ui.mode.textContent = '尚未读取';
     ui.facts.hidden = false;
-    ui.firmware.textContent = '机身当前版本 ' + info.firmware + '。进行固件更新前，请先断开本页的配置连接。';
+    ui.firmware.textContent = '机身版本 ' + info.firmware + '。' + firmwareAvailability;
     screenSupported = info.screenMirror === true;
     screenRequiresChecksum = mirrorOnly;
     screenAutoConnect = mirrorOnly && info.autoMirror === true;
     wifiSupported = !mirrorOnly && info.wifiSetup === true;
     wifiScanSupported = info.wifiScan === true || wifiSupported;
     inventorySupported = !directSupported && info.inventory === true;
-    ui.capabilities.textContent = [screenSupported && '实时屏幕', (inventorySupported || directSupported) && '连接器',
-      wifiScanSupported && 'Wi‑Fi 搜索'].filter(Boolean).join(' · ');
+    ui.capabilities.textContent = [screenSupported && '实时屏幕',
+      directSupported ? '配置连接器' : inventorySupported && '查看连接器',
+      wifiSupported ? '设置 Wi-Fi' : wifiScanSupported && '搜索 Wi-Fi'].filter(Boolean).join(' · ');
+    ui.next.textContent = directSupported ? '需要新增连接器时，展开「配置连接器」，按提示授权并测试。'
+      : inventorySupported ? '可查看已保存的配置。换网请在机身操作，修改连接器请用本地工作台。'
+        : '本次连接可看实时屏幕。查看机身配置需要支持设备读取的固件。';
+    if (ui.guide.open && !ui.guide.contains(document.activeElement)) ui.guide.open = false;
     message(ui.wifiCurrent, inventorySupported ? '正在读取当前 Wi‑Fi…' : '当前连接暂不能读取机身 Wi‑Fi，可在机器人「Wi‑Fi 设置」查看。');
     message(ui.wifiStatus, wifiSupported ? '可以搜索附近网络，也可以手动填写。' : '');
     ui.screen.textContent = screenSupported
@@ -473,7 +507,7 @@ function clearWifi() {
 }
 
 async function scanWifi() {
-  if (!usb || !wifiScanSupported || busy || screenInFlight) return;
+  if (!usb || !canScanWifi() || busy) return;
   const client = usb, run = epoch;
   busy = true;
   setControls();
@@ -481,6 +515,8 @@ async function scanWifi() {
   ui.wifiResults.hidden = true;
   message(ui.wifiStatus, '机器人正在搜索附近网络…');
   try {
+    if (backgroundFrame) await backgroundFrame;
+    if (run !== epoch || client !== usb) return;
     const result = await client.request('wifi_scan', { session }, 25000);
     if (run !== epoch || client !== usb) return;
     if (!Array.isArray(result?.networks) || result.networks.length > 100) throw new UsbError('invalid');
@@ -517,7 +553,7 @@ async function scanWifi() {
     }
     message(ui.wifiStatus, networks.length
       ? `机器人找到 ${networks.length} 个 Wi‑Fi。${wifiSupported ? '请选择网络。' : '需要换网时，请在机身操作。'}`
-      : '机器人附近未搜到 Wi‑Fi。');
+      : '这次没有搜到附近网络。可重新搜索，也可在机身「Wi-Fi 设置」查看。', networks.length ? '' : 'warning');
   } catch (error) {
     if (run === epoch && client === usb) message(ui.wifiStatus, wifiSupported
       ? '搜索未完成，请重试或手动填写网络名称。'
@@ -528,7 +564,7 @@ async function scanWifi() {
 }
 
 async function connectWifi() {
-  if (!usb || !wifiSupported || busy || screenInFlight) return;
+  if (!usb || !wifiSupported || busy) return;
   const ssid = ui.wifiSsid.value, password = ui.wifiPassword.value;
   const encoder = new TextEncoder();
   if (!ssid || encoder.encode(ssid).length > 32 || /[\u0000-\u001f\u007f]/.test(ssid) ||
@@ -542,6 +578,8 @@ async function connectWifi() {
   setControls();
   message(ui.wifiStatus, '机器人正在连接 Wi-Fi，请稍等…');
   try {
+    if (backgroundFrame) await backgroundFrame;
+    if (run !== epoch || client !== usb) return;
     const result = await client.request('wifi_connect', { session, ssid, password }, 45000);
     if (run !== epoch || client !== usb) return;
     if (result?.connected !== true || result.ssid !== ssid || typeof result.ip !== 'string' || !result.ip) throw new UsbError('unconfirmed');
@@ -597,13 +635,16 @@ function preview(source = ui.input.value) {
 async function testConnection() {
   if (busy || !draft || !state) return;
   const run = epoch;
+  const testedDraft = draft;
   busy = true;
   tested = false;
   setControls();
   message(ui.feedback, '机器人正在通过自己的 Wi‑Fi 测试连接…');
   try {
-    const result = await usb.request('test', { session, connector: draft }, 25000);
-    if (run !== epoch || !draft) return;
+    if (backgroundFrame) await backgroundFrame;
+    if (run !== epoch || draft !== testedDraft) return;
+    const result = await usb.request('test', { session, connector: testedDraft }, 25000);
+    if (run !== epoch || draft !== testedDraft) return;
     if (!Number.isInteger(result?.toolsCount) || result.toolsCount < 1 || result.toolsCount > 65535) {
       throw new UsbError('empty');
     }
@@ -617,21 +658,23 @@ async function testConnection() {
 }
 
 async function refresh() {
-  if (busy || screenInFlight || !usb || !session || (!directSupported && !inventorySupported)) return;
+  if (busy || !usb || !session || (!directSupported && !inventorySupported)) return;
   const run = epoch;
   busy = true;
   setControls();
-  message(ui.feedback, '正在重新读取机身状态…');
+  message(ui.connection, '正在重新读取机身状态…');
   try {
+    if (backgroundFrame) await backgroundFrame;
+    if (run !== epoch) return;
     if (inventorySupported) {
       await readInventory(usb, run);
-      if (run === epoch) message(ui.feedback, inventoryFailed ? '' : '已从机器人重新读取。', inventoryFailed ? '' : 'ok');
+      if (run === epoch) message(ui.connection, inventoryFailed ? 'USB 已连接，部分设备状态未读到。' : '设备状态已更新。', inventoryFailed ? 'warning' : 'ok');
     } else {
       await readCurrent(usb, run);
-      if (run === epoch) message(ui.feedback, '已从机器人读取当前配置。', 'ok');
+      if (run === epoch) message(ui.connection, '设备状态已更新。', 'ok');
     }
   } catch (error) {
-    if (run === epoch) message(ui.feedback, errorMessage(error), 'warning');
+    if (run === epoch) message(ui.connection, errorMessage(error), 'warning');
   } finally {
     if (run === epoch) { busy = false; setControls(); if (screenSupported) scheduleScreen(0); }
   }
@@ -648,6 +691,9 @@ async function mutate(op, fields, expectedName) {
   setControls();
   message(ui.feedback, '正在写入并等待机身回读…');
   try {
+    if (backgroundFrame) await backgroundFrame;
+    if (run !== epoch) return;
+    if (op === 'apply' && draft !== fields.connector) return;
     const snapshot = readSnapshot(await usb.request(op, { session, revision: state.revision, ...fields }, 12000));
     if (run !== epoch) return;
     const saved = snapshot.servers.find(connector => connector.name === expectedName);
@@ -655,6 +701,7 @@ async function mutate(op, fields, expectedName) {
       throw new UsbError('unconfirmed');
     }
     state = snapshot;
+    ui.mode.textContent = snapshot.enabled ? '机器人直连' : '直连未启用';
     clearDraft();
     renderSaved();
     message(ui.feedback, op === 'apply' ? '已同步，机器人可拔线直连。' : '已从机器人删除连接器。', 'ok');
@@ -662,6 +709,7 @@ async function mutate(op, fields, expectedName) {
     if (run !== epoch) return;
     if (['timeout', 'disconnected', 'unconfirmed', 'conflict'].includes(error?.message)) {
       state = null;
+      ui.mode.textContent = '尚未读取';
       clearDraft();
       renderSaved();
       message(ui.feedback, '本次写入待核对。请重新读取机身配置，再决定是否重试。', 'warning');
@@ -675,10 +723,12 @@ async function mutate(op, fields, expectedName) {
 
 ui.connect.addEventListener('click', () => {
   manualDisconnect = false;
+  manuallyClosedPort = null;
   void connect();
 });
 ui.disconnect.addEventListener('click', () => {
   manualDisconnect = true;
+  manuallyClosedPort = usb?.port ?? null;
   void disconnect();
 });
 ui.input.addEventListener('input', () => preview());
@@ -701,12 +751,16 @@ ui.wifiSsid.addEventListener('input', setControls);
 ui.wifiConnect.addEventListener('click', () => void connectWifi());
 ui.wifiClear.addEventListener('click', () => { clearWifi(); setControls(); message(ui.wifiStatus, '已清空输入。'); });
 navigator.serial?.addEventListener('disconnect', event => {
-  if ((event.port ?? event.target) === usb?.port) void disconnect(usbLost, 'warning');
+  const port = event.port ?? event.target;
+  if (port === manuallyClosedPort) {
+    manualDisconnect = false;
+    manuallyClosedPort = null;
+  }
+  if (port === usb?.port) void disconnect(usbLost, 'warning');
 });
 navigator.serial?.addEventListener('connect', async () => {
-  manualDisconnect = false;
   await closingPromise;
-  if (isSecureContext) void connect(false);
+  if (isSecureContext && !manualDisconnect) void connect(false);
 });
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {

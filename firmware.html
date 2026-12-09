@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <title>固件更新 · 知夏工作台</title>
-  <link rel="stylesheet" href="./workbench.css">
-  <script type="module" src="./firmware.mjs"></script>
+  <link rel="stylesheet" href="./workbench.css?v=setup-guide-1">
+  <script type="module" src="./firmware.mjs?v=setup-guide-1"></script>
 </head>
 <body>
   <main class="workbench">
@@ -18,12 +18,12 @@
       <a class="back-link" href="./index.html">返回工作台</a>
     </header>
     <section class="panel firmware" aria-labelledby="update-heading">
-      <h2 id="update-heading">检查兼容版本</h2>
+      <h2 id="update-heading">更新已安装的定制固件</h2>
       <p id="update-details" class="secondary" hidden></p>
       <div id="device-check" class="device-check" hidden>
         <label for="update-device">机器人设备编号</label>
         <input id="update-device" type="text" maxlength="23" autocomplete="off" spellcheck="false" aria-describedby="device-check-help">
-        <p id="device-check-help" class="secondary">在机身打开「设置 → 网络 → 更换 Wi‑Fi → 蓝牙应用」，填写显示的 12 位设备编号。</p>
+        <p id="device-check-help" class="secondary">填写要更新的机器人编号（12 位十六进制字符）。编号必须与通过 USB 选中的设备一致。</p>
       </div>
       <p id="update-status" class="feedback" role="status">正在检查可用的固件…</p>
       <progress id="update-progress" aria-label="固件写入进度" max="100" hidden></progress>
@@ -34,6 +34,11 @@
         <button id="restore-button" class="secondary-button" type="button" hidden>恢复更新前版本</button>
         <button id="cancel-button" class="quiet" type="button" hidden>取消并重启机器人</button>
       </div>
+    </section>
+    <section class="panel" aria-labelledby="factory-heading">
+      <h2 id="factory-heading">原厂新机与出厂恢复</h2>
+      <p>工作台暂未开放原厂新机首次安装。新机配网、原厂账号绑定和恢复出厂固件可查看 M5Stack 官方指南。</p>
+      <a class="back-link" href="https://docs.m5stack.com/zh_CN/StackChan" target="_blank" rel="noopener noreferrer">查看 M5Stack 官方指南 ↗</a>
     </section>
   </main>
 </body>
