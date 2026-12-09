@@ -6,7 +6,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <title>知夏工作台 · 桌面机器人配置</title>
   <link rel="stylesheet" href="./workbench.css">
-  <script type="module" src="./workbench.mjs"></script>
+  <script type="module" src="./workbench.mjs?v=usb-mirror-2"></script>
 </head>
 <body>
   <main class="workbench dashboard">
@@ -31,7 +31,7 @@
         </div>
         <button id="connect-button" type="button" class="primary">连接机器人</button>
       </div>
-      <p id="connection-status" class="feedback" role="status">等待 USB 连接。旧版固件请先在机身的「设置 → 林知夏 → 屏幕镜像」点「开启镜像」。</p>
+      <p id="connection-status" class="feedback" role="status">等待 USB 连接。1.0.70 等旧版固件需在机身「设置 → 林知夏 → 屏幕镜像」临时开启，等不到网页连接时会自动结束。若机身白屏或返回主页，请停止反复开启。</p>
       <dl class="device-facts" id="device-facts" hidden>
         <div><dt>当前固件</dt><dd id="connected-version">—</dd></div>
         <div><dt>连接方式</dt><dd>USB 数据线</dd></div>

@@ -1,5 +1,5 @@
 import { parseDirectMcpImport, summarizeDirectConnector } from './direct-mcp.mjs';
-import { openRobotUsb, UsbError } from './usb.mjs';
+import { openRobotUsb, UsbError } from './usb.mjs?v=usb-mirror-2';
 
 const byId = id => document.getElementById(id);
 const filters = [{ usbVendorId: 0x303a, usbProductId: 0x1001 }];
@@ -50,8 +50,9 @@ let directSupported = false;
 let closingPromise = null;
 let hiddenSince = null;
 let manualDisconnect = false;
-const mirrorReauthorize = '屏幕镜像已断开。请在机器人「设置 → 林知夏 → 屏幕镜像」重新开启，再连接。';
+const mirrorReauthorize = '旧版镜像会话已结束。如果机身正常，打开「设置 → 林知夏 → 屏幕镜像」，开启一次后再连接。遇到白屏或返回主页，请停止反复开启。';
 const mirrorReconnect = 'USB 画面已断开。请点「连接机器人」重试。';
+const usbLost = 'USB 已断开。如果机身刚回到主页，请等它稳定，再点「连接机器人」。';
 
 function message(element, text, tone = '') {
   element.textContent = text;
@@ -243,7 +244,7 @@ function readSnapshot(data) {
   return { revision: data.revision, enabled: data.enabled, servers };
 }
 
-async function disconnect(text = 'USB 已断开。可重新插线或点击「连接机器人」。') {
+async function disconnect(text = 'USB 已断开。可重新插线或点击「连接机器人」。', tone = '') {
   const client = usb;
   const closeSession = !directSupported && session ? session : '';
   const unconfirmed = writing;
@@ -267,7 +268,7 @@ async function disconnect(text = 'USB 已断开。可重新插线或点击「连
   ui.mode.textContent = '尚未读取';
   ui.firmware.textContent = '更新功能会先检查设备与当前版本。';
   renderSaved();
-  message(ui.connection, text);
+  message(ui.connection, text, tone);
   if (unconfirmed) {
     message(ui.feedback, '本次写入待核对。请重新连接并读取机身配置。', 'warning');
   } else {
@@ -306,6 +307,7 @@ async function connect(interactive = true) {
   setControls();
   if (interactive) message(ui.connection, '正在等待 USB 设备…');
   let client;
+  let infoReceived = false;
   try {
     const known = (await navigator.serial.getPorts()).filter(port => {
       const info = port.getInfo();
@@ -317,7 +319,7 @@ async function connect(interactive = true) {
     if (run !== epoch) return;
     message(ui.connection, '已找到 USB 设备，正在连接机器人…');
     client = await openRobotUsb(port, () => {
-      if (usb?.port === port) void disconnect();
+      if (usb?.port === port) void disconnect(usbLost, 'warning');
     });
     if (run !== epoch) { await client.close(); return; }
     usb = client;
@@ -329,6 +331,7 @@ async function connect(interactive = true) {
         !/^[a-zA-Z0-9.+_-]{1,48}$/.test(info.firmware)) {
       throw new UsbError('unsupported');
     }
+    infoReceived = true;
     session = info.session;
     directSupported = !mirrorOnly;
     if (!mirrorOnly) await readCurrent(client, run);
@@ -353,18 +356,25 @@ async function connect(interactive = true) {
     if (screenSupported) scheduleScreen(0);
   } catch (error) {
     if (run !== epoch) return;
-    let hint = errorMessage(error);
-    if (error.name === 'NotFoundError') hint = '没有选择 USB 设备。';
-    else if (error.message === 'timeout') {
-      hint = '电脑已打开 USB 端口，但机身没回应。请确认机身已启动。旧版固件或手动停用过镜像时，请在机身「设置 → 林知夏 → 屏幕镜像」点「开启镜像」，再连接。';
+    if (error.name === 'NotFoundError') {
+      await disconnect('没有选择 USB 设备。', 'warning');
+      return;
+    }
+    let hint = '未能建立 USB 会话。请重新连接机器人。';
+    if (error.message === 'timeout') {
+      hint = infoReceived
+        ? '机器人已回应，但读取连接器配置超时。请重新连接后再读取。'
+        : '电脑已打开 USB 端口，但机器人没有回应。请等机身主页稳定，关闭其他正在占用 USB 的页面或程序后重试。若点「开启镜像」会白屏或返回主页，请停止反复开启并检查固件。';
     } else if (error.message === 'locked') {
-      hint = '机身还保留着上一次 USB 连接。请在机身先点「停止镜像」，再点「开启镜像」，然后回这里重新连接。';
+      hint = '机器人已回应，但当前 USB 会话不可用。请关闭其他设备连接页面后重试。若旧版机身开启镜像时白屏或返回主页，请先检查固件。';
     } else if (error.message === 'unsupported') {
       hint = 'USB 有回应，但当前固件的 USB 功能与工作台不兼容。请核对机身固件版本。';
-    } else if (error.name === 'NetworkError') {
-      hint = '无法打开 USB 端口。请确认数据线可传输，并关闭正在使用端口的程序。';
+    } else if (error.name === 'NetworkError' || error.name === 'InvalidStateError') {
+      hint = '无法打开 USB 端口。请确认使用能传数据的 USB 线，并关闭占用端口的页面或程序。';
+    } else if (error.message === 'disconnected') {
+      hint = usbLost;
     }
-    await disconnect(hint);
+    await disconnect(hint, 'error');
   } finally {
     if (run === epoch) { busy = false; setControls(); if (screenSupported) scheduleScreen(0); }
   }
@@ -583,7 +593,7 @@ ui.wifiSsid.addEventListener('input', setControls);
 ui.wifiConnect.addEventListener('click', () => void connectWifi());
 ui.wifiClear.addEventListener('click', () => { clearWifi(); setControls(); message(ui.wifiStatus, '已清空输入。'); });
 navigator.serial?.addEventListener('disconnect', event => {
-  if ((event.port ?? event.target) === usb?.port) void disconnect();
+  if ((event.port ?? event.target) === usb?.port) void disconnect(usbLost, 'warning');
 });
 navigator.serial?.addEventListener('connect', async () => {
   manualDisconnect = false;

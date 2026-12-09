@@ -96,6 +96,10 @@ export async function openRobotUsb(port, onLost) {
   let reader;
   let writer;
   try {
+    // Chromium on Windows asserts both lines on open. Release RTS first to
+    // avoid the ESP32-S3 reset condition while deasserting DTR.
+    await port.setSignals({ requestToSend: false });
+    await port.setSignals({ dataTerminalReady: false });
     reader = port.readable.getReader();
     writer = port.writable.getWriter();
   } catch {
@@ -107,6 +111,7 @@ export async function openRobotUsb(port, onLost) {
   let pending = null;
   let pendingSettled = Promise.resolve();
   let closed = false;
+  let lost = false;
   let closePromise;
 
   function rejectPending(code) {
@@ -143,12 +148,14 @@ export async function openRobotUsb(port, onLost) {
       // A disconnect can appear as a stream error or an end-of-stream.
     }
     if (!closed) {
+      lost = true;
       rejectPending('disconnected');
       onLost();
     }
   })();
 
   function request(op, fields, timeout = 4000) {
+    if (lost) return Promise.reject(new UsbError('disconnected'));
     if (closed || pending) return Promise.reject(new UsbError('unavailable'));
     id = (id % 2147483647) + 1;
     const requestId = id;
