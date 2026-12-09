@@ -1,0 +1,218 @@
+import { appRelease } from './firmware-release.mjs';
+import { prepareAppUpdate } from './flash-update.mjs';
+import { openFlashUsb, robotUsbFilters } from './flash-usb.mjs';
+import { openRobotUsb } from './usb.mjs';
+import { verifyUpdateImage } from './verify-app-update.mjs';
+
+const byId = id => document.getElementById(id);
+const details = byId('update-details');
+const deviceCheck = byId('device-check');
+const deviceInput = byId('update-device');
+const status = byId('update-status');
+const progress = byId('update-progress');
+const inspect = byId('inspect-button');
+const write = byId('write-button');
+const boot = byId('boot-button');
+const restore = byId('restore-button');
+const cancel = byId('cancel-button');
+const serial = navigator.serial;
+const supported = Boolean(isSecureContext && serial);
+const localPreview = appRelease?.status === 'hardware-test-only';
+const loopback = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+const available = supported && Boolean(appRelease && (appRelease.status === 'released' || (localPreview && loopback)));
+
+let connection;
+let romPort;
+let transaction;
+let state = 'waiting';
+let busy = false;
+let writeInProgress = false;
+
+function show(text, tone = '') {
+  status.textContent = text;
+  status.dataset.tone = tone;
+}
+
+function controls() {
+  inspect.hidden = !available || state !== 'waiting';
+  deviceCheck.hidden = inspect.hidden;
+  write.hidden = cancel.hidden = state !== 'ready';
+  boot.hidden = state !== 'boot';
+  restore.hidden = !['boot', 'recovery'].includes(state) || !transaction?.recoveryAvailable();
+  for (const button of [inspect, write, boot, restore, cancel]) button.disabled = busy;
+  deviceInput.disabled = busy;
+}
+
+async function closeRom() {
+  const live = connection;
+  connection = undefined;
+  romPort = undefined;
+  await live?.close();
+}
+
+async function downloadImage() {
+  const response = await fetch(new URL('./firmware/' + appRelease.to.version + '/app.bin', import.meta.url),
+    { credentials: 'omit', redirect: 'error', cache: 'no-store' });
+  if (!response.ok || Number(response.headers.get('content-length') || appRelease.to.bytes) !== appRelease.to.bytes) {
+    throw new Error('无法读取完整的固件包。请刷新页面后重试。');
+  }
+  return new Uint8Array(await response.arrayBuffer());
+}
+
+function progressUpdate(written, total) {
+  progress.value = Math.floor(written * 100 / total);
+}
+
+if (available) {
+  details.hidden = false;
+  details.textContent = (localPreview ? '仅用于本机真机验收。' : '') +
+    '适用版本 ' + appRelease.from.version + ' → ' + appRelease.to.version + '。请插好数据线。';
+  show('连接后先检查机身，确认兼容才会开放更新。');
+} else if (!supported) {
+  show('请使用桌面版 Chrome 或 Edge 打开 HTTPS 工作台。', 'warning');
+} else {
+  show('当前没有可安装的固件。原厂新机的首次安装在真机验收后开放。');
+}
+controls();
+
+async function checkRobot() {
+  if (busy || !available || state !== 'waiting') return;
+  const device = deviceInput.value.replace(/[\s:-]/g, '').toLowerCase();
+  if (!/^[0-9a-f]{12}$/.test(device) || device === '000000000000') {
+    show('请先填写机身显示的 12 位设备编号。', 'warning');
+    deviceInput.focus();
+    return;
+  }
+  busy = true;
+  controls();
+  show('正在选择机器人…');
+  try {
+    const port = await serial.requestPort({ filters: robotUsbFilters });
+    const image = await verifyUpdateImage(await downloadImage(), appRelease.to);
+    show('正在检查机身并读取当前固件。请保持数据线连接。');
+    connection = await openFlashUsb(port);
+    romPort = port;
+    transaction = await prepareAppUpdate(appRelease, image, connection, device);
+    state = 'ready';
+    deviceInput.value = '';
+    show('设备尾号 ' + transaction.device.slice(-6).toUpperCase() +
+      '，已核对 ' + transaction.fromVersion + '。可以更新到 ' + transaction.version +
+      '。本页保留旧版用于恢复，请保持页面开启。', 'ok');
+  } catch (error) {
+    let resetFailed = false;
+    if (connection) {
+      try { await connection.reset(); } catch { resetFailed = true; }
+    }
+    await closeRom();
+    show(error.name === 'NotFoundError' ? '未选择 USB 设备。' :
+      (error.message || '检查设备失败。') + (resetFailed ? ' 请用机身按键重新启动。' : ''), 'warning');
+  } finally {
+    busy = false;
+    controls();
+  }
+}
+
+async function writeFirmware(restoring) {
+  const expectedState = restoring ? ['boot', 'recovery'] : ['ready'];
+  if (busy || !expectedState.includes(state) || !transaction) return;
+  busy = true;
+  controls();
+  try {
+    if (restoring) {
+      // Keep the browser's USB chooser inside the user's click.
+      const port = await serial.requestPort({ filters: robotUsbFilters });
+      connection = await openFlashUsb(port);
+      romPort = port;
+    }
+    writeInProgress = true;
+    progress.value = 0;
+    progress.hidden = false;
+    show(restoring ? '正在恢复更新前的应用。请勿拔线。' : '正在更新应用固件。请勿拔线。');
+    function report(written, total) {
+      progressUpdate(written, total);
+      if (written === total) show('写入结束，正在从机身读回并核对固件。');
+    }
+    if (restoring) await transaction.restore(connection, report);
+    else await transaction.update(report);
+    let autoReset = true;
+    try { await connection.reset(); } catch { autoReset = false; }
+    if (restoring) {
+      state = 'restored';
+      show('已写回并核对 ' + transaction.fromVersion +
+        (autoReset ? '。请查看机身是否正常启动。' : '。请按机身电源键重新启动。'), 'ok');
+    } else {
+      state = 'boot';
+      show('固件写入并回读成功。' + (autoReset ? '重启后' : '请用机身按键重启，再') +
+        '打开「设置 → 小伴 → MCP / 电脑工具」，然后核对启动版本。');
+    }
+  } catch (error) {
+    if (state === 'ready') state = transaction.recoveryAvailable() ? 'recovery' : 'waiting';
+    else if (state === 'boot' && !transaction.awaitsBoot()) state = 'recovery';
+    const suffix = state === 'recovery' ? ' 可用同一台机器人恢复更新前版本。' : '';
+    show(error.name === 'NotFoundError' ? '未选择恢复设备。' :
+      (error.message || '未完成固件操作。') + suffix, 'warning');
+  } finally {
+    await closeRom();
+    busy = writeInProgress = false;
+    progress.hidden = true;
+    controls();
+  }
+}
+
+async function confirmBoot() {
+  if (busy || state !== 'boot') return;
+  busy = true;
+  controls();
+  let client;
+  try {
+    const port = await serial.requestPort({ filters: robotUsbFilters });
+    client = await openRobotUsb(port, () => {});
+    transaction.confirmBoot(await client.request('info', {}));
+    state = 'done';
+    show('已从同一台机器人确认 ' + transaction.version + ' 正常启动。现在可以返回工作台配置连接器。', 'ok');
+  } catch (error) {
+    show(error.name === 'NotFoundError' ? '未选择 USB 设备。' :
+      '还没有确认新版本启动。请在机身打开「设置 → 小伴 → MCP / 电脑工具」后再核对。', 'warning');
+  } finally {
+    await client?.close();
+    busy = false;
+    controls();
+  }
+}
+
+async function cancelUpdate() {
+  if (busy || state !== 'ready') return;
+  busy = true;
+  controls();
+  try {
+    await connection.reset();
+    show('已取消更新并请求重启。');
+  } catch {
+    show('已取消更新。请用机身按键重新启动。');
+  } finally {
+    await closeRom();
+    transaction = undefined;
+    state = 'waiting';
+    busy = false;
+    controls();
+  }
+}
+
+inspect.addEventListener('click', () => void checkRobot());
+write.addEventListener('click', () => void writeFirmware(false));
+boot.addEventListener('click', () => void confirmBoot());
+restore.addEventListener('click', () => void writeFirmware(true));
+cancel.addEventListener('click', () => void cancelUpdate());
+serial?.addEventListener('disconnect', event => {
+  if (busy || (event.port ?? event.target) !== romPort) return;
+  void closeRom();
+  transaction = undefined;
+  state = 'waiting';
+  show('USB 已断开，请重新选择机器人。', 'warning');
+  controls();
+});
+window.addEventListener('beforeunload', event => {
+  if (!writeInProgress) return;
+  event.preventDefault();
+  event.returnValue = '';
+});

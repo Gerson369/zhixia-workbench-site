@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>固件更新 · 知夏工作台</title>
+  <link rel="stylesheet" href="./workbench.css">
+  <script type="module" src="./firmware.mjs"></script>
+</head>
+<body>
+  <main class="workbench">
+    <header class="masthead">
+      <div>
+        <h1>固件更新</h1>
+        <p>知夏工作台</p>
+      </div>
+      <a class="back-link" href="./index.html">返回工作台</a>
+    </header>
+    <section class="panel firmware" aria-labelledby="update-heading">
+      <h2 id="update-heading">检查兼容版本</h2>
+      <p id="update-details" class="secondary" hidden></p>
+      <div id="device-check" class="device-check" hidden>
+        <label for="update-device">机器人设备编号</label>
+        <input id="update-device" type="text" maxlength="23" autocomplete="off" spellcheck="false" aria-describedby="device-check-help">
+        <p id="device-check-help" class="secondary">在机身打开「设置 → 网络 → 更换 Wi‑Fi → 蓝牙应用」，填写显示的 12 位设备编号。</p>
+      </div>
+      <p id="update-status" class="feedback" role="status">正在检查可用的固件…</p>
+      <progress id="update-progress" aria-label="固件写入进度" max="100" hidden></progress>
+      <div class="actions">
+        <button id="inspect-button" class="primary" type="button" hidden>连接并检查机器人</button>
+        <button id="write-button" class="primary" type="button" hidden>更新应用固件</button>
+        <button id="boot-button" class="primary" type="button" hidden>核对启动后的版本</button>
+        <button id="restore-button" class="secondary-button" type="button" hidden>恢复更新前版本</button>
+        <button id="cancel-button" class="quiet" type="button" hidden>取消并重启机器人</button>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
