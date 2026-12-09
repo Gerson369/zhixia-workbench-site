@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <title>知夏工作台 · 桌面机器人配置</title>
-  <link rel="stylesheet" href="./workbench.css">
-  <script type="module" src="./workbench.mjs?v=usb-mirror-2"></script>
+  <link rel="stylesheet" href="./workbench.css?v=device-overview-1">
+  <script type="module" src="./workbench.mjs?v=device-overview-1"></script>
 </head>
 <body>
   <main class="workbench dashboard">
@@ -31,11 +31,12 @@
         </div>
         <button id="connect-button" type="button" class="primary">连接机器人</button>
       </div>
-      <p id="connection-status" class="feedback" role="status">等待 USB 连接。1.0.70 等旧版固件需在机身「设置 → 林知夏 → 屏幕镜像」临时开启，等不到网页连接时会自动结束。若机身白屏或返回主页，请停止反复开启。</p>
+      <p id="connection-status" class="feedback" role="status">等待连接机器人。</p>
       <dl class="device-facts" id="device-facts" hidden>
         <div><dt>当前固件</dt><dd id="connected-version">—</dd></div>
         <div><dt>连接方式</dt><dd>USB 数据线</dd></div>
-        <div><dt>运行方式</dt><dd id="connected-mode">尚未读取</dd></div>
+        <div><dt>工具运行方式</dt><dd id="connected-mode">尚未读取</dd></div>
+        <div><dt>本次连接支持</dt><dd id="connected-capabilities">尚未读取</dd></div>
       </dl>
       <button id="disconnect-button" type="button" class="quiet" hidden>断开并清空表单</button>
     </section>
@@ -57,13 +58,18 @@
       <div class="dashboard-actions">
         <section class="panel connectors" id="connectors" aria-labelledby="connector-heading">
           <div class="panel-title">
-            <div>
-              <h2 id="connector-heading">MCP 连接器</h2>
-              <p>机器人自己通过 Wi‑Fi 访问服务，配置完成后可以拔线使用。兼容旧版的直连配置入口为「设置 → 小伴 → MCP / 电脑工具」。</p>
+            <div class="heading-group">
+              <h2 id="connector-heading">机器人上的连接器</h2>
+              <span class="readout-count" id="connector-count" hidden></span>
             </div>
+            <button id="refresh-button" type="button" class="quiet" disabled hidden>重新读取</button>
           </div>
-          <div class="connector-content">
+          <p id="saved-empty" class="feedback" role="status">等待连接机器人，尚未读取配置。</p>
+          <ul class="saved-connectors" id="saved-connectors"></ul>
+          <details class="config-details" id="connector-editor" hidden>
+            <summary>配置连接器</summary>
             <div class="editor">
+              <p class="secondary">配置并写入后，机器人通过自己的 Wi-Fi 直连服务，可以拔掉数据线。</p>
               <div class="providers" aria-label="获取服务方配置">
                 <a href="https://mcp.kairusi.com/authorize" target="_blank" rel="noopener noreferrer">凯如斯授权页 ↗</a>
                 <a href="https://ai.kairusi.com/" target="_blank" rel="noopener noreferrer">易效能 ↗</a>
@@ -76,31 +82,36 @@
                 <button id="apply-button" type="button" class="primary" disabled>写入机器人</button>
                 <button id="clear-button" type="button" class="quiet" hidden>清空</button>
               </div>
-              <p id="connector-status" class="feedback" role="status">接好机器人后即可配置。</p>
             </div>
-            <div class="saved">
-              <div class="saved-heading">
-                <h3>机器人上的配置</h3>
-                <button id="refresh-button" type="button" class="quiet" disabled>重新读取</button>
-              </div>
-              <p id="saved-empty" class="secondary">连接后从机身读取。</p>
-              <ul id="saved-connectors"></ul>
-            </div>
-          </div>
+          </details>
+          <p id="connector-status" class="feedback operation-status" role="status"></p>
         </section>
 
         <section class="panel wifi-panel" id="wifi" aria-labelledby="wifi-heading">
           <div class="panel-title">
-            <div><h2 id="wifi-heading">机器人 Wi-Fi</h2><p>通过数据线设置机器人连接的 2.4 GHz Wi-Fi。</p></div>
-            <button id="wifi-scan" class="secondary-button" type="button" disabled>搜索附近网络</button>
+            <h2 id="wifi-heading">机器人 Wi-Fi</h2>
+            <button id="wifi-scan" class="secondary-button" type="button" disabled hidden>搜索附近网络</button>
           </div>
-          <div class="wifi-fields">
-            <label for="wifi-list">附近的网络<select id="wifi-list" disabled><option value="">选择网络，或直接填写名称</option></select></label>
-            <label for="wifi-ssid">Wi-Fi 名称<input id="wifi-ssid" type="text" maxlength="32" autocomplete="off" disabled></label>
-            <label for="wifi-password">Wi-Fi 密码<input id="wifi-password" type="password" maxlength="64" autocomplete="new-password" disabled></label>
-          </div>
-          <div class="actions"><button id="wifi-connect" type="button" class="primary" disabled>连接 Wi-Fi</button><button id="wifi-clear" type="button" class="quiet" disabled>清空</button></div>
-          <p id="wifi-status" class="feedback" role="status">连接机器人后可检查是否支持电脑配网。</p>
+          <p id="wifi-current" class="feedback" role="status">等待连接机器人，尚未读取当前网络。</p>
+          <ul class="wifi-results" id="wifi-results" aria-label="搜索到的 Wi-Fi 网络"></ul>
+          <p id="wifi-status" class="feedback operation-status" role="status"></p>
+          <details class="config-details" id="wifi-editor" hidden>
+            <summary>更换 Wi-Fi</summary>
+            <div class="editor">
+              <div>
+                <p class="secondary">通过 USB 为机器人配置 2.4 GHz Wi-Fi。</p>
+                <div class="wifi-fields">
+                  <label for="wifi-list">附近的网络<select id="wifi-list" disabled><option value="">选择网络，或直接填写名称</option></select></label>
+                  <label for="wifi-ssid">Wi-Fi 名称<input id="wifi-ssid" type="text" maxlength="32" autocomplete="off" disabled></label>
+                  <label for="wifi-password">Wi-Fi 密码<input id="wifi-password" type="password" maxlength="64" autocomplete="new-password" disabled></label>
+                </div>
+                <div class="actions">
+                  <button id="wifi-connect" type="button" class="primary" disabled>连接 Wi-Fi</button>
+                  <button id="wifi-clear" type="button" class="quiet" disabled>清空</button>
+                </div>
+              </div>
+            </div>
+          </details>
         </section>
 
         <section class="panel firmware" aria-labelledby="firmware-heading">
