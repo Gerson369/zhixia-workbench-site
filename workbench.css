@@ -133,6 +133,15 @@ a, button, textarea, input, select { scroll-margin-block: 12px; }
   color: var(--tone);
 }
 .panel .operation-status:empty { min-height: 0; margin: 0; padding: 0; border: 0; }
+.setup-access {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.setup-access .feedback { flex: 1 1 260px; margin: 0; }
 
 button {
   min-height: 34px;

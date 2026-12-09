@@ -4,7 +4,7 @@ const screenChunkMarker = 'ZX1C ';
 const screenEndMarker = 'ZX1E ';
 const screenFrameSize = 66 + 320 * 240 * 2;
 const screenChunkSize = 1024;
-const faultNames = new Set(['locked', 'invalid', 'conflict', 'unavailable', 'empty', 'test_required', 'screen_unavailable']);
+const faultNames = new Set(['locked', 'invalid', 'conflict', 'unavailable', 'empty', 'test_required', 'screen_unavailable', 'busy', 'unconfirmed']);
 const encoder = new TextEncoder();
 
 export class UsbError extends Error {}

@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <title>知夏工作台 · 桌面机器人配置</title>
-  <link rel="stylesheet" href="./workbench.css?v=setup-guide-1">
-  <script type="module" src="./workbench.mjs?v=setup-guide-1"></script>
+  <link rel="stylesheet" href="./workbench.css?v=usb-setup-access-1">
+  <script type="module" src="./workbench.mjs?v=usb-setup-access-1"></script>
 </head>
 <body>
   <main class="workbench dashboard">
@@ -43,6 +43,10 @@
         <div><dt>本次连接支持</dt><dd id="connected-capabilities">尚未读取</dd></div>
       </dl>
       <p id="connection-next" class="secondary operation-status"></p>
+      <div id="setup-access" class="setup-access" hidden>
+        <p id="setup-access-status" class="feedback" role="status"></p>
+        <button id="setup-access-check" type="button" class="secondary-button" disabled>检查网页配置授权</button>
+      </div>
       <details class="setup-guide" id="setup-guide" open>
         <summary>首次使用或连不上？</summary>
         <div class="guide-paths">
