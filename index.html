@@ -6,7 +6,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <title>知夏工作台 · 桌面机器人配置</title>
   <link rel="stylesheet" href="./workbench.css?v=device-overview-1">
-  <script type="module" src="./workbench.mjs?v=device-overview-1"></script>
+  <script type="module" src="./workbench.mjs?v=web-firmware-1"></script>
 </head>
 <body>
   <main class="workbench dashboard">
@@ -20,8 +20,8 @@
         <a href="#connectors">连接器</a>
         <a href="#wifi">Wi-Fi</a>
         <a href="#storage">TF 卡</a>
-        <a href="#management">完整工作台</a>
-        <a href="./firmware.html">固件与兼容性</a>
+        <a href="./firmware.html">固件更新</a>
+        <a href="#management">高级设置</a>
         <a href="./acceptance.html">问题与验收</a>
       </nav>
     </header>
@@ -196,15 +196,10 @@
 
         <section class="panel" id="management" aria-labelledby="management-heading">
           <div class="panel-title">
-            <h2 id="management-heading">完整工作台</h2>
+            <h2 id="management-heading">高级设置</h2>
             <a class="back-link" href="http://127.0.0.1:8766/" target="_blank" rel="noopener noreferrer">打开已安装的本机工作台 ↗</a>
           </div>
-          <p class="secondary">首次使用请下载并解压。需要 Python 3.12 或更新版本。启动后按页面引导配对已连 Wi-Fi 的机器人。</p>
-          <div class="actions">
-            <a class="back-link" href="./downloads/zhixia-workbench-desktop.zip" download>下载完整工作台 ZIP</a>
-            <a class="back-link" href="https://www.python.org/downloads/" target="_blank" rel="noopener noreferrer">获取 Python ↗</a>
-          </div>
-          <p class="secondary">Windows 双击 Start-Windows.cmd。Mac 可在终端进入解压目录后运行 <code>python3 start.py</code>。保持启动窗口开启。</p>
+          <p class="secondary">以下设置目前可在已经安装的本机工作台管理。</p>
           <details class="config-details">
             <summary>语音、唤醒与留言</summary>
             <p class="secondary">唤醒词、角色说明和播报诊断在本机工作台「语音与唤醒」。留言可在机身回听。</p>
@@ -221,10 +216,10 @@
 
         <section class="panel firmware" aria-labelledby="firmware-heading">
           <div class="panel-title">
-            <h2 id="firmware-heading">固件与兼容性</h2>
-            <a href="./firmware.html" class="back-link">查看说明</a>
+            <h2 id="firmware-heading">固件更新</h2>
+            <a href="./firmware.html" class="back-link">打开网页更新</a>
           </div>
-          <p id="firmware-status" class="secondary">公开版暂未开放固件更新。</p>
+          <p id="firmware-status" class="secondary" role="status">正在检查网站发布版本…</p>
         </section>
       </div>
     </div>

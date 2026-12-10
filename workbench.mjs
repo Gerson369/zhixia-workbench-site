@@ -1,5 +1,5 @@
 import { parseDirectMcpImport, summarizeDirectConnector } from './direct-mcp.mjs';
-import { appRelease } from './firmware-release.mjs';
+import { loadFirmwareRelease, firmwareSummary } from './firmware-availability.mjs';
 import { openRobotUsb, UsbError } from './usb.mjs?v=device-overview-1';
 
 const byId = id => document.getElementById(id);
@@ -87,8 +87,7 @@ const setupExpired = '机身授权已结束。' + allowSetup;
 const setupUnverified = '未能确认机身授权，已清空待提交资料。请重新检查授权。';
 const scanInterruption = '搜索附近网络时，机器人当前的 Wi‑Fi 可能短暂断开，搜索后会恢复。';
 const setupAccessPollMs = 10000;
-const firmwareAvailability = appRelease?.status === 'released'
-  ? `已发布 ${appRelease.to.version}，更新前请查看适用版本。` : '公开版暂未开放固件更新。';
+const appRelease = await loadFirmwareRelease();
 
 function message(element, text, tone = '') {
   element.textContent = text;
@@ -562,7 +561,7 @@ async function disconnect(text = 'USB 已断开。可重新插线或点击「连
   ui.facts.hidden = true;
   ui.version.textContent = '—';
   ui.mode.textContent = '尚未读取';
-  ui.firmware.textContent = firmwareAvailability;
+  ui.firmware.textContent = firmwareSummary(appRelease);
   renderSaved();
   message(ui.connection, text, tone);
   if (unconfirmed) {
@@ -779,7 +778,7 @@ async function connect(interactive = true) {
     ui.version.textContent = info.firmware;
     if (mirrorOnly) ui.mode.textContent = '尚未读取';
     ui.facts.hidden = false;
-    ui.firmware.textContent = '机身版本 ' + info.firmware + '。' + firmwareAvailability;
+    ui.firmware.textContent = firmwareSummary(appRelease, info.firmware);
     screenSupported = info.screenMirror === true;
     screenRequiresChecksum = mirrorOnly;
     screenAutoConnect = mirrorOnly && info.autoMirror === true;
@@ -1154,4 +1153,5 @@ if (!navigator.serial || !isSecureContext) {
   message(ui.connection, '当前页面不支持 USB 配置。请用桌面版 Chrome 或 Edge 打开 HTTPS 地址。', 'warning');
 }
 setControls();
+ui.firmware.textContent = firmwareSummary(appRelease);
 if (navigator.serial && isSecureContext) void connect(false);

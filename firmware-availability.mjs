@@ -1,0 +1,24 @@
+export async function loadFirmwareRelease() {
+  const url = new URL('./firmware-release.mjs', import.meta.url);
+  url.searchParams.set('check', String(Date.now()));
+  try {
+    const release = (await import(url.href)).appRelease;
+    if (release === null) return null;
+    const version = /^\d+\.\d+\.\d+$/;
+    if (version.test(release?.from?.version) && version.test(release?.to?.version)) return release;
+    return undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+export function firmwareSummary(release, installed = '') {
+  const prefix = installed ? `机身版本 ${installed}。` : '';
+  if (release === undefined) return `${prefix}未能读取网站发布版本，请刷新后重试。`;
+  if (release?.status !== 'released') return `${prefix}网站当前没有可安装的公开版本。`;
+  const latest = release.to.version;
+  if (!installed) return `网站已发布 ${latest}。连接机器人后自动核对机身版本。`;
+  if (installed === latest) return `${prefix}已是网站发布的版本。`;
+  if (installed === release.from.version) return `${prefix}网站已发布 ${latest}，可进入固件更新检查兼容性。`;
+  return `${prefix}网站已发布 ${latest}，当前机身版本不在这次更新的适用范围。`;
+}

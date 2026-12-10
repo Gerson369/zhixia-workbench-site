@@ -1,4 +1,4 @@
-import { appRelease } from './firmware-release.mjs';
+import { loadFirmwareRelease } from './firmware-availability.mjs';
 import { prepareAppUpdate } from './flash-update.mjs?v=setup-guide-1';
 import { openFlashUsb, robotUsbFilters } from './flash-usb.mjs';
 import { openRobotUsb } from './usb.mjs';
@@ -16,6 +16,7 @@ const boot = byId('boot-button');
 const restore = byId('restore-button');
 const cancel = byId('cancel-button');
 const serial = navigator.serial;
+const appRelease = await loadFirmwareRelease();
 const supported = Boolean(isSecureContext && serial);
 const localPreview = appRelease?.status === 'hardware-test-only';
 const loopback = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
@@ -72,16 +73,18 @@ if (available) {
   show('连接后先检查机身，确认兼容才会开放更新。');
 } else if (offered) {
   show('请使用桌面版 Chrome 或 Edge 打开 HTTPS 工作台。', 'warning');
+} else if (appRelease === undefined) {
+  show('未能读取网站发布版本，请刷新后重试。', 'warning');
 } else {
-  show('当前没有可从本站下载和安装的固件。');
+  show('网站当前没有可安装的公开版本。发布后，重新打开本页便可检查并更新。');
 }
 controls();
 
 async function checkRobot() {
   if (busy || !available || state !== 'waiting') return;
-  const device = deviceInput.value.replace(/[\s:-]/g, '').toLowerCase();
-  if (!/^[0-9a-f]{12}$/.test(device) || device === '000000000000') {
-    show('请先填写机身显示的 12 位设备编号。', 'warning');
+  const typed = deviceInput.value.replace(/[\s:-]/g, '').toLowerCase();
+  if (typed && (!/^[0-9a-f]{12}$/.test(typed) || typed === '000000000000')) {
+    show('请核对机身显示的 12 位设备编号。', 'warning');
     deviceInput.focus();
     return;
   }
@@ -90,11 +93,31 @@ async function checkRobot() {
   show('正在选择机器人…');
   try {
     const port = await serial.requestPort({ filters: robotUsbFilters });
+    show('正在读取机器人编号和机身版本…');
+    let client, info;
+    try {
+      client = await openRobotUsb(port, () => {});
+      info = await client.request('info', {});
+    } catch (error) {
+      if (!typed || !client) throw new Error('未能读取机身编号。请关闭占用 USB 的页面、确认机身开机后重试。必要时可手动填写编号。', { cause: error });
+    } finally {
+      if (info?.mode === 'mirror' && /^[a-f0-9]{16}$/.test(info.session)) await client.closeGracefully(info.session);
+      else await client?.close();
+    }
+    const readId = info?.protocol === 1 && typeof info.device === 'string' ? info.device.toLowerCase() : '';
+    if (info && (!/^[a-f0-9]{12}$/.test(readId) || readId === '000000000000' || (typed && readId !== typed))) {
+      throw new Error('USB 设备编号未通过核对，请重新选择机器人。');
+    }
+    if (info?.firmware === appRelease.to.version) {
+      show('机器人已经安装网站发布的版本 ' + appRelease.to.version + '。', 'ok');
+      return;
+    }
+    if (info && info.firmware !== appRelease.from.version) throw new Error('机身版本不在本次更新的适用范围。');
     const image = await verifyUpdateImage(await downloadImage(), appRelease.to);
     show('正在检查机身并读取当前固件。请保持数据线连接。');
     connection = await openFlashUsb(port);
     romPort = port;
-    transaction = await prepareAppUpdate(appRelease, image, connection, device);
+    transaction = await prepareAppUpdate(appRelease, image, connection, readId || typed);
     state = 'ready';
     deviceInput.value = '';
     show('设备尾号 ' + transaction.device.slice(-6).toUpperCase() +
