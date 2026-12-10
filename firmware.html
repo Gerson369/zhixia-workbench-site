@@ -6,7 +6,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <title>固件更新 · 知夏工作台</title>
   <link rel="stylesheet" href="./workbench.css?v=firmware-list-1">
-  <script type="module" src="./firmware.mjs?v=firmware-list-1"></script>
+  <script type="module" src="./firmware.mjs?v=firmware-identify-1"></script>
 </head>
 <body>
   <main class="workbench">
@@ -20,6 +20,10 @@
     <section class="panel firmware" aria-labelledby="update-heading">
       <h2 id="update-heading">更新已安装的定制固件</h2>
       <p class="secondary">用电脑上的 Chrome 或 Edge 打开本页并插上 USB 数据线。网页会检查已发布版本和设备兼容性，确认后通过 USB 写入机器人。</p>
+      <div class="device-check panel-title">
+        <p id="current-firmware" class="feedback" role="status">当前机身版本 · 等待识别</p>
+        <button id="identify-device" type="button" class="quiet" aria-describedby="mac-usb-permission" hidden>识别机器人</button>
+      </div>
       <p id="update-details" class="secondary" hidden></p>
       <ol id="update-versions" class="firmware-versions" aria-label="可选固件版本" hidden></ol>
       <details id="device-check" class="config-details" hidden>

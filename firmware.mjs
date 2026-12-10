@@ -8,6 +8,8 @@ const byId = id => document.getElementById(id);
 const details = byId('update-details');
 const deviceCheck = byId('device-check');
 const deviceInput = byId('update-device');
+const currentFirmware = byId('current-firmware');
+const identifyDevice = byId('identify-device');
 const versions = byId('update-versions');
 const status = byId('update-status');
 const progress = byId('update-progress');
@@ -29,6 +31,8 @@ const bootHint = '若设备未回应，请在机身开启屏幕镜像或电脑�
 
 let connection;
 let romPort;
+let identifiedPort;
+let identifiedInfo;
 let transaction;
 let state = 'waiting';
 let busy = false;
@@ -45,9 +49,73 @@ function controls() {
   boot.hidden = state !== 'boot';
   restore.hidden = !['boot', 'recovery'].includes(state) || !transaction?.recoveryAvailable();
   for (const button of [write, boot, restore, cancel]) button.disabled = busy;
-  for (const button of versionButtons) button.disabled = busy || state !== 'waiting';
+  for (const { button, row, label } of versionButtons) {
+    const installed = identifiedInfo?.firmware;
+    const same = installed === row.version;
+    const compatible = !installed || row.paths.some(path => path.from.version === installed);
+    const rollback = installed && row.version.localeCompare(installed, 'en', { numeric: true }) < 0;
+    button.disabled = busy || state !== 'waiting' || same || !compatible;
+    button.textContent = same ? '已安装' : !compatible ? '当前版本不适用' : rollback ? '检查并回退' : label;
+  }
   deviceInput.disabled = busy;
   versions.hidden = !available || !versionRows.length;
+  identifyDevice.hidden = !supported;
+  identifyDevice.disabled = busy || state !== 'waiting';
+}
+
+function showCurrent(info, port, fallback = '当前机身版本 · 等待识别') {
+  identifiedInfo = info;
+  identifiedPort = port;
+  currentFirmware.textContent = info ? '当前机身版本 · ' + info.firmware : fallback;
+  currentFirmware.dataset.tone = info ? 'ok' : '';
+}
+
+async function readRobot(port) {
+  let client, info;
+  try {
+    client = await openRobotUsb(port, () => {});
+    info = await client.request('info', {});
+    if (info?.protocol !== 1 || !['mirror', 'direct'].includes(info.mode) ||
+        typeof info.device !== 'string' || !/^[a-f0-9]{12}$/i.test(info.device) ||
+        info.device === '000000000000' || typeof info.firmware !== 'string' ||
+        !/^[a-zA-Z0-9.+_-]{1,48}$/.test(info.firmware) || port.connected === false) {
+      throw new Error('USB 回报缺少有效的设备编号或固件版本。');
+    }
+    return info;
+  } finally {
+    if (info?.mode === 'mirror' && /^[a-f0-9]{16}$/.test(info.session)) await client.closeGracefully(info.session);
+    else await client?.close();
+  }
+}
+
+async function identify(automatic) {
+  if (!supported || busy || state !== 'waiting') return;
+  busy = true;
+  controls();
+  try {
+    let port;
+    if (automatic) {
+      const ports = (await serial.getPorts()).filter(item => {
+        const ids = item.getInfo();
+        return item.connected !== false && robotUsbFilters.some(filter =>
+          filter.usbVendorId === ids.usbVendorId && filter.usbProductId === ids.usbProductId);
+      });
+      if (ports.length !== 1) return;
+      port = ports[0];
+    } else {
+      port = await serial.requestPort({ filters: robotUsbFilters });
+    }
+    showCurrent(null, undefined, '正在读取机身版本…');
+    const info = await readRobot(port);
+    if (port.connected === false) throw new Error('USB 已断开。');
+    showCurrent(info, port);
+  } catch (error) {
+    showCurrent(null, undefined, error.name === 'NotFoundError'
+      ? '未选择机器人' : '暂未读取到机身版本，请关闭占用 USB 的页面后重试。');
+  } finally {
+    busy = false;
+    controls();
+  }
 }
 
 async function closeRom() {
@@ -80,10 +148,11 @@ if (available) {
     note.textContent = `适用机身版本 ${row.paths.map(path => path.from.version).join('、')}`;
     button.type = 'button';
     button.className = index === 0 ? 'primary' : 'quiet';
-    button.textContent = index === 0 ? '检查并更新' : '检查并更换版本';
+    const label = index === 0 ? '检查并更新' : '检查并更换版本';
+    button.textContent = label;
     button.setAttribute('aria-label', `检查机器人并安装固件 ${row.version}`);
     button.addEventListener('click', () => void checkRobot(row));
-    versionButtons.push(button);
+    versionButtons.push({ button, row, label });
     summary.append(version, note);
     item.append(summary, button);
     versions.append(item);
@@ -112,22 +181,21 @@ async function checkRobot(row) {
   controls();
   show('正在选择机器人…');
   try {
-    const port = await serial.requestPort({ filters: robotUsbFilters });
+    const port = identifiedPort && identifiedPort.connected !== false
+      ? identifiedPort : await serial.requestPort({ filters: robotUsbFilters });
     show('正在读取机器人编号和机身版本…');
-    let client, info;
+    let info;
     try {
-      client = await openRobotUsb(port, () => {});
-      info = await client.request('info', {});
+      info = await readRobot(port);
     } catch (error) {
-      if (!typed || !client) throw new Error('未能读取机身编号。请关闭占用 USB 的页面、确认机身开机后重试。必要时可手动填写编号。', { cause: error });
-    } finally {
-      if (info?.mode === 'mirror' && /^[a-f0-9]{16}$/.test(info.session)) await client.closeGracefully(info.session);
-      else await client?.close();
+      showCurrent(null, undefined);
+      if (!typed) throw new Error('未能读取机身编号。请关闭占用 USB 的页面、确认机身开机后重试。必要时可手动填写编号。', { cause: error });
     }
     const readId = info?.protocol === 1 && typeof info.device === 'string' ? info.device.toLowerCase() : '';
     if (info && (!/^[a-f0-9]{12}$/.test(readId) || readId === '000000000000' || (typed && readId !== typed))) {
       throw new Error('USB 设备编号未通过核对，请重新选择机器人。');
     }
+    if (info) showCurrent(info, port);
     if (info?.firmware === row.version) {
       show('机器人已经安装所选版本 ' + row.version + '。', 'ok');
       return;
@@ -217,9 +285,11 @@ async function confirmBoot() {
     client = await openRobotUsb(port, () => {});
     const info = await client.request('info', {});
     transaction.confirmBoot(info);
+    showCurrent(info, port);
     if (info.mode === 'mirror') mirrorSession = info.session;
-    state = 'done';
-    show('已从同一台机器人确认 ' + transaction.version + ' 正常启动。现在可以返回工作台查看机身支持的功能。', 'ok');
+    show('已从同一台机器人确认 ' + transaction.version + ' 正常启动。', 'ok');
+    transaction = undefined;
+    state = 'waiting';
   } catch (error) {
     show(error.name === 'NotFoundError' ? '未选择 USB 设备。' :
       '还没有确认新版本启动。' + bootHint, 'warning');
@@ -250,10 +320,15 @@ async function cancelUpdate() {
 }
 
 write.addEventListener('click', () => void writeFirmware(false));
+identifyDevice.addEventListener('click', () => void identify(false));
 boot.addEventListener('click', () => void confirmBoot());
 restore.addEventListener('click', () => void writeFirmware(true));
 cancel.addEventListener('click', () => void cancelUpdate());
 serial?.addEventListener('disconnect', event => {
+  if ((event.port ?? event.target) === identifiedPort) {
+    showCurrent(null, undefined, 'USB 已断开，重新连接后读取版本。');
+    controls();
+  }
   if (busy || (event.port ?? event.target) !== romPort) return;
   void closeRom();
   transaction = undefined;
@@ -261,6 +336,8 @@ serial?.addEventListener('disconnect', event => {
   show('USB 已断开，请重新选择机器人。', 'warning');
   controls();
 });
+serial?.addEventListener('connect', () => { if (!identifiedPort) void identify(true); });
+void identify(true);
 window.addEventListener('beforeunload', event => {
   if (!writeInProgress) return;
   event.preventDefault();
