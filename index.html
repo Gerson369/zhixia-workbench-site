@@ -20,7 +20,7 @@
         <a href="#connectors">连接器</a>
         <a href="#wifi">Wi-Fi</a>
         <a href="#storage">TF 卡</a>
-        <a href="#management">更多设置</a>
+        <a href="#management">完整工作台</a>
         <a href="./firmware.html">固件与兼容性</a>
         <a href="./acceptance.html">问题与验收</a>
       </nav>
@@ -196,10 +196,15 @@
 
         <section class="panel" id="management" aria-labelledby="management-heading">
           <div class="panel-title">
-            <h2 id="management-heading">更多设置</h2>
+            <h2 id="management-heading">完整工作台</h2>
             <a class="back-link" href="http://127.0.0.1:8766/" target="_blank" rel="noopener noreferrer">打开已安装的本机工作台 ↗</a>
           </div>
-          <p class="secondary">下面的功能目前通过本机工作台或机身操作。已安装本机工作台时，先在本页断开 USB，再打开它。</p>
+          <p class="secondary">首次使用请下载并解压。需要 Python 3.12 或更新版本。启动后按页面引导配对已连 Wi-Fi 的机器人。</p>
+          <div class="actions">
+            <a class="back-link" href="./downloads/zhixia-workbench-desktop.zip" download>下载完整工作台 ZIP</a>
+            <a class="back-link" href="https://www.python.org/downloads/" target="_blank" rel="noopener noreferrer">获取 Python ↗</a>
+          </div>
+          <p class="secondary">Windows 双击 Start-Windows.cmd。Mac 可在终端进入解压目录后运行 <code>python3 start.py</code>。保持启动窗口开启。</p>
           <details class="config-details">
             <summary>语音、唤醒与留言</summary>
             <p class="secondary">唤醒词、角色说明和播报诊断在本机工作台「语音与唤醒」。留言可在机身回听。</p>
