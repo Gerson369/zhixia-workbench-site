@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <title>知夏工作台 · 桌面机器人配置</title>
-  <link rel="stylesheet" href="./workbench.css?v=unified-usb-1">
+  <link rel="stylesheet" href="./workbench.css?v=interaction-audit-1">
   <link rel="stylesheet" href="./acceptance.css">
-  <script type="module" src="./workbench.mjs?v=unified-usb-2"></script>
+  <script type="module" src="./workbench.mjs?v=interaction-audit-1"></script>
 </head>
 <body>
   <main class="workbench dashboard unified-workbench">
@@ -22,7 +22,8 @@
         <a id="acceptance-view-link" href="#acceptance">问题与验收</a>
       </nav>
     </header>
-    <p id="workspace-status" class="feedback" role="status" hidden></p>
+    <p id="workspace-status" class="feedback workspace-alert" role="alert" hidden></p>
+    <p id="operation-toast" class="operation-toast" role="status" aria-atomic="true"></p>
 
     <div id="device-workspace">
     <section class="panel connection" id="connect" aria-labelledby="device-heading">
@@ -60,14 +61,14 @@
           <div><dt>更换对话服务</dt><dd>使用「AI 接口」设置对话服务地址和凭据。</dd></div>
         </dl>
       </details>
-      <details class="setup-guide" id="setup-guide" open>
+      <details class="setup-guide" id="setup-guide">
         <summary>首次使用或连不上？</summary>
         <div class="guide-paths">
           <div>
             <h3>已装知夏固件</h3>
             <ol>
               <li>打开机器人，用能传数据的 USB 线连接电脑。</li>
-              <li>用电脑版 Chrome 或 Edge 打开工作台，点「连接机器人」，在浏览器弹窗中选中设备。</li>
+              <li>用电脑版 Chrome 或 Edge 打开工作台，点「连接机器人」，在浏览器的 USB 设备列表中选中机器人。</li>
               <li>连上后即可查看这台设备支持的功能。要更换 Wi-Fi 或配置连接器，请按网页提示在机身授权。</li>
             </ol>
           </div>
@@ -87,7 +88,7 @@
         <div class="panel-title">
           <h2 id="screen-heading">机器人实时屏幕</h2>
           <div class="connection-actions">
-            <button id="screen-expand" type="button" class="quiet" aria-controls="screen-dialog" disabled>放大</button>
+            <button id="screen-expand" type="button" class="quiet" aria-controls="screen-drawer" aria-expanded="false" title="在侧边查看大画面" disabled>放大</button>
             <button id="screen-refresh" type="button" class="quiet" disabled>刷新画面</button>
           </div>
         </div>
@@ -97,12 +98,12 @@
             <p id="screen-empty">连接支持屏幕镜像的机器人后显示画面。</p>
           </div>
         </div>
-        <dialog id="screen-dialog" aria-labelledby="screen-dialog-title">
+        <aside id="screen-drawer" class="workbench-drawer" aria-labelledby="screen-drawer-title" hidden>
           <div class="panel-title">
-            <h2 id="screen-dialog-title">机器人实时屏幕</h2>
+            <h2 id="screen-drawer-title">机器人实时屏幕</h2>
             <button id="screen-close" type="button" class="quiet">关闭放大</button>
           </div>
-        </dialog>
+        </aside>
         <p id="screen-status" class="feedback" role="status" aria-live="off">尚未连接机器人。</p>
         <p class="secondary screen-privacy">画面仅在本机显示，切换标签页时暂停刷新。</p>
       </section>
@@ -146,16 +147,31 @@
               <strong id="connector-detail-name"></strong>
               <p class="secondary" id="connector-detail-text"></p>
             </div>
-            <button id="connector-delete" type="button" class="quiet" hidden>删除 MCP</button>
+            <div class="delete-actions">
+              <button id="connector-delete" type="button" class="quiet" aria-controls="connector-confirm" aria-expanded="false" hidden>删除 MCP</button>
+              <div id="connector-confirm" class="local-confirm" role="group" aria-labelledby="connector-confirm-text" hidden>
+                <p id="connector-confirm-text"></p>
+                <div class="actions">
+                  <button id="connector-keep" type="button" class="quiet">保留连接器</button>
+                  <button id="connector-remove" type="button" class="danger-button">从机器人删除</button>
+                </div>
+              </div>
+            </div>
           </div>
-          <div class="config-details" id="connector-management" hidden>
+          <p id="connector-delete-status" class="feedback operation-status" role="status"></p>
+          <aside class="workbench-drawer" id="connector-management" aria-labelledby="connector-management-title" hidden>
+            <div class="panel-title">
+              <h2 id="connector-management-title">添加 MCP</h2>
+              <button id="connector-close" class="quiet" type="button">关闭配置</button>
+            </div>
             <p id="connector-access-status" class="feedback" role="status"></p>
             <div class="actions">
               <button id="connector-access" type="button" class="secondary-button" hidden>检查机身授权</button>
-              <a id="connector-upgrade" href="./firmware.html" class="back-link" hidden>打开固件更新</a>
+              <a id="connector-upgrade" href="#firmware" class="back-link" hidden>打开固件更新</a>
             </div>
             <div id="connector-editor" hidden>
             <div class="editor">
+              <p class="secondary">关上面板可以继续回来填写。未提交的 MCP 配置闲置 5 分钟会清空。</p>
               <div class="providers" aria-label="获取服务方配置">
                 <a href="https://mcp.kairusi.com/authorize" target="_blank" rel="noopener noreferrer">凯如斯授权页 ↗</a>
                 <a href="https://ai.kairusi.com/" target="_blank" rel="noopener noreferrer">易效能 ↗</a>
@@ -181,10 +197,16 @@
               </div>
             </div>
             </div>
+            <p id="connector-status" class="feedback operation-status" role="status"></p>
+          </aside>
+          <div class="config-details">
+            <button id="wecom-open" class="quiet" type="button" aria-controls="wecom-panel" aria-expanded="false">设置企业微信智能机器人</button>
           </div>
-          <p id="connector-status" class="feedback operation-status" role="status"></p>
-          <details class="config-details" id="wecom-panel">
-            <summary>企业微信智能机器人</summary>
+          <aside class="workbench-drawer" id="wecom-panel" aria-labelledby="wecom-title" hidden>
+            <div class="panel-title">
+              <h2 id="wecom-title">企业微信智能机器人</h2>
+              <button id="wecom-close" class="quiet" type="button">关闭企微设置</button>
+            </div>
             <p class="secondary">在企业微信「工作台 → 智能机器人」用 API 模式创建，选择「使用长连接」，获取 Bot ID 和 Secret。</p>
             <p><a class="back-link" href="https://cloud.tencent.com/document/product/1831/137051" target="_blank" rel="noopener noreferrer">查看企业微信长连接配置步骤 ↗</a></p>
             <p id="wecom-status" class="feedback" role="status">连接机器人后检查网页配置能力。</p>
@@ -207,7 +229,7 @@
               </div>
               <button id="wecom-bind" class="secondary-button" type="button" disabled>绑定所选会话</button>
             </div>
-          </details>
+          </aside>
         </section>
         </div>
 

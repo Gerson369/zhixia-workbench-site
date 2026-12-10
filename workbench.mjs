@@ -14,12 +14,12 @@ const ui = {
   capabilities: byId('connected-capabilities'),
   screen: byId('screen-status'), screenImage: byId('screen-image'), screenEmpty: byId('screen-empty'),
   screenRefresh: byId('screen-refresh'),
-  screenExpand: byId('screen-expand'), screenClose: byId('screen-close'), screenDialog: byId('screen-dialog'),
+  screenExpand: byId('screen-expand'), screenClose: byId('screen-close'), screenDrawer: byId('screen-drawer'),
   screenInline: byId('screen-inline'), screenStage: byId('screen-stage'),
   deviceView: byId('device-view'), connectorView: byId('connectors'), connectorSlot: byId('connector-view-slot'),
   overviewSlot: byId('overview-connector-slot'), deviceWorkspace: byId('device-workspace'),
   firmwarePanel: byId('firmware-workspace'), acceptancePanel: byId('acceptance-workspace'),
-  workspaceStatus: byId('workspace-status'),
+  workspaceStatus: byId('workspace-status'), toast: byId('operation-toast'),
   deviceViewLink: byId('device-view-link'), connectorViewLink: byId('connector-view-link'),
   firmwareViewLink: byId('firmware-view-link'), acceptanceViewLink: byId('acceptance-view-link'),
   wifiScan: byId('wifi-scan'), wifiList: byId('wifi-list'), wifiSsid: byId('wifi-ssid'),
@@ -32,18 +32,23 @@ const ui = {
   list: byId('saved-connectors'), empty: byId('saved-empty'),
   connectorEditor: byId('connector-editor'), connectorCount: byId('connector-count'),
   connectorAdd: byId('connector-add'), connectorManagement: byId('connector-management'),
+  connectorClose: byId('connector-close'), connectorManagementTitle: byId('connector-management-title'),
   connectorAccess: byId('connector-access'), connectorAccessStatus: byId('connector-access-status'),
   connectorUpgrade: byId('connector-upgrade'), connectorManual: byId('connector-manual'),
   mcpName: byId('mcp-name'), mcpUrl: byId('mcp-url'), mcpHeader: byId('mcp-header'),
   mcpSecret: byId('mcp-secret'), mcpPreview: byId('mcp-preview'),
   connectorDetail: byId('connector-detail'), connectorDetailName: byId('connector-detail-name'),
   connectorDetailText: byId('connector-detail-text'), connectorDelete: byId('connector-delete'),
+  connectorConfirm: byId('connector-confirm'), connectorConfirmText: byId('connector-confirm-text'),
+  connectorKeep: byId('connector-keep'), connectorRemove: byId('connector-remove'),
+  connectorDeleteStatus: byId('connector-delete-status'),
   diagnosticsStatus: byId('diagnostics-status'), diagnosticsRead: byId('diagnostics-read'),
   diagnosticsFacts: byId('diagnostics-facts'), tfStatus: byId('tf-status'), tfRead: byId('tf-read'),
   tfCapacity: byId('tf-capacity'), tfAccess: byId('tf-access'),
   tfBrowser: byId('tf-browser'), tfPath: byId('tf-path'), tfEntries: byId('tf-entries'),
   tfUp: byId('tf-up'), tfMore: byId('tf-more'),
   wecomStatus: byId('wecom-status'), wecomControls: byId('wecom-controls'),
+  wecomPanel: byId('wecom-panel'), wecomOpen: byId('wecom-open'), wecomClose: byId('wecom-close'),
   wecomRefresh: byId('wecom-refresh'), wecomAccount: byId('wecom-account'),
   wecomName: byId('wecom-name'), wecomBotId: byId('wecom-bot-id'), wecomSecret: byId('wecom-secret'),
   wecomSave: byId('wecom-save'), wecomTargets: byId('wecom-targets'),
@@ -105,6 +110,8 @@ let manuallyClosedPort = null;
 let currentWorkspace = 'device';
 let switchingWorkspace = false;
 let firmwareWorkspace;
+let toastTimer;
+let activeDrawer;
 const mirrorReauthorize = '旧版镜像会话已结束。如果机身正常，打开「设置 → 林知夏 → 屏幕镜像」，开启一次后再连接。遇到白屏或返回主页，请停止反复开启。';
 const mirrorReconnect = 'USB 画面已断开。请点「连接机器人」重试。';
 const usbLost = 'USB 已断开。如果机身刚回到主页，请等它稳定，再点「连接机器人」。';
@@ -122,8 +129,39 @@ function renderFirmwareStatus() {
 }
 
 function message(element, text, tone = '') {
+  if (element.textContent === text && element.dataset.tone === tone) return;
   element.textContent = text;
   element.dataset.tone = tone;
+}
+
+function toast(text) {
+  clearTimeout(toastTimer);
+  ui.toast.textContent = text;
+  if (text) toastTimer = setTimeout(() => { ui.toast.textContent = ''; }, 2000);
+}
+
+function closeDrawer(restoreFocus = true) {
+  if (!activeDrawer) return;
+  const { panel, trigger } = activeDrawer;
+  activeDrawer = null;
+  panel.hidden = true;
+  if (trigger !== ui.connectorDelete) trigger.setAttribute('aria-expanded', 'false');
+  if (panel === ui.screenDrawer) ui.screenInline.append(ui.screenStage);
+  if (restoreFocus && !trigger.hidden && !trigger.disabled) trigger.focus?.();
+}
+
+function openDrawer(panel, trigger, close) {
+  closeDrawer(false);
+  activeDrawer = { panel, trigger };
+  panel.hidden = false;
+  if (trigger !== ui.connectorDelete) trigger.setAttribute('aria-expanded', 'true');
+  close.focus?.();
+}
+
+function closeConnectorConfirm(restoreFocus = false) {
+  ui.connectorConfirm.hidden = true;
+  ui.connectorDelete.setAttribute('aria-expanded', 'false');
+  if (restoreFocus && !ui.connectorDelete.hidden && !ui.connectorDelete.disabled) ui.connectorDelete.focus?.();
 }
 
 function workspaceFromHash() {
@@ -168,6 +206,8 @@ async function showWorkspaceView() {
     return;
   }
   ui.workspaceStatus.hidden = true;
+  closeDrawer(false);
+  closeConnectorConfirm();
   const previous = currentWorkspace;
   currentWorkspace = next;
   renderWorkspace();
@@ -218,7 +258,8 @@ function clearDraft() {
 
 function openConnectorManagement(intent) {
   ui.connectorManagement.dataset.intent = intent;
-  ui.connectorManagement.hidden = false;
+  ui.connectorManagementTitle.textContent = intent === 'delete' ? '管理 MCP 的授权' : '添加 MCP';
+  openDrawer(ui.connectorManagement, intent === 'delete' ? ui.connectorDelete : ui.connectorAdd, ui.connectorClose);
   setControls();
 }
 
@@ -237,7 +278,7 @@ function syncConnectorControls(ready) {
     : needsAccess ? '在机器人「设置 → 林知夏 → 屏幕镜像」点「允许网页配置」，再在这里检查授权。'
       : needsReadback ? '连接器配置还未读到，请重新读取后再操作。'
         : !ready ? '当前固件只允许查看配置。请更新到支持通过网页配置的版本。'
-          : intent === 'delete' ? '已具备配置权限。请在选中的连接器旁再次点击「删除 MCP」。'
+          : intent === 'delete' ? '已具备配置权限。关闭此面板后，可从连接器详情里删除。'
             : '可粘贴配置或手动填写。先测试直连，再保存到机器人。';
   message(ui.connectorAccessStatus, status, ready ? '' : 'warning');
 }
@@ -369,12 +410,12 @@ function setControls() {
   ui.wifiEditor.hidden = !wifiSupported;
   ui.wifiScan.hidden = !wifiScanSupported || (setupAccessSupported && !wifiSupported);
   ui.wifiScan.disabled = operationBusy || !usb || !canScanWifi();
-  ui.wifiScan.title = wifiScanSupported && !canScanWifi() ? '请先在机身连接 Wi‑Fi' : '';
   for (const control of [ui.wifiList, ui.wifiSsid, ui.wifiPassword, ui.wifiClear]) {
     control.disabled = operationBusy || !usb || !wifiSupported;
   }
   ui.wifiConnect.disabled = operationBusy || !usb || !wifiSupported || !ui.wifiSsid.value;
   ui.connectorDelete.disabled = operationBusy;
+  ui.connectorRemove.disabled = operationBusy || !ready;
   for (const control of [...manualMcpFields, ui.mcpPreview]) control.disabled = operationBusy || !ready;
   syncConnectorControls(ready);
   syncWecomControls();
@@ -628,6 +669,7 @@ function connectorKind(connector) {
 }
 
 function showConnectorDetail(connector) {
+  if (selectedConnector?.name !== connector?.name || !connector) closeConnectorConfirm();
   selectedConnector = connector;
   ui.connectorDetail.hidden = !connector;
   ui.connectorDetailName.textContent = connector?.name ?? '';
@@ -790,7 +832,9 @@ async function disconnect(text = 'USB 已断开。可重新插线或点击「连
   hiddenSince = null;
   clearWifi();
   ui.connectorManual.open = false;
-  ui.connectorManagement.hidden = true;
+  closeDrawer(false);
+  closeConnectorConfirm();
+  toast('');
   ui.wifiEditor.open = false;
   ui.capabilities.textContent = '';
   ui.next.textContent = '';
@@ -798,7 +842,6 @@ async function disconnect(text = 'USB 已断开。可重新插线或点击「连
   message(ui.wifiStatus, '');
   message(ui.wifiCurrent, '连接机器人后读取 Wi‑Fi 状态。');
   clearScreen();
-  if (ui.screenDialog.open) ui.screenDialog.close();
   if (text === mirrorReauthorize || text === mirrorReconnect) ui.screen.textContent = text;
   clearDraft();
   ui.facts.hidden = true;
@@ -808,9 +851,10 @@ async function disconnect(text = 'USB 已断开。可重新插线或点击「连
   renderSaved();
   message(ui.connection, text, tone);
   if (unconfirmed) {
-    message(ui.feedback, '本次写入待核对。请重新连接并读取机身配置。', 'warning');
+    message(ui.connection, text + ' 本次写入待核对，请重新连接并读取机身配置。', 'warning');
   } else {
     message(ui.feedback, '');
+    message(ui.connectorDeleteStatus, '');
   }
   if (client) {
     // Preserve the user's ability to reconnect only after the old port is released.
@@ -863,6 +907,7 @@ function clearWifiSetup() {
 }
 
 function revokeSetup(status) {
+  closeConnectorConfirm();
   clearTimeout(setupAccessTimer);
   setupAccessTimer = null;
   clearMcpSetup();
@@ -1174,7 +1219,8 @@ async function connectWifi() {
     if (run !== epoch || client !== usb) return;
     if (result?.connected !== true || result.ssid !== ssid || typeof result.ip !== 'string' || !/^\d{1,3}(?:\.\d{1,3}){3}$/.test(result.ip)) throw new UsbError('unconfirmed');
     updateWifiCurrent(result);
-    message(ui.wifiStatus, '机器人已连接「' + ssid + '」，地址：' + result.ip + '。', 'ok');
+    message(ui.wifiStatus, '');
+    toast('机器人已连接 Wi-Fi。');
   } catch (error) {
     if (run !== epoch || client !== usb) return;
     if (setupAccessSupported && error?.message === 'locked') revokeSetup(setupExpired);
@@ -1306,7 +1352,8 @@ async function mutate(op, fields, expectedName) {
   writing = true;
   tested = false;
   setControls();
-  message(ui.feedback, '正在写入并等待机身回读…');
+  const status = op === 'remove' ? ui.connectorDeleteStatus : ui.feedback;
+  message(status, '正在写入并等待机身回读…');
   try {
     if (usbBackground) await usbBackground;
     if (run !== epoch || !directSupported || !state) return;
@@ -1318,22 +1365,24 @@ async function mutate(op, fields, expectedName) {
       throw new UsbError('unconfirmed');
     }
     useMcpSnapshot(snapshot);
-    clearDraft();
+    if (op === 'apply') clearDraft();
     renderSaved();
-    message(ui.feedback, op === 'apply' ? '已同步，机器人可拔线直连。' : '已从机器人删除连接器。', 'ok');
+    message(status, '');
+    if (op === 'apply' && activeDrawer?.panel === ui.connectorManagement) closeDrawer();
+    toast(op === 'apply' ? '连接器已同步，机器人可拔线直连。' : '已从机器人删除连接器。');
   } catch (error) {
     if (run !== epoch) return;
     if (setupAccessSupported && error?.message === 'locked') {
       revokeSetup(setupExpired);
-      message(ui.feedback, '本次未写入。请在机身重新授权。', 'warning');
+      message(status, '本次未写入。请在机身重新授权。', 'warning');
     } else if (['timeout', 'disconnected', 'unconfirmed', 'conflict'].includes(error?.message)) {
       state = null;
       ui.mode.textContent = '尚未读取';
       clearDraft();
       renderSaved();
-      message(ui.feedback, '本次写入待核对。请重新读取机身配置，再决定是否重试。', 'warning');
+      message(status, '本次写入待核对。请重新读取机身配置，再决定是否重试。', 'warning');
     } else {
-      message(ui.feedback, errorMessage(error), 'warning');
+      message(status, errorMessage(error), 'warning');
     }
   } finally {
     if (run === epoch) { writing = false; busy = false; setControls(); if (screenSupported) scheduleScreen(0); }
@@ -1371,13 +1420,15 @@ ui.wecomBind.addEventListener('click', () => {
     alias: ui.wecomAlias.value.trim() });
 });
 ui.connectorAdd.addEventListener('click', () => {
-  if (!ui.connectorManagement.hidden && ui.connectorManagement.dataset.intent === 'add') {
-    ui.connectorManagement.hidden = true;
-    setControls();
-  } else {
-    openConnectorManagement('add');
-  }
+  if (activeDrawer?.trigger === ui.connectorAdd) closeDrawer();
+  else openConnectorManagement('add');
 });
+ui.connectorClose.addEventListener('click', () => closeDrawer());
+ui.wecomOpen.addEventListener('click', () => {
+  if (activeDrawer?.panel === ui.wecomPanel) closeDrawer();
+  else openDrawer(ui.wecomPanel, ui.wecomOpen, ui.wecomClose);
+});
+ui.wecomClose.addEventListener('click', () => closeDrawer());
 ui.connectorAccess.addEventListener('click', () => {
   if (directSupported) void refresh();
   else void checkSetupAccess();
@@ -1412,26 +1463,55 @@ ui.connectorDelete.addEventListener('click', () => {
     openConnectorManagement('delete');
     return;
   }
-  if (confirm('从机器人删除连接器「' + connector.name + '」？')) {
-    void mutate('remove', { name: connector.name }, connector.name);
-  }
+  if (!ui.connectorConfirm.hidden) { closeConnectorConfirm(true); return; }
+  ui.connectorConfirmText.textContent = '删除「' + connector.name + '」？重新添加需要服务方配置。';
+  ui.connectorConfirm.hidden = false;
+  ui.connectorDelete.setAttribute('aria-expanded', 'true');
+  ui.connectorKeep.focus?.();
+});
+ui.connectorKeep.addEventListener('click', () => closeConnectorConfirm(true));
+ui.connectorRemove.addEventListener('click', () => {
+  const connector = selectedConnector;
+  if (!connector || ui.connectorConfirm.hidden || ui.connectorRemove.disabled) return;
+  closeConnectorConfirm(true);
+  void mutate('remove', { name: connector.name }, connector.name);
 });
 ui.refresh.addEventListener('click', () => void refresh());
-ui.clear.addEventListener('click', () => { clearDraft(); setControls(); });
+ui.clear.addEventListener('click', () => {
+  clearDraft();
+  message(ui.feedback, '');
+  setControls();
+  toast('已清空 MCP 输入。');
+});
 ui.screenRefresh.addEventListener('click', () => void refreshScreen(true));
 ui.screenExpand.addEventListener('click', () => {
   if (!screenSupported || ui.screenImage.hidden) return;
-  ui.screenDialog.showModal();
-  ui.screenDialog.append(ui.screenStage);
+  if (activeDrawer?.panel === ui.screenDrawer) { closeDrawer(); return; }
+  ui.screenDrawer.append(ui.screenStage);
+  openDrawer(ui.screenDrawer, ui.screenExpand, ui.screenClose);
 });
-ui.screenClose.addEventListener('click', () => ui.screenDialog.close());
-ui.screenDialog.addEventListener('close', () => ui.screenInline.append(ui.screenStage));
+ui.screenClose.addEventListener('click', () => closeDrawer());
+document.addEventListener('keydown', event => {
+  if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing) return;
+  if (!ui.connectorConfirm.hidden) closeConnectorConfirm(true);
+  else if (activeDrawer) {
+    if (event.target?.matches?.('select')) return;
+    closeDrawer();
+  }
+  else return;
+  event.preventDefault();
+});
 window.addEventListener('hashchange', showWorkspaceView);
 ui.wifiScan.addEventListener('click', () => void scanWifi());
 ui.wifiList.addEventListener('change', () => { if (ui.wifiList.value) ui.wifiSsid.value = ui.wifiList.value; setControls(); });
 ui.wifiSsid.addEventListener('input', setControls);
 ui.wifiConnect.addEventListener('click', () => void connectWifi());
-ui.wifiClear.addEventListener('click', () => { clearWifi(); setControls(); message(ui.wifiStatus, '已清空输入。'); });
+ui.wifiClear.addEventListener('click', () => {
+  clearWifi();
+  setControls();
+  message(ui.wifiStatus, '');
+  toast('已清空 Wi-Fi 输入。');
+});
 navigator.serial?.addEventListener('disconnect', event => {
   const port = event.port ?? event.target;
   if (port === manuallyClosedPort) {
