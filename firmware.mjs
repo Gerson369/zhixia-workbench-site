@@ -2,7 +2,7 @@ import { firmwareChoices, firmwareVersions, loadFirmwareRelease } from './firmwa
 import { prepareAppUpdate } from './flash-update.mjs?v=setup-guide-1';
 import { openFlashUsb, robotUsbFilters } from './flash-usb.mjs';
 import { openRobotUsb } from './usb.mjs';
-import { verifyUpdateImage } from './verify-app-update.mjs';
+import { readFirmwareDownload } from './verify-app-update.mjs?v=firmware-download-2';
 
 const byId = id => document.getElementById(id);
 const details = byId('update-details');
@@ -56,7 +56,9 @@ function controls() {
     const compatible = !installed || row.paths.some(path => path.from.version === installed);
     const rollback = installed && row.version.localeCompare(installed, 'en', { numeric: true }) < 0;
     button.disabled = busy || state !== 'waiting' || same || !compatible;
-    button.textContent = same ? '已安装' : !compatible ? '当前版本不适用' : rollback ? '检查并回退' : label;
+    const action = rollback ? '回退固件' : label;
+    button.textContent = same ? '已安装' : !compatible ? '当前版本不适用' : action;
+    button.setAttribute('aria-label', `${button.textContent} ${row.version}`);
   }
   deviceInput.disabled = busy;
   versions.hidden = !available || !versionRows.length;
@@ -127,12 +129,14 @@ async function closeRom() {
 }
 
 async function downloadImage(release) {
-  const response = await fetch(new URL('./firmware/' + release.to.version + '/app.bin', import.meta.url),
-    { credentials: 'omit', redirect: 'error', cache: 'no-store' });
-  if (!response.ok || Number(response.headers.get('content-length') || release.to.bytes) !== release.to.bytes) {
-    throw new Error('无法读取完整的固件包。请刷新页面后重试。');
+  let response;
+  try {
+    response = await fetch(new URL('./firmware/' + release.to.version + '/app.bin', import.meta.url),
+      { credentials: 'omit', redirect: 'error', cache: 'no-store', signal: AbortSignal.timeout(120000) });
+  } catch (cause) {
+    throw new Error('无法从官网下载固件。请确认电脑已联网，再点击该版本重试。', { cause });
   }
-  return new Uint8Array(await response.arrayBuffer());
+  return readFirmwareDownload(response, release.to);
 }
 
 function progressUpdate(written, total) {
@@ -149,9 +153,8 @@ if (available) {
     note.textContent = `可从以下知夏固件版本安装 ${row.paths.map(path => path.from.version).join('、')}`;
     button.type = 'button';
     button.className = index === 0 ? 'primary' : 'quiet';
-    const label = index === 0 ? '检查并更新' : '检查并更换版本';
+    const label = index === 0 ? '更新固件' : '安装此版本';
     button.textContent = label;
-    button.setAttribute('aria-label', `检查机器人并安装固件 ${row.version}`);
     button.addEventListener('click', () => void checkRobot(row));
     versionButtons.push({ button, row, label });
     summary.append(version, note);
@@ -175,15 +178,15 @@ if (available) {
   }
   details.hidden = false;
   details.textContent = localPreview ? '本机验收版。请插好数据线，选择要验证的固件。'
-    : publicPreview ? '官网公开测试。网页先检查机身并备份旧固件，确认后才写入。测试期间请保持网页和数据线连接。'
-      : '选中一个版本开始检查。连接检查完成后，再确认写入。';
-  show('连接后先检查机身，确认兼容才会开放更新。');
+    : publicPreview ? '官网公开测试。网页会自动核对兼容性并备份当前固件，等你确认后写入。更新时请保持网页和数据线连接。'
+      : '选择要安装的版本。网页会准备固件，等你确认后写入。';
+  show('请选择要安装的固件版本。');
 } else if (offered) {
   show('请使用桌面版 Chrome 或 Edge 打开 HTTPS 工作台。', 'warning');
 } else if (appRelease === undefined) {
   show('未能读取网站发布版本，请刷新后重试。', 'warning');
 } else {
-  show('网站当前没有可安装的公开版本。发布后，重新打开本页便可检查并更新。');
+  show('网站当前没有可安装的公开版本。');
 }
 controls();
 
@@ -221,16 +224,17 @@ async function checkRobot(row) {
     const release = info ? row.paths.find(path => path.from.version === info.firmware)
       : row.paths.length === 1 ? row.paths[0] : null;
     if (!release) throw new Error('机身版本与所选固件不匹配，请重新选择。');
-    const image = await verifyUpdateImage(await downloadImage(release), release.to);
-    show('正在检查机身并读取当前固件。请保持数据线连接。');
+    show(`正在下载并核对固件 ${release.to.version}…`);
+    const image = await downloadImage(release);
+    show('正在核对机器人并备份当前固件。请保持数据线连接。');
     connection = await openFlashUsb(port);
     romPort = port;
     transaction = await prepareAppUpdate(release, image, connection, readId || typed);
     state = 'ready';
     deviceInput.value = '';
     show('设备尾号 ' + transaction.device.slice(-6).toUpperCase() +
-      '，已核对 ' + transaction.fromVersion + '。可以更新到 ' + transaction.version +
-      '。本页保留旧版用于恢复，请保持页面开启。', 'ok');
+      '，将从 ' + transaction.fromVersion + ' 切换到 ' + transaction.version +
+      '。当前固件已备份，请确认写入。', 'ok');
   } catch (error) {
     let resetFailed = false;
     if (connection) {
@@ -242,6 +246,7 @@ async function checkRobot(row) {
   } finally {
     busy = false;
     controls();
+    status.scrollIntoView({ block: 'nearest' });
   }
 }
 

@@ -6,7 +6,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <title>固件更新 · 知夏工作台</title>
   <link rel="stylesheet" href="./workbench.css?v=factory-recovery-1">
-  <script type="module" src="./firmware.mjs?v=firmware-notes-1"></script>
+  <script type="module" src="./firmware.mjs?v=firmware-download-2"></script>
 </head>
 <body>
   <main class="workbench firmware-workbench">
@@ -40,10 +40,10 @@
           <p id="device-check-help" class="secondary">网页通常会从 USB 读取编号。只有无法读取时，才需填写机身显示的 12 位编号。</p>
         </details>
         <p id="update-status" class="feedback" role="status">正在检查可用的固件…</p>
-        <p id="mac-usb-permission" class="secondary"><strong>Mac 用户</strong>插上数据线后，如果弹出「允许配件连接」，请先点「允许」，再检查所选固件版本。</p>
+        <p id="mac-usb-permission" class="secondary"><strong>Mac 用户</strong>插上数据线后，如果弹出「允许配件连接」，请先点「允许」，再选择要安装的版本。</p>
         <progress id="update-progress" aria-label="固件写入进度" max="100" hidden></progress>
         <div class="actions">
-          <button id="write-button" class="primary" type="button" hidden>更新应用固件</button>
+          <button id="write-button" class="primary" type="button" hidden>确认写入</button>
           <button id="boot-button" class="primary" type="button" hidden>核对启动后的版本</button>
           <button id="restore-button" class="secondary-button" type="button" hidden>恢复更新前版本</button>
           <button id="cancel-button" class="quiet" type="button" hidden>取消并重启机器人</button>

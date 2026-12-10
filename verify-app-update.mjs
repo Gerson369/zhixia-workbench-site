@@ -45,6 +45,23 @@ export function verifyUpdateImage(image, target) {
   return verifyApp(image, pinnedImage(target), '下载的应用固件与发布清单不匹配。');
 }
 
+export async function readFirmwareDownload(response, target) {
+  if (!response.ok) {
+    throw new Error(response.status === 404
+      ? `官网暂未提供 ${target.version} 的固件文件。机器人尚未写入。`
+      : `官网下载暂时失败（HTTP ${response.status}）。请再次点击该版本重试。`);
+  }
+  let body;
+  try {
+    body = new Uint8Array(await response.arrayBuffer());
+  } catch (cause) {
+    throw new Error('固件下载中断。请确认电脑已联网，再点击该版本重试。', { cause });
+  }
+  // Fetch returns decoded bytes. Content-Length may describe the compressed transfer.
+  require(body.byteLength === target.bytes, '固件下载不完整。请再次点击该版本重试。');
+  return verifyUpdateImage(body, target);
+}
+
 function normalizeMac(mac) {
   return typeof mac === 'string' && macPattern.test(mac) ? mac.toLowerCase().replaceAll(':', '') : '';
 }
