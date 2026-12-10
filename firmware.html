@@ -52,20 +52,26 @@
       <div>
         <section class="panel" id="factory-restore" aria-labelledby="restore-heading">
           <h2 id="restore-heading">恢复 M5Stack 原厂固件</h2>
-          <p><strong>StackChan-UserDemo</strong> <span class="secondary">· M5Stack 官方</span></p>
-          <p class="secondary">通过电脑上的 M5Burner 恢复。知夏工作台提供官方固件入口和操作指引。</p>
+          <p><strong>StackChan-UserDemo 1.6.0</strong> <span class="secondary">· M5Stack 官方历史版本</span></p>
+          <p class="secondary">与知夏改装样机升级前运行的原厂版本相同。用电脑上的 Chrome 或 Edge 打开官方烧录页，选择 1.6.0 后通过 USB 恢复。</p>
           <p class="feedback" data-tone="warning">恢复前请备份设置。写入后可能需要重新连接 Wi‑Fi，并在 StackChan World 重新绑定。</p>
-          <p><a class="recovery-link" href="https://docs.m5stack.com/zh_CN/StackChan#恢复出厂固件" target="_blank" rel="noopener noreferrer">打开官方工具与恢复说明 ↗</a></p>
-          <p><a class="back-link" href="https://burner.m5stack.com/device/stackchan" target="_blank" rel="noopener noreferrer">查看官方固件目录 ↗</a></p>
+          <p><a class="recovery-link" href="https://burner.m5stack.com/firmware/1897200000000002129" target="_blank" rel="noopener noreferrer">打开 M5Stack 网页烧录 ↗</a></p>
+          <p class="secondary">官方烧录页默认选最新版，恢复 1.6.0 时请在「版本历史」中选定它。</p>
+          <p><a class="back-link" href="https://burner.m5stack.com/device/stackchan" target="_blank" rel="noopener noreferrer">到 M5Stack 官网查看最新版 ↗</a></p>
           <details class="config-details">
             <summary>恢复步骤</summary>
             <ol class="recovery-steps">
-              <li>退出占用设备 USB 的工作台页面。</li>
-              <li>打开 M5Burner，勾选「Only Official」，搜索并下载「StackChan-UserDemo」。</li>
+              <li>关闭占用设备 USB 的工作台页面。</li>
               <li>用 USB 数据线连接 StackChan 底座和电脑。Mac 弹出配件连接提示时，点「允许」。</li>
-              <li>在 M5Burner 点「Burn」，选机器人对应的 USB 端口，再点「Start」。等进度走完后核对是否进入原厂界面。</li>
+              <li>打开官方网页烧录页，在「版本历史」中点 1.6.0。确认显示所选版本后，点「烧录到设备（Burn to device）」。</li>
+              <li>按网页指引选择机器人 USB 端口。等进度走完后核对是否进入原厂界面。</li>
             </ol>
             <p class="secondary">需要重新绑定原厂 App 时，按官方说明处理原有小智账号绑定。</p>
+          </details>
+          <details class="config-details">
+            <summary>下载固件与桌面恢复工具</summary>
+            <p><a class="back-link" href="https://m5burner-cdn.m5stack.com/firmware/e373bd2913215ad0f47e152fe890dc92.bin">下载 M5Stack 原厂固件 1.6.0</a></p>
+            <p><a class="back-link" href="https://docs.m5stack.com/zh_CN/StackChan#恢复出厂固件" target="_blank" rel="noopener noreferrer">M5Burner 桌面工具与官方说明 ↗</a></p>
           </details>
         </section>
         <section class="panel" id="factory-install" aria-labelledby="factory-heading">
