@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <title>问题与验收 · 知夏工作台</title>
-  <link rel="stylesheet" href="./workbench.css?v=connector-buttons-1">
+  <link rel="stylesheet" href="./workbench.css?v=device-overview-1">
   <link rel="stylesheet" href="./acceptance.css">
 </head>
 <body>
@@ -21,9 +21,9 @@
     <section class="panel" aria-labelledby="issues-heading">
       <h2 id="issues-heading">公开预览验收记录</h2>
       <p class="acceptance-summary">
-        <span>共 <strong>8</strong> 项</span>
+        <span>共 <strong>11</strong> 项</span>
         <span class="acceptance-resolved">已解决 <strong>3</strong> 项</span>
-        <span class="acceptance-open">未解决 <strong>5</strong> 项</span>
+        <span class="acceptance-open">未解决 <strong>8</strong> 项</span>
       </p>
       <ul class="acceptance-list">
         <li data-state="resolved">
@@ -57,14 +57,29 @@
           <p>当前网页可以查看实时画面。触摸操作请在机器人屏幕上完成。</p>
         </li>
         <li data-state="open">
-          <h3>1.0.79 网页更新与恢复</h3>
+          <h3>网页固件更新与恢复</h3>
           <span class="acceptance-status acceptance-open"><span aria-hidden="true">×</span> 未开放</span>
-          <p>候选固件已通过离线校验。公开网站暂未提供下载，待完成网页写入、启动回读及恢复真机验收。</p>
+          <p>待完成网页写入、启动回读及恢复真机验收。当前请在固件页查看可用版本。</p>
         </li>
         <li data-state="open">
           <h3>原厂新机首次安装与激活</h3>
           <span class="acceptance-status acceptance-open"><span aria-hidden="true">×</span> 未开放</span>
           <p>待用原厂新机验证完整安装、激活和恢复流程。原厂配网与绑定可查阅固件页面链接的官方指南。</p>
+        </li>
+        <li data-state="open">
+          <h3>USB 读取设备参数与一键自检</h3>
+          <span class="acceptance-status acceptance-open"><span aria-hidden="true">×</span> 待真机验收</span>
+          <p>官网标称规格已可查看。电量、芯片、空闲内存和启动状态的机身读数需匹配新固件验收。</p>
+        </li>
+        <li data-state="open">
+          <h3>TF 卡、卡内文件与知识卡</h3>
+          <span class="acceptance-status acceptance-open"><span aria-hidden="true">×</span> 待真机验收</span>
+          <p>网页已列明拔卡影响。容量、文件夹和文件清单待匹配新固件验收。知识卡和留言由本机工作台或机身管理。</p>
+        </li>
+        <li data-state="open">
+          <h3>语音、企业微信及其他高级设置</h3>
+          <span class="acceptance-status acceptance-open"><span aria-hidden="true">×</span> 待接入</span>
+          <p>语音配置、企业微信完整管理、ima、邮箱、API、CLI 和迁移暂时由本机工作台提供。</p>
         </li>
       </ul>
     </section>

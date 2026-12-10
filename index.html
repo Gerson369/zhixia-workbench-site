@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <title>知夏工作台 · 桌面机器人配置</title>
-  <link rel="stylesheet" href="./workbench.css?v=connector-buttons-1">
-  <script type="module" src="./workbench.mjs?v=connector-buttons-1"></script>
+  <link rel="stylesheet" href="./workbench.css?v=device-overview-1">
+  <script type="module" src="./workbench.mjs?v=device-overview-1"></script>
 </head>
 <body>
   <main class="workbench dashboard">
@@ -19,6 +19,8 @@
         <a href="#connect">设备连接</a>
         <a href="#connectors">连接器</a>
         <a href="#wifi">Wi-Fi</a>
+        <a href="#storage">TF 卡</a>
+        <a href="#management">更多设置</a>
         <a href="./firmware.html">固件与兼容性</a>
         <a href="./acceptance.html">问题与验收</a>
       </nav>
@@ -71,7 +73,8 @@
     </section>
 
     <div class="dashboard-body">
-      <section class="panel screen-panel" aria-labelledby="screen-heading">
+      <div class="device-sidebar">
+      <section class="panel" aria-labelledby="screen-heading">
         <div class="panel-title">
           <h2 id="screen-heading">机器人实时屏幕</h2>
           <button id="screen-refresh" type="button" class="quiet" disabled>刷新画面</button>
@@ -83,6 +86,26 @@
         <p id="screen-status" class="feedback" role="status" aria-live="off">尚未连接机器人。</p>
         <p class="secondary screen-privacy">画面仅在本机显示，切换标签页时暂停刷新。</p>
       </section>
+      <section class="panel" aria-labelledby="diagnostics-heading">
+        <div class="panel-title">
+          <h2 id="diagnostics-heading">设备总览</h2>
+          <button id="diagnostics-read" class="quiet" type="button" disabled>一键自检</button>
+        </div>
+        <p id="diagnostics-status" class="feedback" role="status">连接机器人后检查机身读数。</p>
+        <dl id="diagnostics-facts" class="compact-facts" hidden></dl>
+        <details class="config-details">
+          <summary>产品参数</summary>
+          <dl class="compact-facts">
+            <div><dt>系列</dt><dd>StackChan K151 / K151-R</dd></div>
+            <div><dt>处理器</dt><dd>ESP32-S3 · 双核 240 MHz</dd></div>
+            <div><dt>标称存储</dt><dd>16 MB 闪存 · 8 MB PSRAM</dd></div>
+            <div><dt>电池与触控屏</dt><dd>550 mAh · 2 英寸 320 × 240</dd></div>
+            <div><dt>无线连接</dt><dd>2.4 GHz Wi-Fi · 蓝牙 5 LE</dd></div>
+          </dl>
+          <p><a class="back-link" href="https://docs.m5stack.com/zh_CN/StackChan#规格参数" target="_blank" rel="noopener noreferrer">M5Stack 标称参数 ↗</a></p>
+        </details>
+      </section>
+      </div>
 
       <div class="dashboard-actions">
         <section class="panel connectors" id="connectors" aria-labelledby="connector-heading">
@@ -147,6 +170,47 @@
                 </div>
               </div>
             </div>
+          </details>
+        </section>
+
+        <section class="panel" id="storage" aria-labelledby="storage-heading">
+          <div class="panel-title">
+            <h2 id="storage-heading">TF 存储卡</h2>
+            <button id="tf-read" class="quiet" type="button" disabled>检测</button>
+          </div>
+          <p id="tf-status" class="feedback" role="status">连接机器人后检查存储卡。</p>
+          <div id="tf-browser" class="config-details" hidden>
+            <div class="panel-title">
+              <span id="tf-path" class="tf-path" dir="auto"></span>
+              <button id="tf-up" class="quiet" type="button" hidden>上一级</button>
+            </div>
+            <ul id="tf-entries" class="tf-entries"></ul>
+            <button id="tf-more" class="quiet" type="button" hidden>更多文件</button>
+          </div>
+          <details class="config-details">
+            <summary>取出卡会影响什么？</summary>
+            <p class="secondary">取卡期间无法使用卡里的知识卡、群名单扩展和已存留言。机身上的对话、Wi-Fi 和已写入的连接器仍可使用。插回原卡即可重新读取卡内资料。</p>
+            <p class="secondary">请在机身停止录音或等文件操作结束后再取卡。</p>
+          </details>
+        </section>
+
+        <section class="panel" id="management" aria-labelledby="management-heading">
+          <div class="panel-title">
+            <h2 id="management-heading">更多设置</h2>
+            <a class="back-link" href="http://127.0.0.1:8766/" target="_blank" rel="noopener noreferrer">打开已安装的本机工作台 ↗</a>
+          </div>
+          <p class="secondary">下面的功能目前通过本机工作台或机身操作。已安装本机工作台时，先在本页断开 USB，再打开它。</p>
+          <details class="config-details">
+            <summary>语音、唤醒与留言</summary>
+            <p class="secondary">唤醒词、角色说明和播报诊断在本机工作台「语音与唤醒」。留言可在机身回听。</p>
+          </details>
+          <details class="config-details">
+            <summary>企业微信与连接器管理</summary>
+            <p class="secondary">添加或删除企业微信机器人、绑定聊天、姓名纠错、来信朗读和工具清单可在本机「连接器」操作。ima、邮箱、API 和需要电脑运行的 CLI 也在该处。</p>
+          </details>
+          <details class="config-details">
+            <summary>知识卡、配置备份与迁移</summary>
+            <p class="secondary">可在本机工作台「TF 存储卡」维护知识卡。更换电脑时，使用本机工作台自带的「换电脑备份」。</p>
           </details>
         </section>
 

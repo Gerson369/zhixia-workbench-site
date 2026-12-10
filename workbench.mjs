@@ -1,6 +1,6 @@
 import { parseDirectMcpImport, summarizeDirectConnector } from './direct-mcp.mjs';
 import { appRelease } from './firmware-release.mjs';
-import { openRobotUsb, UsbError } from './usb.mjs?v=usb-setup-access-2';
+import { openRobotUsb, UsbError } from './usb.mjs?v=device-overview-1';
 
 const byId = id => document.getElementById(id);
 const filters = [{ usbVendorId: 0x303a, usbProductId: 0x1001 }];
@@ -25,6 +25,10 @@ const ui = {
   connectorEditor: byId('connector-editor'), connectorCount: byId('connector-count'),
   connectorDetail: byId('connector-detail'), connectorDetailName: byId('connector-detail-name'),
   connectorDetailText: byId('connector-detail-text'), connectorDelete: byId('connector-delete'),
+  diagnosticsStatus: byId('diagnostics-status'), diagnosticsRead: byId('diagnostics-read'),
+  diagnosticsFacts: byId('diagnostics-facts'), tfStatus: byId('tf-status'), tfRead: byId('tf-read'),
+  tfBrowser: byId('tf-browser'), tfPath: byId('tf-path'), tfEntries: byId('tf-entries'),
+  tfUp: byId('tf-up'), tfMore: byId('tf-more'),
 };
 
 const messages = {
@@ -46,6 +50,11 @@ let inventory = null;
 let selectedConnector = null;
 let inventorySupported = false;
 let inventoryFailed = false;
+let diagnosticsSupported = false;
+let storageSupported = false;
+let wifiSignal = null;
+let storagePath = '/';
+let storageOffset = null;
 let draft = null;
 let tested = false;
 let busy = false;
@@ -138,6 +147,138 @@ function setControls() {
   }
   ui.wifiConnect.disabled = operationBusy || !usb || !wifiSupported || !ui.wifiSsid.value;
   ui.connectorDelete.disabled = operationBusy || !ready;
+  ui.diagnosticsRead.disabled = operationBusy || !usb;
+  ui.tfRead.disabled = operationBusy || !canReadStorage();
+  ui.tfUp.disabled = operationBusy || !canReadStorage();
+  ui.tfMore.disabled = operationBusy || !canReadStorage();
+}
+
+const count = value => Number.isSafeInteger(value) && value >= 0 ? value : null;
+const size = value => count(value) === null ? '' : value >= 1073741824 ? `${(value / 1073741824).toFixed(2)} GiB`
+  : value >= 1048576 ? `${(value / 1048576).toFixed(1)} MiB`
+    : value >= 1024 ? `${(value / 1024).toFixed(1)} KiB` : `${value} B`;
+
+function showDiagnostics(data = {}) {
+  const percent = count(data.batteryPercent);
+  const hardware = data.chip === 'ESP32-S3' ? [data.chip, count(data.cores) === 2 ? '双核' : ''].filter(Boolean).join(' · ') : '';
+  const resets = { 1: '上电', 2: '外部复位', 3: '软件重启', 4: '程序异常', 5: '中断看门狗', 6: '任务看门狗', 7: '看门狗', 8: '深睡唤醒', 9: '电压过低', 10: 'SDIO 复位', 11: 'USB 复位' };
+  const fields = [
+    ['处理器', hardware], ['内置闪存', size(data.flashBytes)], ['外部内存', size(data.psramBytes)],
+    ['当前空闲内存', [size(data.freeInternalBytes), size(data.freePsramBytes)].filter(Boolean).join(' / ')],
+    ['剩余电量', percent !== null && percent <= 100 ? `${percent}%${data.charging === true ? ' · 充电中' : ''}` : ''],
+    ['Wi-Fi 信号', wifiSignal === null ? '' : `${wifiSignal} dBm`],
+    ['本次启动', Object.hasOwn(resets, data.resetReason) ? resets[data.resetReason] : ''],
+    ['开机时长', count(data.uptimeMs) === null ? '' : `${Math.floor(data.uptimeMs / 60000)} 分钟`],
+  ];
+  ui.diagnosticsFacts.replaceChildren();
+  for (const [label, value] of fields) {
+    if (!value) continue;
+    const row = document.createElement('div'), term = document.createElement('dt'), detail = document.createElement('dd');
+    term.textContent = label;
+    detail.textContent = value;
+    row.append(term, detail);
+    ui.diagnosticsFacts.append(row);
+  }
+  ui.diagnosticsFacts.hidden = !fields.some(([, value]) => value);
+}
+
+function canReadStorage() { return usb && storageSupported && (directSupported || wifiSupported); }
+
+function clearStorage() {
+  storagePath = '/';
+  storageOffset = null;
+  ui.tfPath.textContent = '';
+  ui.tfEntries.replaceChildren();
+  ui.tfBrowser.hidden = true;
+  message(ui.tfStatus, !usb ? '连接机器人后检查存储卡。' : !storageSupported
+    ? '当前固件未提供 USB 存储卡读数，可在本机工作台检测。'
+    : canReadStorage() ? '点击「检测」查看容量和卡内文件。' : '请先在机身允许网页配置，再检测。');
+}
+
+async function inspectDevice() {
+  if (!usb || busy) return;
+  const client = usb, run = epoch;
+  busy = true;
+  setControls();
+  message(ui.diagnosticsStatus, '正在读取机身…');
+  try {
+    if (usbBackground) await usbBackground;
+    if (run !== epoch || client !== usb) return;
+    if (inventorySupported) await readInventory(client, run);
+    if (run !== epoch || client !== usb) return;
+    const data = diagnosticsSupported ? await client.request('diagnostics', { session }) : {};
+    if (run !== epoch || client !== usb) return;
+    if (!data || typeof data !== 'object') throw new UsbError('invalid');
+    showDiagnostics(data);
+    message(ui.diagnosticsStatus, diagnosticsSupported ? '已读取机身硬件和运行状态。'
+      : '已核对 USB 连接。芯片、电量与内存读数可在本机工作台查看。', inventoryFailed ? 'warning' : 'ok');
+  } catch {
+    if (run === epoch) { showDiagnostics(); message(ui.diagnosticsStatus, '机身读数暂未收到，请重试。', 'warning'); }
+  } finally {
+    if (run === epoch) { busy = false; setControls(); if (screenSupported) scheduleScreen(0); }
+  }
+}
+
+async function readStorage(path = '/', offset = 0, detect = false) {
+  if (!canReadStorage() || busy) return;
+  const client = usb, run = epoch;
+  busy = true;
+  setControls();
+  message(ui.tfStatus, '正在读取 TF 卡…');
+  try {
+    if (usbBackground) await usbBackground;
+    if (run !== epoch || !canReadStorage()) return;
+    let capacity = '';
+    if (detect) {
+      const card = await client.request('tf_status', { session }, 8000);
+      if (run !== epoch || !canReadStorage()) return;
+      if (card?.mounted !== true) {
+        clearStorage();
+        return message(ui.tfStatus, '未能挂载 TF 卡。若已插卡，请检查卡槽后再检测。', 'warning');
+      }
+      const categories = [count(card.names), count(card.terms), count(card.principles)];
+      capacity = `可用 ${size(card.freeBytes) || '待确认'} / ${size(card.totalBytes) || '待确认'}`;
+      if (categories.every(value => value !== null)) capacity += ` · 姓名 ${categories[0]} · 定义 ${categories[1]} · 工作约定 ${categories[2]}`;
+    }
+    const result = await client.request('tf_files', { session, query: `&offset=${offset}&path=${encodeURIComponent(path)}` }, 8000);
+    if (run !== epoch || !canReadStorage()) return;
+    if (!Array.isArray(result?.entries) || result.entries.length > 8) throw new UsbError('invalid');
+    if (!offset) ui.tfEntries.replaceChildren();
+    for (const item of result.entries) {
+      const row = document.createElement('li');
+      if (!plainText(item?.name, 255) || /[\\/]/.test(item.name) || item.name === '.' || item.name === '..') {
+        row.textContent = '文件名无法读取';
+      } else if (item.type === 'directory') {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'quiet';
+        button.textContent = item.name + ' ›';
+        button.addEventListener('click', () => void readStorage(path === '/' ? path + item.name : path + '/' + item.name));
+        row.append(button);
+      } else {
+        const file = document.createElement('span'), bytes = document.createElement('span');
+        file.textContent = item.name;
+        bytes.textContent = size(item.size);
+        row.append(file, bytes);
+      }
+      ui.tfEntries.append(row);
+    }
+    storagePath = path;
+    storageOffset = count(result.nextOffset);
+    if (storageOffset !== null && (storageOffset <= offset || storageOffset > 65535)) storageOffset = null;
+    ui.tfPath.textContent = path;
+    ui.tfBrowser.hidden = false;
+    ui.tfUp.hidden = path === '/';
+    ui.tfMore.hidden = storageOffset === null;
+    message(ui.tfStatus, capacity || (result.entries.length ? '已读取目录。' : '此目录为空。'), 'ok');
+  } catch (error) {
+    if (run !== epoch) return;
+    clearStorage();
+    if (error?.message === 'locked') revokeSetup(setupExpired);
+    message(ui.tfStatus, error?.message === 'locked' ? '授权已结束，请重新授权。' : '卡内文件暂未读取，请重新检测。', 'warning');
+  } finally {
+    if (run === epoch) { busy = false; setControls(); if (screenSupported) scheduleScreen(0); }
+  }
 }
 
 function validScreenFrame(frame) {
@@ -345,6 +486,7 @@ async function readInventory(client, run) {
     };
     inventoryFailed = false;
     const wifi = result.wifi;
+    wifiSignal = Number.isInteger(wifi.rssiDbm) && wifi.rssiDbm < 0 && wifi.rssiDbm >= -127 ? wifi.rssiDbm : null;
     updateWifiCurrent({ connected: wifi.connected, ssid: plainText(wifi.ssid, 32) ? wifi.ssid : '',
       ip: typeof wifi.ip === 'string' && /^\d{1,3}(?:\.\d{1,3}){3}$/.test(wifi.ip) ? wifi.ip : '' });
     ui.mode.textContent = result.runningMode === 'direct' ? '机器人直连' : result.runningMode === 'gateway' ? '电脑网关' : '尚未确认';
@@ -353,6 +495,7 @@ async function readInventory(client, run) {
     inventory = null;
     inventoryFailed = true;
     wifiConnected = null;
+    wifiSignal = null;
     ui.mode.textContent = '尚未读取';
     message(ui.wifiCurrent, '当前 Wi‑Fi 状态未读到，可点击「重新读取设备」。', 'warning');
   }
@@ -387,6 +530,12 @@ async function disconnect(text = 'USB 已断开。可重新插线或点击「连
   inventory = null;
   inventorySupported = false;
   inventoryFailed = false;
+  diagnosticsSupported = false;
+  storageSupported = false;
+  wifiSignal = null;
+  showDiagnostics();
+  message(ui.diagnosticsStatus, '连接机器人后检查机身读数。');
+  clearStorage();
   busy = false;
   writing = false;
   usbBackground = null;
@@ -475,6 +624,7 @@ function revokeSetup(status) {
   setupAccessTimer = null;
   clearMcpSetup();
   clearWifiSetup();
+  clearStorage();
   updateCapabilities();
   renderSaved();
   if (wifiConnected === false) updateWifiCurrent({ connected: false });
@@ -553,6 +703,7 @@ async function checkSetupAccess() {
     if (!grant.mcpSetup) clearMcpSetup();
     wifiSupported = grant.wifiSetup;
     directSupported = grant.mcpSetup;
+    if (ui.tfBrowser.hidden || !canReadStorage()) clearStorage();
     let mcpReadFailed = false;
     if (directSupported) {
       try { await readCurrent(client, run); }
@@ -637,6 +788,10 @@ async function connect(interactive = true) {
     wifiScanOffline = wifiScanSupported && info.wifiScanOffline === true;
     setupAccessSupported = mirrorOnly && info.setupAccess === true;
     inventorySupported = mirrorOnly && info.inventory === true;
+    diagnosticsSupported = mirrorOnly && info.deviceDiagnostics === true;
+    storageSupported = setupAccessSupported && info.tfInspection === true;
+    clearStorage();
+    message(ui.diagnosticsStatus, diagnosticsSupported ? '点击「一键自检」读取实际参数。' : '可核对 USB 连接。更多机身读数可在本机工作台查看。');
     updateCapabilities();
     if (setupAccessSupported) message(ui.setupAccessStatus, allowSetup);
     if (ui.guide.open && !ui.guide.contains(document.activeElement)) ui.guide.open = false;
@@ -933,6 +1088,10 @@ ui.disconnect.addEventListener('click', () => {
   void disconnect();
 });
 ui.setupAccessCheck.addEventListener('click', () => void checkSetupAccess());
+ui.diagnosticsRead.addEventListener('click', () => void inspectDevice());
+ui.tfRead.addEventListener('click', () => void readStorage('/', 0, true));
+ui.tfUp.addEventListener('click', () => void readStorage(storagePath.slice(0, storagePath.lastIndexOf('/')) || '/'));
+ui.tfMore.addEventListener('click', () => { if (storageOffset !== null) void readStorage(storagePath, storageOffset); });
 ui.input.addEventListener('input', () => preview());
 ui.input.addEventListener('paste', event => {
   if (!event.clipboardData) return;
