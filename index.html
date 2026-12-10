@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <title>知夏工作台 · 桌面机器人配置</title>
-  <link rel="stylesheet" href="./workbench.css?v=mcp-manage-1">
-  <script type="module" src="./workbench.mjs?v=mcp-manage-1"></script>
+  <link rel="stylesheet" href="./workbench.css?v=workbench-views-1">
+  <script type="module" src="./workbench.mjs?v=workbench-views-1"></script>
 </head>
 <body>
   <main class="workbench dashboard">
@@ -16,7 +16,8 @@
         <span class="preview-label">公开预览</span>
       </div>
       <nav class="section-links" aria-label="主导航">
-        <a href="./index.html" aria-current="page">设备工作台</a>
+        <a id="device-view-link" href="#connect" aria-current="page">设备工作台</a>
+        <a id="connector-view-link" href="#connectors">连接器</a>
         <a href="./firmware.html">固件更新</a>
         <a href="./acceptance.html">问题与验收</a>
       </nav>
@@ -74,12 +75,23 @@
       <section class="panel" aria-labelledby="screen-heading">
         <div class="panel-title">
           <h2 id="screen-heading">机器人实时屏幕</h2>
-          <button id="screen-refresh" type="button" class="quiet" disabled>刷新画面</button>
+          <div class="connection-actions">
+            <button id="screen-expand" type="button" class="quiet" aria-controls="screen-dialog" disabled>放大</button>
+            <button id="screen-refresh" type="button" class="quiet" disabled>刷新画面</button>
+          </div>
         </div>
-        <div class="screen-stage">
-          <img id="screen-image" width="320" height="240" alt="机器人 LCD 实时画面" hidden>
-          <p id="screen-empty">连接支持屏幕镜像的机器人后显示画面。</p>
+        <div id="screen-inline">
+          <div id="screen-stage" class="screen-stage">
+            <img id="screen-image" width="320" height="240" alt="机器人 LCD 实时画面" hidden>
+            <p id="screen-empty">连接支持屏幕镜像的机器人后显示画面。</p>
+          </div>
         </div>
+        <dialog id="screen-dialog" aria-labelledby="screen-dialog-title">
+          <div class="panel-title">
+            <h2 id="screen-dialog-title">机器人实时屏幕</h2>
+            <button id="screen-close" type="button" class="quiet">关闭放大</button>
+          </div>
+        </dialog>
         <p id="screen-status" class="feedback" role="status" aria-live="off">尚未连接机器人。</p>
         <p class="secondary screen-privacy">画面仅在本机显示，切换标签页时暂停刷新。</p>
       </section>
@@ -105,7 +117,7 @@
       </div>
 
       <div class="dashboard-actions">
-        <section class="panel connectors" id="connectors" aria-labelledby="connector-heading">
+        <section class="panel connectors" id="connectors" aria-labelledby="connector-heading" hidden>
           <div class="panel-title">
             <div class="heading-group">
               <h2 id="connector-heading">机器人上的连接器</h2>
@@ -157,6 +169,15 @@
             </div>
           </div>
           <p id="connector-status" class="feedback operation-status" role="status"></p>
+        </section>
+
+        <div id="device-view">
+        <section class="panel" aria-labelledby="connector-overview-heading">
+          <div class="panel-title">
+            <h2 id="connector-overview-heading">已添加的连接器</h2>
+            <a class="back-link" href="#connectors">管理连接器</a>
+          </div>
+          <p id="connector-overview" class="secondary">连接后读取机器人上的配置。</p>
         </section>
 
         <section class="panel wifi-panel" id="wifi" aria-labelledby="wifi-heading">
@@ -221,6 +242,7 @@
             <p><a class="back-link" href="http://127.0.0.1:8766/" target="_blank" rel="noopener noreferrer">已启动本机工作台？打开 ↗</a></p>
           </details>
         </section>
+        </div>
       </div>
     </div>
     <p class="privacy">凭据只用于当次 USB 配置。同步成功、断开连接或页面关闭时清空。</p>

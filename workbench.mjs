@@ -14,6 +14,10 @@ const ui = {
   capabilities: byId('connected-capabilities'),
   screen: byId('screen-status'), screenImage: byId('screen-image'), screenEmpty: byId('screen-empty'),
   screenRefresh: byId('screen-refresh'),
+  screenExpand: byId('screen-expand'), screenClose: byId('screen-close'), screenDialog: byId('screen-dialog'),
+  screenInline: byId('screen-inline'), screenStage: byId('screen-stage'),
+  deviceView: byId('device-view'), connectorView: byId('connectors'), connectorOverview: byId('connector-overview'),
+  deviceViewLink: byId('device-view-link'), connectorViewLink: byId('connector-view-link'),
   wifiScan: byId('wifi-scan'), wifiList: byId('wifi-list'), wifiSsid: byId('wifi-ssid'),
   wifiPassword: byId('wifi-password'), wifiConnect: byId('wifi-connect'),
   wifiClear: byId('wifi-clear'), wifiStatus: byId('wifi-status'),
@@ -107,6 +111,16 @@ function message(element, text, tone = '') {
   element.dataset.tone = tone;
 }
 
+function showWorkspaceView() {
+  const connectors = window.location?.hash === '#connectors';
+  ui.deviceView.hidden = connectors;
+  ui.connectorView.hidden = !connectors;
+  const active = connectors ? ui.connectorViewLink : ui.deviceViewLink;
+  const inactive = connectors ? ui.deviceViewLink : ui.connectorViewLink;
+  active.setAttribute('aria-current', 'page');
+  inactive.removeAttribute('aria-current');
+}
+
 function errorMessage(error) {
   return messages[error?.message] || '配置操作未完成。请检查连接后重试。';
 }
@@ -176,6 +190,7 @@ function setControls() {
   ui.refresh.hidden = !directSupported && !inventorySupported;
   ui.refresh.disabled = operationBusy || !usb || ui.refresh.hidden;
   ui.screenRefresh.disabled = operationBusy || !usb || !screenSupported || Boolean(usbBackground);
+  ui.screenExpand.disabled = !screenSupported || ui.screenImage.hidden;
   ui.connectorEditor.hidden = !directSupported;
   ui.wifiEditor.hidden = !wifiSupported;
   ui.wifiScan.hidden = !wifiScanSupported || (setupAccessSupported && !wifiSupported);
@@ -452,6 +467,8 @@ function renderSaved() {
   ui.empty.hidden = Boolean(connectors?.length);
   ui.connectorCount.hidden = !connectors;
   ui.connectorCount.textContent = connectors ? `已保存 ${connectors.length} 个` : '';
+  ui.connectorOverview.textContent = connectors?.length ? connectors.map(connector => connector.name).join(' · ')
+    : connectors ? '机器人还没有保存连接器。' : usb ? '本次连接还未读到连接器。' : '连接后读取机器人上的配置。';
   if (connectors) {
     message(ui.empty, state ? '机器人上还没有 MCP 连接器。' : '机器人上还没有保存连接器。');
   } else if (inventoryFailed) {
@@ -602,6 +619,7 @@ async function disconnect(text = 'USB 已断开。可重新插线或点击「连
   message(ui.wifiStatus, '');
   message(ui.wifiCurrent, '连接机器人后读取 Wi‑Fi 状态。');
   clearScreen();
+  if (ui.screenDialog.open) ui.screenDialog.close();
   if (text === mirrorReauthorize || text === mirrorReconnect) ui.screen.textContent = text;
   clearDraft();
   ui.facts.hidden = true;
@@ -1198,6 +1216,14 @@ ui.connectorDelete.addEventListener('click', () => {
 ui.refresh.addEventListener('click', () => void refresh());
 ui.clear.addEventListener('click', () => { clearDraft(); setControls(); });
 ui.screenRefresh.addEventListener('click', () => void refreshScreen(true));
+ui.screenExpand.addEventListener('click', () => {
+  if (!screenSupported || ui.screenImage.hidden) return;
+  ui.screenDialog.showModal();
+  ui.screenDialog.append(ui.screenStage);
+});
+ui.screenClose.addEventListener('click', () => ui.screenDialog.close());
+ui.screenDialog.addEventListener('close', () => ui.screenInline.append(ui.screenStage));
+window.addEventListener('hashchange', showWorkspaceView);
 ui.wifiScan.addEventListener('click', () => void scanWifi());
 ui.wifiList.addEventListener('change', () => { if (ui.wifiList.value) ui.wifiSsid.value = ui.wifiList.value; setControls(); });
 ui.wifiSsid.addEventListener('input', setControls);
@@ -1239,6 +1265,7 @@ if (!navigator.serial || !isSecureContext) {
   message(ui.connection, '当前页面不支持 USB 配置。请用桌面版 Chrome 或 Edge 打开 HTTPS 地址。', 'warning');
 }
 setControls();
+showWorkspaceView();
 if (navigator.serial && isSecureContext) void connect(false);
 void loadFirmwareRelease().then(release => {
   appRelease = release;
