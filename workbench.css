@@ -44,6 +44,9 @@ a, button, textarea, input, select { scroll-margin-block: 12px; }
 }
 .brand, .section-links { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .masthead h1 { margin: 0; font-size: 20px; line-height: 1.2; font-weight: 750; }
+.home-link { color: inherit; text-underline-offset: .24em; text-decoration: none; }
+.home-link:hover { text-decoration: underline; }
+.web-version { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .preview-label {
   padding: 2px 6px;
   border: 1px solid var(--control-line);
@@ -90,7 +93,16 @@ body:has(.unified-workbench) { min-height: 100vh; background: #1b1410; color: #f
 }
 .unified-workbench .firmware-workbench { max-width: 1120px; }
 .unified-workbench .acceptance-page { max-width: 960px; }
-.unified-workbench #workspace-status { margin: 0 0 10px; }
+.workspace-alert {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-bottom: 10px;
+}
+.workspace-alert p { margin: 0; }
+.workspace-alert button { margin-inline-start: auto; }
 .unified-workbench .screen-stage { background: #0b0806; }
 .unified-workbench .connection { border-inline-start: 1px solid var(--line); }
 .unified-workbench .feedback[data-tone="ok"] {

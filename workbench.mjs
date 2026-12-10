@@ -7,7 +7,7 @@ const filters = [{ usbVendorId: 0x303a, usbProductId: 0x1001 }];
 const ui = {
   connect: byId('connect-button'), disconnect: byId('disconnect-button'),
   connection: byId('connection-status'), facts: byId('device-facts'),
-  next: byId('connection-next'), guide: byId('setup-guide'),
+  next: byId('connection-next'), macPermission: byId('mac-usb-permission'),
   setupAccess: byId('setup-access'), setupAccessStatus: byId('setup-access-status'),
   setupAccessCheck: byId('setup-access-check'),
   version: byId('connected-version'), mode: byId('connected-mode'), firmware: byId('firmware-status'),
@@ -16,11 +16,11 @@ const ui = {
   screenRefresh: byId('screen-refresh'),
   screenExpand: byId('screen-expand'), screenClose: byId('screen-close'), screenDrawer: byId('screen-drawer'),
   screenInline: byId('screen-inline'), screenStage: byId('screen-stage'),
-  deviceView: byId('device-view'), connectorView: byId('connectors'), connectorSlot: byId('connector-view-slot'),
-  overviewSlot: byId('overview-connector-slot'), deviceWorkspace: byId('device-workspace'),
+  connectorSection: byId('connectors'), deviceWorkspace: byId('device-workspace'),
   firmwarePanel: byId('firmware-workspace'), acceptancePanel: byId('acceptance-workspace'),
-  workspaceStatus: byId('workspace-status'), toast: byId('operation-toast'),
-  deviceViewLink: byId('device-view-link'), connectorViewLink: byId('connector-view-link'),
+  workspaceStatus: byId('workspace-status'), workspaceMessage: byId('workspace-message'),
+  workspaceDismiss: byId('workspace-dismiss'), toast: byId('operation-toast'),
+  homeLink: byId('home-link'), deviceViewLink: byId('device-view-link'),
   firmwareViewLink: byId('firmware-view-link'), acceptanceViewLink: byId('acceptance-view-link'),
   wifiScan: byId('wifi-scan'), wifiList: byId('wifi-list'), wifiSsid: byId('wifi-ssid'),
   wifiPassword: byId('wifi-password'), wifiConnect: byId('wifi-connect'),
@@ -173,24 +173,16 @@ function closeConnectorConfirm(restoreFocus = false) {
 
 function workspaceFromHash() {
   const hash = window.location?.hash;
-  if (hash === '#connectors') return 'connectors';
   if (['#firmware', '#update', '#factory-restore', '#factory-install'].includes(hash)) return 'firmware';
   if (hash === '#acceptance') return 'acceptance';
   return 'device';
 }
 
 function renderWorkspace() {
-  const connectors = currentWorkspace === 'connectors';
-  ui.deviceView.hidden = connectors;
-  ui.connectorSlot.hidden = !connectors;
-  if (currentWorkspace === 'device' || connectors) {
-    const destination = connectors ? ui.connectorSlot : ui.overviewSlot;
-    if (ui.connectorView.parentElement !== destination) destination.append(ui.connectorView);
-  }
-  ui.deviceWorkspace.hidden = currentWorkspace === 'firmware' || currentWorkspace === 'acceptance';
+  ui.deviceWorkspace.hidden = currentWorkspace !== 'device';
   ui.firmwarePanel.hidden = currentWorkspace !== 'firmware';
   ui.acceptancePanel.hidden = currentWorkspace !== 'acceptance';
-  const links = {device: ui.deviceViewLink, connectors: ui.connectorViewLink,
+  const links = {device: ui.deviceViewLink,
     firmware: ui.firmwareViewLink, acceptance: ui.acceptanceViewLink};
   for (const [view, link] of Object.entries(links)) {
     if (view === currentWorkspace) link.setAttribute('aria-current', 'page');
@@ -204,9 +196,9 @@ async function showWorkspaceView() {
   if (currentWorkspace === next) { renderWorkspace(); return; }
   const leavingFirmware = currentWorkspace === 'firmware';
   if ((next === 'firmware' && busy) || (leavingFirmware && firmwareWorkspace && !firmwareWorkspace.canLeave())) {
-    const hash = currentWorkspace === 'device' ? '#connect' : '#' + currentWorkspace;
+    const hash = currentWorkspace === 'device' ? '#home' : '#' + currentWorkspace;
     window.history.replaceState(null, '', hash);
-    message(ui.workspaceStatus, leavingFirmware
+    message(ui.workspaceMessage, leavingFirmware
       ? '请先完成或取消当前固件操作，再切换页面。'
       : '请等当前设备操作结束，再打开固件更新。', 'warning');
     ui.workspaceStatus.hidden = false;
@@ -218,6 +210,7 @@ async function showWorkspaceView() {
   const previous = currentWorkspace;
   currentWorkspace = next;
   renderWorkspace();
+  if (next === 'device' && window.location?.hash === '#connectors') ui.connectorSection.scrollIntoView?.();
   if (next !== 'firmware' && !leavingFirmware) return;
   switchingWorkspace = true;
   try {
@@ -234,9 +227,9 @@ async function showWorkspaceView() {
     }
   } catch {
     currentWorkspace = previous;
-    window.history.replaceState(null, '', previous === 'device' ? '#connect' : '#' + previous);
+    window.history.replaceState(null, '', previous === 'device' ? '#home' : '#' + previous);
     renderWorkspace();
-    message(ui.workspaceStatus, '固件更新区暂时无法加载。请刷新网页后重试。', 'warning');
+    message(ui.workspaceMessage, '固件更新区暂时无法加载。请刷新网页后重试。', 'warning');
     ui.workspaceStatus.hidden = false;
     if (!usb && navigator.serial && isSecureContext && !manualDisconnect) void connect(false);
   } finally {
@@ -406,6 +399,7 @@ function setControls() {
   const ready = Boolean(directSupported && state && usb);
   const operationBusy = busy;
   ui.connect.hidden = Boolean(session);
+  ui.macPermission.hidden = Boolean(session);
   ui.connect.disabled = Boolean(busy || usb || closingPromise || !navigator.serial || !isSecureContext);
   ui.disconnect.hidden = !usb;
   ui.setupAccess.hidden = !setupAccessSupported;
@@ -1191,7 +1185,6 @@ async function connect(interactive = true, firstLoad = false) {
     message(ui.diagnosticsStatus, diagnosticsSupported ? '点击「读取机身数据」查看内存、存储和电量。' : '可核对 USB 连接。更多机身读数可在本机工作台查看。');
     updateCapabilities();
     if (setupAccessSupported) message(ui.setupAccessStatus, setupHint());
-    if (ui.guide.open && !ui.guide.contains(document.activeElement)) ui.guide.open = false;
     message(ui.wifiCurrent, inventorySupported ? '正在读取当前 Wi‑Fi…' : '当前连接暂不能读取机身 Wi‑Fi，可在机器人「Wi‑Fi 设置」查看。');
     message(ui.wifiStatus, wifiSupported ? '可以搜索附近网络，也可以手动填写。' : '');
     ui.screen.textContent = screenSupported
@@ -1622,6 +1615,17 @@ document.addEventListener('keydown', event => {
   event.preventDefault();
 });
 window.addEventListener('hashchange', showWorkspaceView);
+ui.homeLink.addEventListener('click', event => {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || currentWorkspace !== 'device') return;
+  closeDrawer(false);
+  closeConnectorConfirm();
+});
+ui.workspaceDismiss.addEventListener('click', () => {
+  ui.workspaceStatus.hidden = true;
+  const link = currentWorkspace === 'firmware' ? ui.firmwareViewLink
+    : currentWorkspace === 'acceptance' ? ui.acceptanceViewLink : ui.deviceViewLink;
+  link.focus?.();
+});
 ui.wifiScan.addEventListener('click', () => void scanWifi());
 ui.wifiList.addEventListener('change', () => { if (ui.wifiList.value) ui.wifiSsid.value = ui.wifiList.value; setControls(); });
 ui.wifiSsid.addEventListener('input', setControls);
