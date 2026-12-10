@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <title>固件更新 · 知夏工作台</title>
-  <link rel="stylesheet" href="./workbench.css?v=firmware-list-1">
-  <script type="module" src="./firmware.mjs?v=firmware-online-preview-1"></script>
+  <link rel="stylesheet" href="./workbench.css?v=firmware-notes-1">
+  <script type="module" src="./firmware.mjs?v=firmware-notes-1"></script>
 </head>
 <body>
   <main class="workbench">
@@ -18,8 +18,9 @@
       <a class="back-link" href="./index.html">返回工作台</a>
     </header>
     <section class="panel firmware" aria-labelledby="update-heading">
-      <h2 id="update-heading">更新已安装的定制固件</h2>
+      <h2 id="update-heading">更新已安装的知夏固件</h2>
       <p class="secondary">用电脑上的 Chrome 或 Edge 打开本页并插上 USB 数据线。网页会检查已发布版本和设备兼容性，确认后通过 USB 写入机器人。</p>
+      <p><a class="back-link" href="#factory-install">刚买的原厂机器人</a></p>
       <div class="device-check panel-title">
         <p id="current-firmware" class="feedback" role="status">当前机身版本 · 等待识别</p>
         <button id="identify-device" type="button" class="quiet" aria-describedby="mac-usb-permission" hidden>识别机器人</button>
@@ -43,10 +44,11 @@
       </div>
       <p><a class="back-link" href="./acceptance.html">查看问题与验收</a></p>
     </section>
-    <section class="panel" aria-labelledby="factory-heading">
-      <h2 id="factory-heading">原厂新机与出厂恢复</h2>
-      <p>工作台暂未开放原厂新机首次安装。新机配网、原厂账号绑定和恢复出厂固件可查看 M5Stack 官方指南。</p>
-      <a class="back-link" href="https://docs.m5stack.com/zh_CN/StackChan" target="_blank" rel="noopener noreferrer">查看 M5Stack 官方指南 ↗</a>
+    <section class="panel" id="factory-install" aria-labelledby="factory-heading">
+      <h2 id="factory-heading">原厂新机首次安装</h2>
+      <p><strong>待零售样机验收。</strong> 刚买的机器通常运行 M5Stack 原厂固件，首次装知夏需要核对机型和分区、安装首装包，再完成小智激活。上方列表适用于已安装知夏固件的设备。</p>
+      <p class="secondary">要继续使用原厂固件，可在机身「设置」中更新。恢复原厂固件可按 M5Stack 官方指南操作。</p>
+      <p><a class="back-link" href="https://docs.m5stack.com/zh_CN/StackChan#恢复出厂固件" target="_blank" rel="noopener noreferrer">查看 M5Stack 原厂更新与恢复说明 ↗</a></p>
     </section>
   </main>
 </body>

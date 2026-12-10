@@ -146,7 +146,7 @@ if (available) {
     const button = document.createElement('button');
     version.textContent = `固件 ${row.version}${index === 0 ? (publicPreview ? ' · 最新测试版' : ' · 最新版') : ' · 历史版本'}`;
     note.className = 'secondary';
-    note.textContent = `适用机身版本 ${row.paths.map(path => path.from.version).join('、')}`;
+    note.textContent = `可从以下知夏固件版本安装 ${row.paths.map(path => path.from.version).join('、')}`;
     button.type = 'button';
     button.className = index === 0 ? 'primary' : 'quiet';
     const label = index === 0 ? '检查并更新' : '检查并更换版本';
@@ -156,6 +156,21 @@ if (available) {
     versionButtons.push({ button, row, label });
     summary.append(version, note);
     item.append(summary, button);
+    const changes = appRelease.notes?.[row.version];
+    if (Array.isArray(changes) && changes.length) {
+      const disclosure = document.createElement('details');
+      const heading = document.createElement('summary');
+      const list = document.createElement('ul');
+      disclosure.className = 'firmware-changes';
+      heading.textContent = '查看更新与修复';
+      for (const change of changes) {
+        const entry = document.createElement('li');
+        entry.textContent = change;
+        list.append(entry);
+      }
+      disclosure.append(heading, list);
+      item.append(disclosure);
+    }
     versions.append(item);
   }
   details.hidden = false;
