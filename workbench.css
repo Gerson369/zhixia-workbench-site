@@ -275,6 +275,47 @@ textarea::placeholder { color: var(--muted); }
 
 .device-check { margin-top: 8px; }
 .device-check input { max-width: 260px; }
+.firmware-workbench { max-width: 1120px; }
+.firmware-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(280px, 1fr);
+  align-items: start;
+  gap: 12px;
+}
+.firmware-workbench :target { border-color: var(--control-line); }
+.firmware-workbench .recovery-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  margin-block: 4px;
+  padding: 4px 10px;
+  border: 1px solid var(--control-line);
+  border-radius: 4px;
+  color: var(--accent);
+  font-weight: 650;
+  text-decoration: none;
+}
+.firmware-workbench .recovery-link:hover {
+  background: var(--raised);
+  color: var(--accent-hover);
+}
+.recovery-steps { margin: 6px 0 0; padding-inline-start: 22px; }
+.recovery-steps li + li { margin-top: 4px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .firmware-workbench :is(.recovery-link, .section-links a, summary) {
+    transition: background-color 140ms ease, color 140ms ease;
+  }
+  .firmware-workbench details[open] > :not(summary) {
+    animation: firmware-detail-reveal 150ms ease-out;
+  }
+}
+@keyframes firmware-detail-reveal { from { opacity: .45; } }
+
+@media (max-width: 760px) {
+  .firmware-layout { grid-template-columns: minmax(0, 1fr); gap: 0; }
+}
+
 .firmware-versions { margin: 8px 0; padding: 0; list-style: none; }
 .firmware-versions > li {
   display: flex;

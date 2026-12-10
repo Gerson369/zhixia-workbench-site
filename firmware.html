@@ -5,51 +5,76 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <title>固件更新 · 知夏工作台</title>
-  <link rel="stylesheet" href="./workbench.css?v=firmware-notes-1">
+  <link rel="stylesheet" href="./workbench.css?v=factory-recovery-1">
   <script type="module" src="./firmware.mjs?v=firmware-notes-1"></script>
 </head>
 <body>
-  <main class="workbench">
+  <main class="workbench firmware-workbench">
     <header class="masthead">
       <div>
         <h1>固件更新</h1>
         <p>知夏工作台</p>
       </div>
-      <a class="back-link" href="./index.html">返回工作台</a>
+      <nav class="section-links" aria-label="固件操作">
+        <a href="#update">更新或回退知夏</a>
+        <a href="#factory-restore">恢复原厂</a>
+        <a href="#factory-install">原厂新机</a>
+        <a href="./acceptance.html">问题与验收</a>
+        <a href="./index.html">返回工作台</a>
+      </nav>
     </header>
-    <section class="panel firmware" aria-labelledby="update-heading">
-      <h2 id="update-heading">更新已安装的知夏固件</h2>
-      <p class="secondary">用电脑上的 Chrome 或 Edge 打开本页并插上 USB 数据线。网页会检查已发布版本和设备兼容性，确认后通过 USB 写入机器人。</p>
-      <p><a class="back-link" href="#factory-install">刚买的原厂机器人</a></p>
-      <div class="device-check panel-title">
-        <p id="current-firmware" class="feedback" role="status">当前机身版本 · 等待识别</p>
-        <button id="identify-device" type="button" class="quiet" aria-describedby="mac-usb-permission" hidden>识别机器人</button>
+    <div class="firmware-layout">
+      <section class="panel firmware" id="update" aria-labelledby="update-heading">
+        <h2 id="update-heading">更新或回退知夏固件</h2>
+        <p class="secondary">用电脑上的 Chrome 或 Edge 打开本页，插上 USB 数据线并识别机器人。选择兼容的版本后，可直接在网页上写入。</p>
+        <div class="device-check panel-title">
+          <p id="current-firmware" class="feedback" role="status">当前机身版本 · 等待识别</p>
+          <button id="identify-device" type="button" class="quiet" aria-describedby="mac-usb-permission" hidden>识别机器人</button>
+        </div>
+        <p id="update-details" class="secondary" hidden></p>
+        <ol id="update-versions" class="firmware-versions" aria-label="可选固件版本" hidden></ol>
+        <details id="device-check" class="config-details" hidden>
+          <summary>手动填写设备编号</summary>
+          <label for="update-device">机器人设备编号</label>
+          <input id="update-device" type="text" maxlength="23" autocomplete="off" spellcheck="false" aria-describedby="device-check-help">
+          <p id="device-check-help" class="secondary">网页通常会从 USB 读取编号。只有无法读取时，才需填写机身显示的 12 位编号。</p>
+        </details>
+        <p id="update-status" class="feedback" role="status">正在检查可用的固件…</p>
+        <p id="mac-usb-permission" class="secondary"><strong>Mac 用户</strong>插上数据线后，如果弹出「允许配件连接」，请先点「允许」，再检查所选固件版本。</p>
+        <progress id="update-progress" aria-label="固件写入进度" max="100" hidden></progress>
+        <div class="actions">
+          <button id="write-button" class="primary" type="button" hidden>更新应用固件</button>
+          <button id="boot-button" class="primary" type="button" hidden>核对启动后的版本</button>
+          <button id="restore-button" class="secondary-button" type="button" hidden>恢复更新前版本</button>
+          <button id="cancel-button" class="quiet" type="button" hidden>取消并重启机器人</button>
+        </div>
+      </section>
+      <div>
+        <section class="panel" id="factory-restore" aria-labelledby="restore-heading">
+          <h2 id="restore-heading">恢复 M5Stack 原厂固件</h2>
+          <p><strong>StackChan-UserDemo</strong> <span class="secondary">· M5Stack 官方</span></p>
+          <p class="secondary">通过电脑上的 M5Burner 恢复。知夏工作台提供官方固件入口和操作指引。</p>
+          <p class="feedback" data-tone="warning">恢复前请备份设置。写入后可能需要重新连接 Wi‑Fi，并在 StackChan World 重新绑定。</p>
+          <p><a class="recovery-link" href="https://docs.m5stack.com/zh_CN/StackChan#恢复出厂固件" target="_blank" rel="noopener noreferrer">打开官方工具与恢复说明 ↗</a></p>
+          <p><a class="back-link" href="https://burner.m5stack.com/device/stackchan" target="_blank" rel="noopener noreferrer">查看官方固件目录 ↗</a></p>
+          <details class="config-details">
+            <summary>恢复步骤</summary>
+            <ol class="recovery-steps">
+              <li>退出占用设备 USB 的工作台页面。</li>
+              <li>打开 M5Burner，勾选「Only Official」，搜索并下载「StackChan-UserDemo」。</li>
+              <li>用 USB 数据线连接 StackChan 底座和电脑。Mac 弹出配件连接提示时，点「允许」。</li>
+              <li>在 M5Burner 点「Burn」，选机器人对应的 USB 端口，再点「Start」。等进度走完后核对是否进入原厂界面。</li>
+            </ol>
+            <p class="secondary">需要重新绑定原厂 App 时，按官方说明处理原有小智账号绑定。</p>
+          </details>
+        </section>
+        <section class="panel" id="factory-install" aria-labelledby="factory-heading">
+          <h2 id="factory-heading">原厂新机首次安装知夏</h2>
+          <p><strong>待零售样机验收。</strong> 原厂固件首次安装知夏需要核对机型和分区，再完成小智激活。</p>
+          <p class="secondary">已经使用知夏固件的设备，可用本页的版本列表选择更新或回退。</p>
+        </section>
       </div>
-      <p id="update-details" class="secondary" hidden></p>
-      <ol id="update-versions" class="firmware-versions" aria-label="可选固件版本" hidden></ol>
-      <details id="device-check" class="config-details" hidden>
-        <summary>手动填写设备编号</summary>
-        <label for="update-device">机器人设备编号</label>
-        <input id="update-device" type="text" maxlength="23" autocomplete="off" spellcheck="false" aria-describedby="device-check-help">
-        <p id="device-check-help" class="secondary">网页通常会从 USB 读取编号。只有无法读取时，才需填写机身显示的 12 位编号。</p>
-      </details>
-      <p id="update-status" class="feedback" role="status">正在检查可用的固件…</p>
-      <p id="mac-usb-permission" class="secondary"><strong>Mac 用户</strong>插上数据线后，如果弹出「允许配件连接」，请先点「允许」，再检查所选固件版本。</p>
-      <progress id="update-progress" aria-label="固件写入进度" max="100" hidden></progress>
-      <div class="actions">
-        <button id="write-button" class="primary" type="button" hidden>更新应用固件</button>
-        <button id="boot-button" class="primary" type="button" hidden>核对启动后的版本</button>
-        <button id="restore-button" class="secondary-button" type="button" hidden>恢复更新前版本</button>
-        <button id="cancel-button" class="quiet" type="button" hidden>取消并重启机器人</button>
-      </div>
-      <p><a class="back-link" href="./acceptance.html">查看问题与验收</a></p>
-    </section>
-    <section class="panel" id="factory-install" aria-labelledby="factory-heading">
-      <h2 id="factory-heading">原厂新机首次安装</h2>
-      <p><strong>待零售样机验收。</strong> 刚买的机器通常运行 M5Stack 原厂固件，首次装知夏需要核对机型和分区、安装首装包，再完成小智激活。上方列表适用于已安装知夏固件的设备。</p>
-      <p class="secondary">要继续使用原厂固件，可在机身「设置」中更新。恢复原厂固件可按 M5Stack 官方指南操作。</p>
-      <p><a class="back-link" href="https://docs.m5stack.com/zh_CN/StackChan#恢复出厂固件" target="_blank" rel="noopener noreferrer">查看 M5Stack 原厂更新与恢复说明 ↗</a></p>
-    </section>
+    </div>
   </main>
 </body>
 </html>
