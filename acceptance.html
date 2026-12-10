@@ -26,9 +26,9 @@
       <h2 id="issues-heading">工作台验收记录</h2>
       <p class="secondary">以下记录涵盖网页版 USB 连接、设备配置及固件更新，真机结果和模拟测试分别记录。</p>
       <p class="acceptance-summary">
-        <span>共 <strong>11</strong> 项</span>
+        <span>共 <strong>13</strong> 项</span>
         <span class="acceptance-resolved">已解决 <strong>3</strong> 项</span>
-        <span class="acceptance-open">未解决 <strong>8</strong> 项</span>
+        <span class="acceptance-open">未解决 <strong>10</strong> 项</span>
       </p>
       <ul class="acceptance-list">
         <li data-state="resolved">
@@ -64,17 +64,27 @@
         <li data-state="open">
           <h3>知夏固件更新与回退</h3>
           <span class="acceptance-status acceptance-open"><span aria-hidden="true">×</span> 公开测试中</span>
-          <p>支持 1.0.75、1.0.76、1.0.80、1.1.0、1.1.1、1.1.2 相互切换。1.1.2 仍需真机验证实际写入、重启、机身授权提示和断线撤销。</p>
+          <p>支持 1.0.75、1.0.76、1.0.80、1.1.0、1.1.1、1.1.2、1.1.3 相互切换。1.1.3 的网页发起配置通过模拟测试，实际写入、重启及拔线撤销待真机验收。</p>
         </li>
         <li data-state="open">
-          <h3>原厂新机首次安装与激活</h3>
+          <h3>原厂新机首次安装知夏</h3>
           <span class="acceptance-status acceptance-open"><span aria-hidden="true">×</span> 未开放</span>
           <p>原厂新机首次安装知夏仍待零售样机验收。已有原厂 1.6.0 下载入口，恢复由 M5Stack 官方网页执行。</p>
         </li>
         <li data-state="open">
+          <h3>小智账号与六位验证码激活</h3>
+          <span class="acceptance-status acceptance-open"><span aria-hidden="true">×</span> 待首次绑定验收</span>
+          <p>机器人联网后在「林知夏」显示小智发来的验证码。官网提供注册或登录、添加设备的分步指引。完整流程待未绑定设备实测。</p>
+        </li>
+        <li data-state="open">
+          <h3>查看已保存 MCP 连接器的工具</h3>
+          <span class="acceptance-status acceptance-open"><span aria-hidden="true">×</span> 待真机验收</span>
+          <p>1.1.3 按连接器通过 USB 展示机器人从服务读取的目录、数量和大小，分页加载，不会执行工具。</p>
+        </li>
+        <li data-state="open">
           <h3>USB 读取设备参数与一键自检</h3>
           <span class="acceptance-status acceptance-open"><span aria-hidden="true">×</span> 待真机验收</span>
-          <p>官网标称规格已可查看。电量、芯片、空闲内存和启动状态的机身读数需匹配新固件验收。</p>
+          <p>官网可读取设置用量、内外运行内存、电量与设备参数。新版容量字段待真机核对。</p>
         </li>
         <li data-state="open">
           <h3>TF 卡、卡内文件与知识卡</h3>

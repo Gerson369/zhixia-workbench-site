@@ -182,6 +182,21 @@ body:has(.unified-workbench) { min-height: 100vh; background: #1b1410; color: #f
 }
 #screen-drawer { width: min(720px, 54vw); }
 .delete-actions { margin-inline-start: auto; text-align: end; }
+.tool-names {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 4px 16px;
+  padding-inline-start: 20px;
+  overflow-wrap: anywhere;
+}
+.tool-names:empty { display: none; }
+#diagnostics-facts progress {
+  display: block;
+  width: 100%;
+  height: 6px;
+  margin-top: 4px;
+  accent-color: var(--accent);
+}
 .local-confirm {
   max-width: 290px;
   margin-top: 6px;

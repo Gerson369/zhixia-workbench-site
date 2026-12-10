@@ -42,6 +42,9 @@ const ui = {
   connectorConfirm: byId('connector-confirm'), connectorConfirmText: byId('connector-confirm-text'),
   connectorKeep: byId('connector-keep'), connectorRemove: byId('connector-remove'),
   connectorDeleteStatus: byId('connector-delete-status'),
+  connectorTools: byId('connector-tools'), connectorToolsRead: byId('connector-tools-read'),
+  connectorToolsStatus: byId('connector-tools-status'), connectorToolNames: byId('connector-tool-names'),
+  connectorToolsMore: byId('connector-tools-more'),
   diagnosticsStatus: byId('diagnostics-status'), diagnosticsRead: byId('diagnostics-read'),
   diagnosticsFacts: byId('diagnostics-facts'), tfStatus: byId('tf-status'), tfRead: byId('tf-read'),
   tfCapacity: byId('tf-capacity'), tfAccess: byId('tf-access'),
@@ -49,6 +52,7 @@ const ui = {
   tfUp: byId('tf-up'), tfMore: byId('tf-more'),
   wecomStatus: byId('wecom-status'), wecomControls: byId('wecom-controls'),
   wecomPanel: byId('wecom-panel'), wecomOpen: byId('wecom-open'), wecomClose: byId('wecom-close'),
+  wecomAccess: byId('wecom-access'),
   wecomRefresh: byId('wecom-refresh'), wecomAccount: byId('wecom-account'),
   wecomName: byId('wecom-name'), wecomBotId: byId('wecom-bot-id'), wecomSecret: byId('wecom-secret'),
   wecomSave: byId('wecom-save'), wecomTargets: byId('wecom-targets'),
@@ -74,6 +78,8 @@ let state = null;
 let inventory = null;
 let selectedConnector = null;
 let inventorySupported = false;
+let connectorToolsSupported = false;
+let connectorToolOffset = 0;
 let inventoryFailed = false;
 let diagnosticsSupported = false;
 let storageSupported = false;
@@ -101,6 +107,7 @@ let wifiConnected = null;
 let directSupported = false;
 let setupAccessSupported = false;
 let setupUntilDisconnect = false;
+let setupByUsbRequest = false;
 let wecomSupported = false;
 let wecomSnapshot;
 let closingPromise = null;
@@ -113,8 +120,8 @@ let firmwareWorkspace;
 let toastTimer;
 let activeDrawer;
 const mirrorReauthorize = '旧版镜像会话已结束。如果机身正常，打开「设置 → 林知夏 → 屏幕镜像」，开启一次后再连接。遇到白屏或返回主页，请停止反复开启。';
-const mirrorReconnect = 'USB 画面已断开。请点「连接机器人」重试。';
-const usbLost = 'USB 已断开。如果机身刚回到主页，请等它稳定，再点「连接机器人」。';
+const mirrorReconnect = 'USB 画面已断开。请点「连接并配置机器人」重试。';
+const usbLost = 'USB 已断开。如果机身刚回到主页，请等它稳定，再连接机器人。';
 const allowSetup = 'USB 已连接。要修改设置，请在机身「设置 → 林知夏 → 屏幕镜像」打开「允许网页配置」，再点「检查网页配置授权」。';
 const setupExpired = '机身授权已结束。' + allowSetup;
 const setupUnverified = '未能确认机身授权，已清空待提交资料。请重新检查授权。';
@@ -242,6 +249,14 @@ function errorMessage(error) {
   return messages[error?.message] || '配置操作未完成。请检查连接后重试。';
 }
 
+function setupHint() {
+  return setupByUsbRequest ? '如需修改设置，点「开始配置」。' : allowSetup;
+}
+
+function restartSetupHint() {
+  return setupByUsbRequest ? '请重新点「开始配置」。' : '请在机身重新授权。';
+}
+
 function clearDraft() {
   clearTimeout(draftTimer);
   if (draft) {
@@ -270,12 +285,12 @@ function syncConnectorControls(ready) {
   ui.connectorAdd.setAttribute('aria-expanded', String(!ui.connectorManagement.hidden && intent === 'add'));
   ui.connectorAccess.hidden = !needsAccess && !needsReadback;
   ui.connectorAccess.disabled = busy || ui.connectorAccess.hidden;
-  ui.connectorAccess.textContent = needsReadback ? '重新读取连接器' : '检查机身授权';
+  ui.connectorAccess.textContent = needsReadback ? '重新读取连接器' : setupByUsbRequest ? '开始配置' : '检查机身授权';
   ui.connectorUpgrade.hidden = !usb || needsAccess || directSupported;
   if (ui.connectorManagement.hidden) return;
 
   const status = !usb ? '请先连接机器人，再管理 MCP。'
-    : needsAccess ? '在机器人「设置 → 林知夏 → 屏幕镜像」点「允许网页配置」，再在这里检查授权。'
+    : needsAccess ? setupHint()
       : needsReadback ? '连接器配置还未读到，请重新读取后再操作。'
         : !ready ? '当前固件只允许查看配置。请更新到支持通过网页配置的版本。'
           : intent === 'delete' ? '已具备配置权限。关闭此面板后，可从连接器详情里删除。'
@@ -295,6 +310,8 @@ function clearWecomSetup() {
 function syncWecomControls() {
   const ready = Boolean(wecomSupported && directSupported && usb);
   ui.wecomControls.hidden = !ready;
+  ui.wecomAccess.hidden = !usb || !wecomSupported || !setupByUsbRequest || ready;
+  ui.wecomAccess.disabled = busy;
   for (const field of [ui.wecomRefresh, ui.wecomName, ui.wecomBotId, ui.wecomSecret, ui.wecomDiscovered, ui.wecomAlias]) {
     field.disabled = busy || !ready;
   }
@@ -304,7 +321,7 @@ function syncWecomControls() {
   if (!ready) {
     const hint = !usb ? '连接机器人后检查网页配置能力。'
       : !wecomSupported ? '当前机身可查看已有企业微信连接器。新建或绑定需要支持网页企微配置的固件。'
-        : '请在机身「屏幕镜像」开启「允许网页配置」，再检查授权。';
+        : setupHint();
     message(ui.wecomStatus, hint, usb ? 'warning' : '');
   } else if (!ui.wecomStatus.textContent) {
     message(ui.wecomStatus, '先读取企微配置，再连接账号或绑定会话。');
@@ -392,6 +409,8 @@ function setControls() {
   ui.connect.disabled = Boolean(busy || usb || closingPromise || !navigator.serial || !isSecureContext);
   ui.disconnect.hidden = !usb;
   ui.setupAccess.hidden = !setupAccessSupported;
+  ui.setupAccessCheck.hidden = setupByUsbRequest && wifiSupported && directSupported;
+  ui.setupAccessCheck.textContent = setupByUsbRequest ? '开始配置' : '检查网页配置授权';
   ui.setupAccessCheck.disabled = operationBusy || !setupAccessSupported || !usb;
   // Screen reads are read-only and can be cancelled immediately by closing USB.
   ui.disconnect.disabled = busy;
@@ -415,6 +434,7 @@ function setControls() {
   }
   ui.wifiConnect.disabled = operationBusy || !usb || !wifiSupported || !ui.wifiSsid.value;
   ui.connectorDelete.disabled = operationBusy;
+  ui.connectorToolsRead.disabled = ui.connectorToolsMore.disabled = operationBusy;
   ui.connectorRemove.disabled = operationBusy || !ready;
   for (const control of [...manualMcpFields, ui.mcpPreview]) control.disabled = operationBusy || !ready;
   syncConnectorControls(ready);
@@ -422,6 +442,7 @@ function setControls() {
   ui.diagnosticsRead.disabled = operationBusy || !usb;
   ui.tfRead.disabled = operationBusy || !canReadStorage();
   ui.tfAccess.hidden = !usb || !storageSupported || Boolean(canReadStorage());
+  ui.tfAccess.textContent = setupByUsbRequest ? '开始配置' : '检查机身授权';
   ui.tfAccess.disabled = operationBusy || ui.tfAccess.hidden;
   ui.tfUp.disabled = operationBusy || !canReadStorage();
   ui.tfMore.disabled = operationBusy || !canReadStorage();
@@ -436,20 +457,42 @@ function showDiagnostics(data = {}) {
   const percent = count(data.batteryPercent);
   const hardware = data.chip === 'ESP32-S3' ? [data.chip, count(data.cores) === 2 ? '双核' : ''].filter(Boolean).join(' · ') : '';
   const resets = { 1: '上电', 2: '外部复位', 3: '软件重启', 4: '程序异常', 5: '中断看门狗', 6: '任务看门狗', 7: '看门狗', 8: '深睡唤醒', 9: '电压过低', 10: 'SDIO 复位', 11: 'USB 复位' };
+  function memory(label, group, fallback) {
+    const total = count(group?.total), free = count(group?.free);
+    if (total === null || free === null || free > total) {
+      return [label, count(fallback) === null ? '' : '空闲 ' + size(fallback)];
+    }
+    const details = ['空闲 ' + size(free) + ' / ' + size(total)];
+    if (count(group.minimum) !== null) details.push('最低空闲 ' + size(group.minimum));
+    if (count(group.largest) !== null) details.push('最大连续块 ' + size(group.largest));
+    return [label, details.join(' · '), total ? (total - free) / total : undefined];
+  }
+  const used = count(data.storageUsedBytes), limit = count(data.storageLimitBytes);
+  const settingsRead = used !== null && limit > 0;
   const fields = [
     ['处理器', hardware], ['内置闪存', size(data.flashBytes)], ['外部内存', size(data.psramBytes)],
-    ['当前空闲内存', [size(data.freeInternalBytes), size(data.freePsramBytes)].filter(Boolean).join(' / ')],
+    ['机身设置空间', settingsRead ? used.toLocaleString('zh-CN') + ' / ' + limit.toLocaleString('zh-CN') + ' 字节' : '',
+      settingsRead ? Math.min(1, used / limit) : undefined],
+    memory('内部运行内存', data.internal, data.freeInternalBytes),
+    memory('外部运行内存', data.psram, data.freePsramBytes),
     ['剩余电量', percent !== null && percent <= 100 ? `${percent}%${data.charging === true ? ' · 充电中' : ''}` : ''],
     ['Wi-Fi 信号', wifiSignal === null ? '' : `${wifiSignal} dBm`],
     ['本次启动', Object.hasOwn(resets, data.resetReason) ? resets[data.resetReason] : ''],
     ['开机时长', count(data.uptimeMs) === null ? '' : `${Math.floor(data.uptimeMs / 60000)} 分钟`],
   ];
   ui.diagnosticsFacts.replaceChildren();
-  for (const [label, value] of fields) {
+  for (const [label, value, ratio] of fields) {
     if (!value) continue;
     const row = document.createElement('div'), term = document.createElement('dt'), detail = document.createElement('dd');
     term.textContent = label;
     detail.textContent = value;
+    if (ratio !== undefined) {
+      const bar = document.createElement('progress');
+      bar.max = 1;
+      bar.value = ratio;
+      bar.setAttribute('aria-label', label + '已用比例');
+      detail.append(bar);
+    }
     row.append(term, detail);
     ui.diagnosticsFacts.append(row);
   }
@@ -468,7 +511,8 @@ function clearStorage() {
   message(ui.tfStatus, !usb ? '连接机器人后检查存储卡。' : !storageSupported
     ? '当前固件未提供 USB 存储卡读数，可在本机工作台检测。'
     : canReadStorage() ? '点击「检测」查看容量和卡内文件。'
-      : '在机身「设置 → 林知夏 → 屏幕镜像」开启「允许网页配置」，然后在这里检查授权。');
+      : setupByUsbRequest ? '点「开始配置」即可检查存储卡。'
+        : '在机身「设置 → 林知夏 → 屏幕镜像」开启「允许网页配置」，然后在这里检查授权。');
 }
 
 async function inspectDevice() {
@@ -552,7 +596,7 @@ async function readStorage(path = '/', offset = 0, detect = false) {
     if (run !== epoch) return;
     if (error?.message === 'locked') revokeSetup(setupExpired);
     else if (detect) clearStorage();
-    message(ui.tfStatus, error?.message === 'locked' ? '授权已结束，请重新授权。'
+    message(ui.tfStatus, error?.message === 'locked' ? '配置权限已结束。' + restartSetupHint()
       : detect ? '卡内文件暂未读取，请重新检测。' : '未能读取目标目录，请重试。', 'warning');
   } finally {
     if (run === epoch) { busy = false; setControls(); if (screenSupported) scheduleScreen(0); }
@@ -668,15 +712,61 @@ function connectorKind(connector) {
   return '企业微信' + (Number.isInteger(connector.chatCount) ? ` · ${connector.chatCount} 个聊天` : '');
 }
 
+function clearConnectorTools() {
+  connectorToolOffset = 0;
+  ui.connectorTools.hidden = true;
+  ui.connectorToolsMore.hidden = true;
+  ui.connectorToolNames.replaceChildren();
+}
+
+async function readConnectorTools(offset) {
+  const key = selectedConnector?.key;
+  if (!usb || busy || !connectorToolsSupported || !key) return;
+  const client = usb, run = epoch;
+  const current = () => run === epoch && client === usb && selectedConnector?.key === key;
+  if (!offset) clearConnectorTools();
+  busy = true;
+  ui.connectorTools.hidden = false;
+  setControls();
+  message(ui.connectorToolsStatus, '机器人正在读取工具目录…');
+  try {
+    if (usbBackground) await usbBackground;
+    if (!current()) return;
+    const page = await client.request('connector_tools', { session, key, offset }, 24000);
+    if (!current()) return;
+    const total = count(page?.total), next = count(page?.nextOffset), bytes = count(page?.catalogBytes);
+    if (!Array.isArray(page?.tools) || page.tools.length > 20 || total === null || total > 4096 ||
+        next !== (offset + page.tools.length < total ? offset + page.tools.length : 0) ||
+        offset + page.tools.length > total || (next && next <= offset) ||
+        page.tools.some(tool => typeof tool !== 'string' || !/^[A-Za-z0-9_.-]{1,128}$/.test(tool))) throw new UsbError('invalid');
+    for (const tool of page.tools) {
+      const item = document.createElement('li');
+      item.textContent = tool;
+      ui.connectorToolNames.append(item);
+    }
+    connectorToolOffset = next;
+    ui.connectorToolsMore.hidden = !next;
+    const measured = bytes ? ' · 目录大小 ' + size(bytes) : '';
+    message(ui.connectorToolsStatus, total ? `已显示 ${offset + page.tools.length} / ${total} 个工具${measured}` : '该连接器没有提供工具。');
+  } catch {
+    if (!current()) return;
+    message(ui.connectorToolsStatus, '工具目录未读到。请检查机器人 Wi-Fi 和服务授权，再点「查看工具」。', 'warning');
+  } finally {
+    if (run === epoch && client === usb) { busy = false; setControls(); if (screenSupported) scheduleScreen(0); }
+  }
+}
+
 function showConnectorDetail(connector) {
   if (selectedConnector?.name !== connector?.name || !connector) closeConnectorConfirm();
+  if (selectedConnector?.key !== connector?.key || !connector?.key) clearConnectorTools();
   selectedConnector = connector;
   ui.connectorDetail.hidden = !connector;
-  ui.connectorDetailName.textContent = connector?.name ?? '';
+  ui.connectorDetailName.textContent = connector?.displayName || connector?.name || '';
   ui.connectorDetailText.textContent = connector
     ? [connectorKind(connector), connector.host, connector.authSet ? '已配置认证' : ''].filter(Boolean).join(' · ')
     : '';
   ui.connectorDelete.hidden = !connector || connector.kind === 'wecom';
+  ui.connectorToolsRead.hidden = !connectorToolsSupported || !connector?.key;
 }
 
 function renderSaved() {
@@ -707,10 +797,10 @@ function renderSaved() {
     button.className = 'quiet connector-button';
     button.setAttribute('aria-controls', 'connector-detail');
     const name = document.createElement('strong');
-    name.textContent = connector.name;
+    name.textContent = connector.displayName || connector.name;
     const kind = document.createElement('span');
     kind.textContent = connectorKind(connector) + (connector.kind === 'wecom' ? '' : ' · 管理');
-    const isSelected = !selected && connector.name === selectedConnector?.name &&
+    const isSelected = !selected && (connector.key || connector.name) === (selectedConnector?.key || selectedConnector?.name) &&
       (connector.kind === 'wecom') === (selectedConnector.kind === 'wecom');
     if (isSelected) selected = connector;
     button.setAttribute('aria-expanded', String(isSelected));
@@ -741,7 +831,8 @@ function updateWifiCurrent(wifi) {
   message(ui.wifiCurrent, wifi.connected
     ? [wifi.ssid ? `已连接「${wifi.ssid}」` : 'Wi‑Fi 已连接', wifi.ip].filter(Boolean).join(' · ')
     : wifiSupported ? '机器人当前未连接 Wi‑Fi，可展开「更换 Wi-Fi」。'
-      : setupAccessSupported ? '机器人当前未连接 Wi‑Fi。允许网页配置后可在这里连接。'
+      : setupByUsbRequest ? '机器人当前未连接 Wi‑Fi。点「开始配置」后可在这里连接。'
+        : setupAccessSupported ? '机器人当前未连接 Wi‑Fi。允许网页配置后可在这里连接。'
       : '机器人当前未连接 Wi‑Fi，请先在机身「Wi-Fi 设置」配网。', wifi.connected ? 'ok' : 'warning');
 }
 
@@ -758,6 +849,7 @@ async function readInventory(client, run) {
         return {
           kind: connector.kind,
           name: connector.name,
+          key: connector.kind === 'mcp' && typeof connector.key === 'string' && /^[A-Za-z0-9_-]{1,24}$/.test(connector.key) ? connector.key : '',
           host: typeof connector.host === 'string' && /^[a-zA-Z0-9.:[\]-]{1,253}$/.test(connector.host) ? connector.host : '',
           chatCount: Number.isInteger(connector.chatCount) && connector.chatCount >= 0 && connector.chatCount <= 64 ? connector.chatCount : null,
         };
@@ -793,12 +885,12 @@ function readSnapshot(data) {
     }
     let host;
     try { host = new URL('https://' + server.host).host; } catch { throw new UsbError('invalid'); }
-    return { name: server.name, host, authSet: server.authSet };
+    return { name: server.name, key: server.name, host, authSet: server.authSet };
   });
   return { revision: data.revision, enabled: data.enabled, servers };
 }
 
-async function disconnect(text = 'USB 已断开。可重新插线或点击「连接机器人」。', tone = '') {
+async function disconnect(text = 'USB 已断开。可重新插线或点击「连接并配置机器人」。', tone = '') {
   const client = usb;
   const closeSession = screenRequiresChecksum && session ? session : '';
   const unconfirmed = writing;
@@ -808,6 +900,7 @@ async function disconnect(text = 'USB 已断开。可重新插线或点击「连
   state = null;
   inventory = null;
   inventorySupported = false;
+  connectorToolsSupported = false;
   inventoryFailed = false;
   diagnosticsSupported = false;
   storageSupported = false;
@@ -827,6 +920,7 @@ async function disconnect(text = 'USB 已断开。可重新插线或点击「连
   directSupported = false;
   setupAccessSupported = false;
   setupUntilDisconnect = false;
+  setupByUsbRequest = false;
   wecomSupported = false;
   clearWecomSetup();
   hiddenSince = null;
@@ -874,6 +968,11 @@ async function readCurrent(client, run) {
 }
 
 function useMcpSnapshot(snapshot) {
+  if (state?.revision !== snapshot.revision) clearConnectorTools();
+  if (inventory) for (const server of snapshot.servers) {
+    const saved = inventory.connectors.find(item => item.kind === 'mcp' && item.key === server.key);
+    if (saved) server.displayName = saved.displayName || saved.name;
+  }
   state = snapshot;
   ui.mode.textContent = snapshot.enabled ? '机器人直连' : (inventory?.runningMode === 'gateway' ? '电脑网关' : '直连未启用');
   if (inventory) inventory.connectors = [...snapshot.servers.map(server => ({ ...server, kind: 'mcp' })),
@@ -916,7 +1015,10 @@ function revokeSetup(status) {
   updateCapabilities();
   renderSaved();
   if (wifiConnected === false) updateWifiCurrent({ connected: false });
-  message(ui.setupAccessStatus, status, 'warning');
+  const hint = setupByUsbRequest
+    ? status.replace(allowSetup, setupHint()).replace('请重新检查授权。', '请重新点「开始配置」。')
+    : status;
+  message(ui.setupAccessStatus, hint, 'warning');
 }
 
 function validSetupGrant(grant) {
@@ -936,7 +1038,7 @@ function observeSetupGrant(grant) {
   updateCapabilities();
   renderSaved();
   if (wifiConnected === false) updateWifiCurrent({ connected: false });
-  message(ui.setupAccessStatus, (mcpEnded ? '连接器' : 'Wi‑Fi') + '配置授权已结束。' + allowSetup, 'warning');
+  message(ui.setupAccessStatus, (mcpEnded ? '连接器' : 'Wi‑Fi') + '配置授权已结束。' + setupHint(), 'warning');
 }
 
 function scheduleSetupAccess(delay = setupAccessPollMs) {
@@ -976,11 +1078,11 @@ async function checkSetupAccess() {
   const client = usb, run = epoch;
   busy = true;
   setControls();
-  message(ui.setupAccessStatus, '正在检查机身授权…');
+  message(ui.setupAccessStatus, setupByUsbRequest ? '正在准备本次配置…' : '正在检查机身授权…');
   try {
     if (usbBackground) await usbBackground;
     if (run !== epoch || client !== usb) return;
-    const grant = await client.request('access', { session });
+    const grant = await client.request(setupByUsbRequest ? 'begin_setup' : 'access', { session });
     if (run !== epoch || client !== usb) return;
     if (!validSetupGrant(grant)) throw new UsbError('invalid');
     if (!grant.wifiSetup && !grant.mcpSetup) {
@@ -1008,7 +1110,9 @@ async function checkSetupAccess() {
     if (wifiConnected === false) updateWifiCurrent({ connected: false });
     const available = [wifiSupported && '搜索或更换 Wi‑Fi', directSupported && '配置连接器'].filter(Boolean).join('，也可');
     const duration = setupUntilDisconnect ? '断开 USB 后自动撤销，也可在机身关闭。' : '当前固件的授权有效期为 3 分钟。';
-    message(ui.setupAccessStatus, `机身已授权，可${available}。${duration}`, 'ok');
+    message(ui.setupAccessStatus, setupByUsbRequest
+      ? '现在可以配置机器人。断开 USB 后自动结束。'
+      : `机身已授权，可${available}。${duration}`, setupByUsbRequest ? '' : 'ok');
     message(ui.wifiStatus, wifiSupported && wifiScanSupported ? scanInterruption : '');
     message(ui.feedback, mcpReadFailed ? '连接器配置暂未读到，请点「重新读取设备」。' : '', mcpReadFailed ? 'warning' : '');
     scheduleSetupAccess();
@@ -1077,14 +1181,16 @@ async function connect(interactive = true, firstLoad = false) {
     wifiScanOffline = wifiScanSupported && info.wifiScanOffline === true;
     setupAccessSupported = mirrorOnly && info.setupAccess === true;
     setupUntilDisconnect = setupAccessSupported && info.setupUntilDisconnect === true;
+    setupByUsbRequest = setupUntilDisconnect && info.setupByUsbRequest === true;
     wecomSupported = setupAccessSupported && info.wecomSetup === true;
     inventorySupported = mirrorOnly && info.inventory === true;
     diagnosticsSupported = mirrorOnly && info.deviceDiagnostics === true;
     storageSupported = setupAccessSupported && info.tfInspection === true;
     clearStorage();
-    message(ui.diagnosticsStatus, diagnosticsSupported ? '点击「一键自检」读取实际参数。' : '可核对 USB 连接。更多机身读数可在本机工作台查看。');
+    connectorToolsSupported = inventorySupported && info.connectorTools === true;
+    message(ui.diagnosticsStatus, diagnosticsSupported ? '点击「读取机身数据」查看内存、存储和电量。' : '可核对 USB 连接。更多机身读数可在本机工作台查看。');
     updateCapabilities();
-    if (setupAccessSupported) message(ui.setupAccessStatus, allowSetup);
+    if (setupAccessSupported) message(ui.setupAccessStatus, setupHint());
     if (ui.guide.open && !ui.guide.contains(document.activeElement)) ui.guide.open = false;
     message(ui.wifiCurrent, inventorySupported ? '正在读取当前 Wi‑Fi…' : '当前连接暂不能读取机身 Wi‑Fi，可在机器人「Wi‑Fi 设置」查看。');
     message(ui.wifiStatus, wifiSupported ? '可以搜索附近网络，也可以手动填写。' : '');
@@ -1118,7 +1224,14 @@ async function connect(interactive = true, firstLoad = false) {
     }
     await disconnect(hint, firstLoad ? '' : 'error');
   } finally {
-    if (run === epoch) { busy = false; setControls(); if (screenSupported) scheduleScreen(0); }
+    if (run === epoch) {
+      busy = false;
+      if (interactive && setupByUsbRequest && session) await checkSetupAccess();
+      else {
+        setControls();
+        if (screenSupported) scheduleScreen(0);
+      }
+    }
   }
 }
 
@@ -1185,7 +1298,7 @@ async function scanWifi() {
   } catch (error) {
     if (run !== epoch || client !== usb) return;
     if (setupAccessSupported && error?.message === 'locked') revokeSetup(setupExpired);
-    const hint = error?.message === 'locked' && setupAccessSupported ? '搜索未完成，请重新检查机身授权。'
+    const hint = error?.message === 'locked' && setupAccessSupported ? '搜索未完成。' + restartSetupHint()
       : error?.message === 'busy' ? '机器人正在使用网络，请稍等再搜索。'
         : wifiSupported ? '搜索未完成，请重试或手动填写网络名称。'
           : '机器人暂时无法搜索。可稍后重试，或在机身「Wi‑Fi 设置」搜索。';
@@ -1224,7 +1337,8 @@ async function connectWifi() {
   } catch (error) {
     if (run !== epoch || client !== usb) return;
     if (setupAccessSupported && error?.message === 'locked') revokeSetup(setupExpired);
-    const hint = error?.message === 'locked' && setupAccessSupported ? '连接未完成。请重新授权，然后重新输入密码。'
+    const hint = error?.message === 'locked' && setupAccessSupported
+      ? '连接未完成。' + restartSetupHint() + '然后重新输入密码。'
       : ['timeout', 'unconfirmed'].includes(error?.message) ? (inventorySupported
         ? '连接结果暂未确认，请先重新读取设备状态。' : '连接结果暂未确认，请先在机身查看网络连接。')
         : error?.message === 'busy' ? '机器人正在使用网络，请稍等后重新输入密码。'
@@ -1313,7 +1427,8 @@ async function testConnection() {
   } catch (error) {
     if (run !== epoch) return;
     if (setupAccessSupported && error?.message === 'locked') revokeSetup(setupExpired);
-    message(ui.feedback, setupAccessSupported && error?.message === 'locked' ? '请重新授权后粘贴并测试。' : errorMessage(error), 'warning');
+    message(ui.feedback, setupAccessSupported && error?.message === 'locked'
+      ? restartSetupHint() + '然后重新粘贴并测试。' : errorMessage(error), 'warning');
   } finally {
     if (run === epoch) { busy = false; setControls(); if (screenSupported) scheduleScreen(0); }
   }
@@ -1377,7 +1492,7 @@ async function mutate(op, fields, expectedName) {
     if (run !== epoch) return;
     if (setupAccessSupported && error?.message === 'locked') {
       revokeSetup(setupExpired);
-      message(status, '本次未写入。请在机身重新授权。', 'warning');
+      message(status, '本次未写入。' + restartSetupHint(), 'warning');
     } else if (['timeout', 'disconnected', 'unconfirmed', 'conflict'].includes(error?.message)) {
       state = null;
       ui.mode.textContent = '尚未读取';
@@ -1403,6 +1518,7 @@ ui.disconnect.addEventListener('click', () => {
   void disconnect();
 });
 ui.setupAccessCheck.addEventListener('click', () => void checkSetupAccess());
+ui.wecomAccess.addEventListener('click', () => void checkSetupAccess());
 ui.wecomRefresh.addEventListener('click', () => void updateWecom('wecom_status'));
 for (const field of [ui.wecomName, ui.wecomAlias, ui.wecomDiscovered]) {
   field.addEventListener('input', setControls);
@@ -1473,6 +1589,10 @@ ui.connectorDelete.addEventListener('click', () => {
   ui.connectorKeep.focus?.();
 });
 ui.connectorKeep.addEventListener('click', () => closeConnectorConfirm(true));
+ui.connectorToolsRead.addEventListener('click', () => void readConnectorTools(0));
+ui.connectorToolsMore.addEventListener('click', () => {
+  if (connectorToolOffset) void readConnectorTools(connectorToolOffset);
+});
 ui.connectorRemove.addEventListener('click', () => {
   const connector = selectedConnector;
   if (!connector || ui.connectorConfirm.hidden || ui.connectorRemove.disabled) return;

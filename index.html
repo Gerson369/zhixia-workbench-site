@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <title>知夏工作台 · 桌面机器人配置</title>
-  <link rel="stylesheet" href="./workbench.css?v=usb-setup-112">
+  <link rel="stylesheet" href="./workbench.css?v=usb-setup-113">
   <link rel="stylesheet" href="./acceptance.css">
-  <script type="module" src="./workbench.mjs?v=usb-setup-112"></script>
+  <script type="module" src="./workbench.mjs?v=usb-setup-113"></script>
 </head>
 <body>
   <main class="workbench dashboard unified-workbench">
@@ -30,16 +30,16 @@
       <div class="panel-title">
         <div>
           <h2 id="device-heading">设备连接</h2>
-          <p>用 USB 数据线连接机器人。看到「机器人已通过 USB 连接」后，就可以在机身授权网页配置。</p>
+          <p>用 USB 数据线接上机器人，就能配置 Wi-Fi 和连接器。</p>
         </div>
         <div class="connection-actions">
-          <button id="connect-button" type="button" class="primary" aria-describedby="connection-status mac-usb-permission">连接机器人</button>
+          <button id="connect-button" type="button" class="primary" aria-describedby="connection-status mac-usb-permission">连接并配置机器人</button>
           <button id="refresh-button" type="button" class="quiet" disabled hidden>重新读取设备</button>
           <button id="disconnect-button" type="button" class="quiet" hidden>断开 USB</button>
         </div>
       </div>
-      <p id="connection-status" class="feedback" role="status">接好已开机的机器人后，点「连接机器人」。</p>
-      <p id="mac-usb-permission" class="secondary"><strong>Mac 用户</strong>插上数据线后，如果弹出「允许配件连接」，请先点「允许」，再点网页里的「连接机器人」。</p>
+      <p id="connection-status" class="feedback" role="status">接好已开机的机器人后，点「连接并配置机器人」。</p>
+      <p id="mac-usb-permission" class="secondary"><strong>Mac 用户</strong>插上数据线后，如果弹出「允许配件连接」，请先点「允许」，再连接机器人。</p>
       <dl class="device-facts" id="device-facts" hidden>
         <div><dt>当前固件</dt><dd id="connected-version">—</dd></div>
         <div><dt>连接方式</dt><dd>USB 数据线</dd></div>
@@ -56,10 +56,19 @@
         <summary>在机器人上应该打开哪个设置？</summary>
         <dl class="compact-facts">
           <div><dt>查看实时画面</dt><dd>打开「屏幕镜像」。</dd></div>
-          <div><dt>在官网改设置</dt><dd>先在官网点「连接机器人」。机身显示「电脑已连接」后，在「屏幕镜像」打开「允许网页配置」。可设置 Wi-Fi、连接器和读取 TF 卡。1.1.1 起，断开连接后自动撤销。</dd></div>
+          <div><dt>在官网改设置</dt><dd>1.1.3 起，主动点「连接并配置机器人」即可修改设置。自动重连时，点「开始配置」即可。断开 USB 后撤销权限。旧固件请按网页提示在机身开启授权。</dd></div>
           <div><dt>调用电脑上的工具</dt><dd>使用「电脑网关 / MCP」。电脑和机器人要在同一网络，电脑需保持运行。官网写入的机器人直连 MCP 无需打开电脑网关。</dd></div>
           <div><dt>更换对话服务</dt><dd>使用「AI 接口」设置对话服务地址和凭据。</dd></div>
         </dl>
+      </details>
+      <details class="config-details" id="xiaozhi-activation">
+        <summary>首次使用语音？激活小智设备</summary>
+        <ol class="recovery-steps">
+          <li>让机器人连上可访问互联网的 Wi-Fi。在机身打开「林知夏」，等屏幕显示 6 位小智验证码。</li>
+          <li><a href="https://xiaozhi.me/console/" class="back-link" target="_blank" rel="noopener noreferrer">打开小智控制台 ↗</a>，按官网提示注册或登录，打开「智能体 → 添加设备」。</li>
+          <li>在小智控制台输入机器人当前显示的 6 位验证码并提交。等待机器人完成激活，再唤醒试说一句话。</li>
+        </ol>
+        <p class="secondary">迟迟没有验证码时，先检查机身联网并重新进入「林知夏」。验证码失效时，以机身新显示的数字为准。<a class="back-link" href="https://docs.xiaozhi.me/zh/getting-started/wifi-and-binding.html" target="_blank" rel="noopener noreferrer">小智官方绑定指引 ↗</a></p>
       </details>
       <details class="setup-guide" id="setup-guide">
         <summary>首次使用或连不上？</summary>
@@ -68,8 +77,8 @@
             <h3>已装知夏固件</h3>
             <ol>
               <li>打开机器人，用能传数据的 USB 线连接电脑。</li>
-              <li>用电脑版 Chrome 或 Edge 打开工作台，点「连接机器人」，在浏览器的 USB 设备列表中选中机器人。</li>
-              <li>连上后即可查看这台设备支持的功能。要更换 Wi-Fi 或配置连接器，请按网页提示在机身授权。</li>
+              <li>用电脑版 Chrome 或 Edge 打开工作台，点「连接并配置机器人」。如果浏览器显示 USB 设备列表，请选中机器人。</li>
+              <li>1.1.3 起，主动连接后可以配置。自动重连后要改设置，点「开始配置」。</li>
             </ol>
           </div>
           <div>
@@ -109,8 +118,8 @@
       </section>
       <section class="panel" aria-labelledby="diagnostics-heading">
         <div class="panel-title">
-          <h2 id="diagnostics-heading">设备总览</h2>
-          <button id="diagnostics-read" class="quiet" type="button" disabled>一键自检</button>
+          <h2 id="diagnostics-heading">设备与容量</h2>
+          <button id="diagnostics-read" class="quiet" type="button" disabled>读取机身数据</button>
         </div>
         <p id="diagnostics-status" class="feedback" role="status">连接机器人后检查机身读数。</p>
         <dl id="diagnostics-facts" class="compact-facts" hidden></dl>
@@ -148,6 +157,7 @@
               <p class="secondary" id="connector-detail-text"></p>
             </div>
             <div class="delete-actions">
+              <button id="connector-tools-read" type="button" class="quiet" aria-controls="connector-tools" hidden>查看工具</button>
               <button id="connector-delete" type="button" class="quiet" aria-controls="connector-confirm" aria-expanded="false" hidden>删除 MCP</button>
               <div id="connector-confirm" class="local-confirm" role="group" aria-labelledby="connector-confirm-text" hidden>
                 <p id="connector-confirm-text"></p>
@@ -158,6 +168,11 @@
               </div>
             </div>
           </div>
+          <section class="config-details" id="connector-tools" aria-label="所选连接器的工具" hidden>
+            <p class="feedback" id="connector-tools-status" role="status"></p>
+            <ul class="tool-names" id="connector-tool-names"></ul>
+            <button id="connector-tools-more" type="button" class="quiet" hidden>加载更多工具</button>
+          </section>
           <p id="connector-delete-status" class="feedback operation-status" role="status"></p>
           <aside class="workbench-drawer" id="connector-management" aria-labelledby="connector-management-title" hidden>
             <div class="panel-title">
@@ -210,6 +225,7 @@
             <p class="secondary">在企业微信「工作台 → 智能机器人」用 API 模式创建，选择「使用长连接」，获取 Bot ID 和 Secret。</p>
             <p><a class="back-link" href="https://cloud.tencent.com/document/product/1831/137051" target="_blank" rel="noopener noreferrer">查看企业微信长连接配置步骤 ↗</a></p>
             <p id="wecom-status" class="feedback" role="status">连接机器人后检查网页配置能力。</p>
+            <button id="wecom-access" class="secondary-button" type="button" hidden>开始配置</button>
             <div id="wecom-controls" hidden>
               <p class="secondary" id="wecom-draft-policy">关上面板后可以回来接着填。点击「连接企微账号」时会清空 Bot ID 和 Secret 输入框。撤销授权、断开 USB 或离开网页时清空本次未提交的输入。</p>
               <div class="actions">
@@ -383,9 +399,9 @@
       <h2 id="issues-heading">工作台验收记录</h2>
       <p class="secondary">以下记录涵盖网页版 USB 连接、设备配置及固件更新，真机结果和模拟测试分别记录。</p>
       <p class="acceptance-summary">
-        <span>共 <strong>11</strong> 项</span>
+        <span>共 <strong>13</strong> 项</span>
         <span class="acceptance-resolved">已解决 <strong>3</strong> 项</span>
-        <span class="acceptance-open">未解决 <strong>8</strong> 项</span>
+        <span class="acceptance-open">未解决 <strong>10</strong> 项</span>
       </p>
       <ul class="acceptance-list">
         <li data-state="resolved">
@@ -421,17 +437,27 @@
         <li data-state="open">
           <h3>知夏固件更新与回退</h3>
           <span class="acceptance-status acceptance-open"><span aria-hidden="true">×</span> 公开测试中</span>
-          <p>支持 1.0.75、1.0.76、1.0.80、1.1.0、1.1.1、1.1.2 相互切换。1.1.2 仍需真机验证实际写入、重启、机身授权提示和断线撤销。</p>
+          <p>支持 1.0.75、1.0.76、1.0.80、1.1.0、1.1.1、1.1.2、1.1.3 相互切换。1.1.3 的网页发起配置通过模拟测试，实际写入、重启及拔线撤销待真机验收。</p>
         </li>
         <li data-state="open">
-          <h3>原厂新机首次安装与激活</h3>
+          <h3>原厂新机首次安装知夏</h3>
           <span class="acceptance-status acceptance-open"><span aria-hidden="true">×</span> 未开放</span>
           <p>原厂新机首次安装知夏仍待零售样机验收。已有原厂 1.6.0 下载入口，恢复由 M5Stack 官方网页执行。</p>
         </li>
         <li data-state="open">
+          <h3>小智账号与六位验证码激活</h3>
+          <span class="acceptance-status acceptance-open"><span aria-hidden="true">×</span> 待首次绑定验收</span>
+          <p>机器人联网后在「林知夏」显示小智发来的验证码。官网提供注册或登录、添加设备的分步指引。完整流程待未绑定设备实测。</p>
+        </li>
+        <li data-state="open">
+          <h3>查看已保存 MCP 连接器的工具</h3>
+          <span class="acceptance-status acceptance-open"><span aria-hidden="true">×</span> 待真机验收</span>
+          <p>1.1.3 按连接器通过 USB 展示机器人从服务读取的目录、数量和大小，分页加载，不会执行工具。</p>
+        </li>
+        <li data-state="open">
           <h3>USB 读取设备参数与一键自检</h3>
           <span class="acceptance-status acceptance-open"><span aria-hidden="true">×</span> 待真机验收</span>
-          <p>官网标称规格已可查看。电量、芯片、空闲内存和启动状态的机身读数需匹配新固件验收。</p>
+          <p>官网可读取设置用量、内外运行内存、电量与设备参数。新版容量字段待真机核对。</p>
         </li>
         <li data-state="open">
           <h3>TF 卡、卡内文件与知识卡</h3>
