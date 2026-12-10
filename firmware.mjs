@@ -1,8 +1,8 @@
 import { firmwareChoices, firmwareVersions, loadFirmwareRelease } from './firmware-availability.mjs?v=firmware-online-preview-1';
-import { prepareAppUpdate } from './flash-update.mjs?v=setup-guide-1';
-import { openFlashUsb, robotUsbFilters } from './flash-usb.mjs';
+import { prepareAppUpdate } from './flash-update.mjs?v=firmware-row-1';
+import { openFlashUsb, robotUsbFilters } from './flash-usb.mjs?v=firmware-row-1';
 import { openRobotUsb } from './usb.mjs';
-import { readFirmwareDownload } from './verify-app-update.mjs?v=firmware-download-2';
+import { readFirmwareDownload } from './verify-app-update.mjs?v=firmware-row-1';
 
 const byId = id => document.getElementById(id);
 const details = byId('update-details');
@@ -11,8 +11,11 @@ const deviceInput = byId('update-device');
 const currentFirmware = byId('current-firmware');
 const identifyDevice = byId('identify-device');
 const versions = byId('update-versions');
+const operation = byId('update-operation');
 const status = byId('update-status');
+const progressGroup = byId('update-progress-group');
 const progress = byId('update-progress');
+const elapsed = byId('update-elapsed');
 const write = byId('write-button');
 const boot = byId('boot-button');
 const restore = byId('restore-button');
@@ -38,10 +41,38 @@ let transaction;
 let state = 'waiting';
 let busy = false;
 let writeInProgress = false;
+let selectedItem;
+let progressTimer;
+let progressStart;
+let percent;
 
 function show(text, tone = '') {
   status.textContent = text;
   status.dataset.tone = tone;
+}
+
+function renderElapsed() {
+  const seconds = Math.floor((performance.now() - progressStart) / 1000);
+  const duration = seconds < 60 ? `${seconds} 秒` : `${Math.floor(seconds / 60)} 分 ${seconds % 60} 秒`;
+  elapsed.textContent = (percent === undefined ? '' : `${percent}% · `) + `已用 ${duration}`;
+}
+
+function startProgress() {
+  progressStart = performance.now();
+  progressGroup.hidden = false;
+  showActivity();
+  progressTimer = setInterval(renderElapsed, 1000);
+}
+
+function showActivity() {
+  percent = undefined;
+  progress.removeAttribute('value');
+  renderElapsed();
+}
+
+function stopProgress() {
+  clearInterval(progressTimer);
+  progressGroup.hidden = true;
 }
 
 function controls() {
@@ -136,11 +167,13 @@ async function downloadImage(release) {
   } catch (cause) {
     throw new Error('无法从官网下载固件。请确认电脑已联网，再点击该版本重试。', { cause });
   }
-  return readFirmwareDownload(response, release.to);
+  return readFirmwareDownload(response, release.to, progressUpdate);
 }
 
 function progressUpdate(written, total) {
-  progress.value = Math.floor(written * 100 / total);
+  percent = Math.floor(written * 100 / total);
+  progress.value = percent;
+  renderElapsed();
 }
 
 if (available) {
@@ -150,12 +183,12 @@ if (available) {
     const button = document.createElement('button');
     version.textContent = `固件 ${row.version}${index === 0 ? (publicPreview ? ' · 最新测试版' : ' · 最新版') : ' · 历史版本'}`;
     note.className = 'secondary';
-    note.textContent = `可从以下知夏固件版本安装 ${row.paths.map(path => path.from.version).join('、')}`;
+    note.textContent = `支持从 ${row.paths.map(path => path.from.version).join('、')} 切换`;
     button.type = 'button';
     button.className = index === 0 ? 'primary' : 'quiet';
     const label = index === 0 ? '更新固件' : '安装此版本';
     button.textContent = label;
-    button.addEventListener('click', () => void checkRobot(row));
+    button.addEventListener('click', () => void checkRobot(row, item));
     versionButtons.push({ button, row, label });
     summary.append(version, note);
     item.append(summary, button);
@@ -190,7 +223,7 @@ if (available) {
 }
 controls();
 
-async function checkRobot(row) {
+async function checkRobot(row, item) {
   if (busy || !available || state !== 'waiting') return;
   const typed = deviceInput.value.replace(/[\s:-]/g, '').toLowerCase();
   if (typed && (!/^[0-9a-f]{12}$/.test(typed) || typed === '000000000000')) {
@@ -198,8 +231,13 @@ async function checkRobot(row) {
     deviceInput.focus();
     return;
   }
+  selectedItem?.removeAttribute('data-selected');
+  selectedItem = item;
+  item.setAttribute('data-selected', '');
+  item.insertBefore(operation, item.querySelector('.firmware-changes'));
   busy = true;
   controls();
+  startProgress();
   show('正在选择机器人…');
   try {
     const port = identifiedPort && identifiedPort.connected !== false
@@ -221,15 +259,23 @@ async function checkRobot(row) {
       show('机器人已经安装所选版本 ' + row.version + '。', 'ok');
       return;
     }
-    const release = info ? row.paths.find(path => path.from.version === info.firmware)
-      : row.paths.length === 1 ? row.paths[0] : null;
+    let release = info ? row.paths.find(path => path.from.version === info.firmware) : null;
+    if (!info) {
+      show('正在从机器人读取当前固件版本…');
+      connection = await openFlashUsb(port);
+      romPort = port;
+      const header = await connection.readFlash(0x20000, 80);
+      const installed = new TextDecoder().decode(header.subarray(48, 80)).split('\0', 1)[0];
+      release = row.paths.find(path => path.from.version === installed);
+    }
     if (!release) throw new Error('机身版本与所选固件不匹配，请重新选择。');
     show(`正在下载并核对固件 ${release.to.version}…`);
     const image = await downloadImage(release);
     show('正在核对机器人并备份当前固件。请保持数据线连接。');
-    connection = await openFlashUsb(port);
+    showActivity();
+    connection ??= await openFlashUsb(port);
     romPort = port;
-    transaction = await prepareAppUpdate(release, image, connection, readId || typed);
+    transaction = await prepareAppUpdate(release, image, connection, readId || typed, progressUpdate);
     state = 'ready';
     deviceInput.value = '';
     show('设备尾号 ' + transaction.device.slice(-6).toUpperCase() +
@@ -245,8 +291,8 @@ async function checkRobot(row) {
       (error.message || '检查设备失败。') + (resetFailed ? ' 请用机身按键重新启动。' : ''), 'warning');
   } finally {
     busy = false;
+    stopProgress();
     controls();
-    status.scrollIntoView({ block: 'nearest' });
   }
 }
 
@@ -255,6 +301,8 @@ async function writeFirmware(restoring) {
   if (busy || !expectedState.includes(state) || !transaction) return;
   busy = true;
   controls();
+  show(restoring ? '正在准备恢复更新前的固件…' : '正在准备写入固件…');
+  startProgress();
   try {
     if (restoring) {
       // Keep the browser's USB chooser inside the user's click.
@@ -263,21 +311,24 @@ async function writeFirmware(restoring) {
       romPort = port;
     }
     writeInProgress = true;
-    progress.value = 0;
-    progress.hidden = false;
     show(restoring ? '正在恢复更新前的应用。请勿拔线。' : '正在更新应用固件。请勿拔线。');
     function report(written, total) {
       progressUpdate(written, total);
-      if (written === total) show('写入结束，正在从机身读回并核对固件。');
+      if (written === total) {
+        show('写入结束，正在从机身读回并核对固件。');
+        showActivity();
+      }
     }
     if (restoring) await transaction.restore(connection, report);
     else await transaction.update(report);
     let autoReset = true;
     try { await connection.reset(); } catch { autoReset = false; }
     if (restoring) {
-      state = 'restored';
       show('已写回并核对 ' + transaction.fromVersion +
         (autoReset ? '。请查看机身是否正常启动。' : '。请按机身电源键重新启动。'), 'ok');
+      transaction = undefined;
+      state = 'waiting';
+      showCurrent(null, undefined, '恢复后请重新识别机器人。');
     } else {
       state = 'boot';
       show('固件写入并回读成功。' + (autoReset ? '重启后' : '请用机身按键重启，再') +
@@ -292,7 +343,7 @@ async function writeFirmware(restoring) {
   } finally {
     await closeRom();
     busy = writeInProgress = false;
-    progress.hidden = true;
+    stopProgress();
     controls();
   }
 }

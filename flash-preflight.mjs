@@ -36,7 +36,7 @@ export function esptoolPreflightReads(loader) {
         restrictedDownload: security.parsedFlags?.SECURE_DOWNLOAD_ENABLE,
       };
     },
-    async readFlash(offset, size) {
+    async readFlash(offset, size, onProgress) {
       const data = new Uint8Array(size);
       // Bound the byte copies inside esptool-js's readFlash implementation.
       const chunkSize = 256 * 1024;
@@ -50,6 +50,7 @@ export function esptoolPreflightReads(loader) {
           throw new Error('USB 回读未完整结束，请重新连接设备。');
         }
         data.set(chunk, position);
+        onProgress?.(position + length, size);
       }
       return data;
     },

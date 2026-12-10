@@ -45,7 +45,7 @@ export function verifyUpdateImage(image, target) {
   return verifyApp(image, pinnedImage(target), '下载的应用固件与发布清单不匹配。');
 }
 
-export async function readFirmwareDownload(response, target) {
+export async function readFirmwareDownload(response, target, onProgress) {
   if (!response.ok) {
     throw new Error(response.status === 404
       ? `官网暂未提供 ${target.version} 的固件文件。机器人尚未写入。`
@@ -53,7 +53,21 @@ export async function readFirmwareDownload(response, target) {
   }
   let body;
   try {
-    body = new Uint8Array(await response.arrayBuffer());
+    if (onProgress && response.body) {
+      body = new Uint8Array(target.bytes);
+      let received = 0;
+      for await (const chunk of response.body) {
+        if (received + chunk.length > body.length) {
+          throw new Error('固件文件超出发布清单中的大小。');
+        }
+        body.set(chunk, received);
+        received += chunk.length;
+        onProgress(received, body.length);
+      }
+      body = body.subarray(0, received);
+    } else {
+      body = new Uint8Array(await response.arrayBuffer());
+    }
   } catch (cause) {
     throw new Error('固件下载中断。请确认电脑已联网，再点击该版本重试。', { cause });
   }
@@ -76,7 +90,7 @@ export function createPinnedAppPreflight(release) {
     sha256Pattern.test(partitionSha256) && typeof bootSelectionSha256 === 'string' &&
     sha256Pattern.test(bootSelectionSha256), '发布清单缺少兼容设备信息。');
 
-  return async ({ image, expectedMac, probe, readFlash }) => {
+  return async ({ image, expectedMac, probe, readFlash, onBackupProgress }) => {
     const paired = normalizeMac(expectedMac);
     require(paired && paired !== '000000000000', '请先在设备上确认要更新的机器人。');
     require(globalThis.crypto?.subtle, '请通过 HTTPS 打开设备工作台。');
@@ -98,7 +112,7 @@ export function createPinnedAppPreflight(release) {
       await verifyRegion(readFlash, 0xd000, 8192, bootSelectionSha256, '设备的启动分区与本次更新不匹配。');
     };
     await verifyDevice({ probe, readFlash });
-    const previous = await verifyApp(await readFlash(appOffset, from.bytes), from,
+    const previous = await verifyApp(await readFlash(appOffset, from.bytes, onBackupProgress), from,
       '此更新仅适用于已验证的旧版应用。请等待适用于原厂设备的安装包。');
     await verifyIdentity(probe);
     return Object.freeze({

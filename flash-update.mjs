@@ -1,8 +1,8 @@
-import { createPinnedAppPreflight } from './verify-app-update.mjs';
+import { createPinnedAppPreflight } from './verify-app-update.mjs?v=firmware-row-1';
 
-export async function prepareAppUpdate(release, image, connection, expectedMac) {
+export async function prepareAppUpdate(release, image, connection, expectedMac, onBackupProgress) {
   const plan = await createPinnedAppPreflight(release)({
-    image, expectedMac, probe: connection.probe, readFlash: connection.readFlash,
+    image, expectedMac, probe: connection.probe, readFlash: connection.readFlash, onBackupProgress,
   });
   let writing = false;
   let attempted = false;

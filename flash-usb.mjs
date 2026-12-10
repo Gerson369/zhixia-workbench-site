@@ -1,4 +1,4 @@
-import { esptoolPreflightReads } from './flash-preflight.mjs';
+import { esptoolPreflightReads } from './flash-preflight.mjs?v=firmware-row-1';
 
 export const robotUsbFilters = [{ usbVendorId: 0x303a, usbProductId: 0x1001 }];
 
