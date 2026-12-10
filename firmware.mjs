@@ -1,4 +1,4 @@
-import { firmwareChoices, firmwareVersions, loadFirmwareRelease } from './firmware-availability.mjs?v=firmware-list-1';
+import { firmwareChoices, firmwareVersions, loadFirmwareRelease } from './firmware-availability.mjs?v=firmware-online-preview-1';
 import { prepareAppUpdate } from './flash-update.mjs?v=setup-guide-1';
 import { openFlashUsb, robotUsbFilters } from './flash-usb.mjs';
 import { openRobotUsb } from './usb.mjs';
@@ -21,6 +21,7 @@ const serial = navigator.serial;
 const appRelease = await loadFirmwareRelease();
 const supported = Boolean(isSecureContext && serial);
 const localPreview = appRelease?.status === 'hardware-test-only';
+const publicPreview = appRelease?.channel === 'preview';
 const loopback = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
 const offered = appRelease?.status === 'released' || (localPreview && loopback);
 const available = supported && offered;
@@ -143,7 +144,7 @@ if (available) {
     const item = document.createElement('li'), summary = document.createElement('div');
     const version = document.createElement('strong'), note = document.createElement('p');
     const button = document.createElement('button');
-    version.textContent = `固件 ${row.version}${index === 0 ? ' · 最新版' : ' · 历史版本'}`;
+    version.textContent = `固件 ${row.version}${index === 0 ? (publicPreview ? ' · 最新测试版' : ' · 最新版') : ' · 历史版本'}`;
     note.className = 'secondary';
     note.textContent = `适用机身版本 ${row.paths.map(path => path.from.version).join('、')}`;
     button.type = 'button';
@@ -158,7 +159,9 @@ if (available) {
     versions.append(item);
   }
   details.hidden = false;
-  details.textContent = localPreview ? '本机验收版。请插好数据线，选择要验证的固件。' : '选中一个版本开始检查。连接检查完成后，再确认写入。';
+  details.textContent = localPreview ? '本机验收版。请插好数据线，选择要验证的固件。'
+    : publicPreview ? '官网公开测试。网页先检查机身并备份旧固件，确认后才写入。测试期间请保持网页和数据线连接。'
+      : '选中一个版本开始检查。连接检查完成后，再确认写入。';
   show('连接后先检查机身，确认兼容才会开放更新。');
 } else if (offered) {
   show('请使用桌面版 Chrome 或 Edge 打开 HTTPS 工作台。', 'warning');

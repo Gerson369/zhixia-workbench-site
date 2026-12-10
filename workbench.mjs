@@ -1,5 +1,5 @@
 import { parseDirectMcpImport, summarizeDirectConnector } from './direct-mcp.mjs';
-import { loadFirmwareRelease, firmwareSummary } from './firmware-availability.mjs';
+import { loadFirmwareRelease, firmwareSummary } from './firmware-availability.mjs?v=firmware-online-preview-1';
 import { openRobotUsb, UsbError } from './usb.mjs?v=device-overview-1';
 
 const byId = id => document.getElementById(id);
