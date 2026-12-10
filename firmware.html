@@ -6,10 +6,10 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <title>固件更新 · 知夏工作台</title>
   <link rel="stylesheet" href="./workbench.css?v=site-nav-1">
-  <script type="module" src="./firmware.mjs?v=site-nav-1"></script>
+  <script type="module" src="./firmware.mjs?v=workspace-1"></script>
 </head>
 <body>
-  <main class="workbench firmware-workbench">
+  <main class="workbench firmware-workbench" data-standalone-firmware>
     <header class="masthead">
       <div>
         <h1>固件更新</h1>
@@ -21,6 +21,7 @@
         <a href="./acceptance.html">问题与验收</a>
       </nav>
     </header>
+    <!-- firmware-panel:start -->
     <div class="firmware-layout">
       <section class="panel firmware" id="update" aria-labelledby="update-heading">
         <h2 id="update-heading">更新或回退知夏固件</h2>
@@ -31,7 +32,7 @@
         </details>
         <div class="device-check panel-title">
           <p id="current-firmware" class="feedback" role="status">当前机身版本 · 等待识别</p>
-          <button id="identify-device" type="button" class="quiet" aria-describedby="mac-usb-permission" hidden>识别机器人</button>
+          <button id="identify-device" type="button" class="quiet" aria-describedby="firmware-mac-usb-permission" hidden>识别机器人</button>
         </div>
         <p id="update-details" class="secondary" hidden></p>
         <ol id="update-versions" class="firmware-versions" aria-label="可选固件版本" hidden></ol>
@@ -41,7 +42,7 @@
           <input id="update-device" type="text" maxlength="23" autocomplete="off" spellcheck="false" aria-describedby="device-check-help">
           <p id="device-check-help" class="secondary">网页通常会从 USB 读取编号。只有无法读取时，才需填写机身显示的 12 位编号。</p>
         </details>
-        <p id="mac-usb-permission" class="secondary"><strong>Mac 用户</strong>插上数据线后，如果弹出「允许配件连接」，请先点「允许」，再选择要安装的版本。</p>
+        <p id="firmware-mac-usb-permission" class="secondary"><strong>Mac 用户</strong>插上数据线后，如果弹出「允许配件连接」，请先点「允许」，再选择要安装的版本。</p>
         <div id="update-operation" class="firmware-operation">
           <p id="update-status" class="feedback" role="status">正在读取可用的固件版本…</p>
           <div id="update-progress-group" class="firmware-progress" hidden>
@@ -90,6 +91,7 @@
         </section>
       </div>
     </div>
+    <!-- firmware-panel:end -->
   </main>
 </body>
 </html>

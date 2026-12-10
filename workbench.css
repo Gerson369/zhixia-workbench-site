@@ -70,6 +70,45 @@ a, button, textarea, input, select { scroll-margin-block: 12px; }
   background: var(--raised);
   border-color: var(--control-line);
 }
+.unified-workbench {
+  --surface: #251c17;
+  --raised: #33251e;
+  --field: #19130f;
+  --line: #4a372c;
+  --control-line: #795d4b;
+  --muted: #d4bbaa;
+  --accent: #e5b493;
+  --accent-hover: #ffd9bb;
+  --on-accent: #20150e;
+  max-width: 1560px;
+}
+body:has(.unified-workbench) { min-height: 100vh; background: #1b1410; color: #f6e9df; }
+.unified-workbench .masthead { gap: 8px 24px; justify-content: flex-start; }
+.unified-workbench .brand h1 { font-size: 17px; }
+.unified-workbench .dashboard-body {
+  grid-template-columns: minmax(260px, 29%) minmax(0, 1fr);
+}
+.unified-workbench .firmware-workbench { max-width: 1120px; }
+.unified-workbench .acceptance-page { max-width: 960px; }
+.unified-workbench #workspace-status { margin: 0 0 10px; }
+.unified-workbench .screen-stage { background: #0b0806; }
+.unified-workbench .connection { border-inline-start: 1px solid var(--line); }
+.unified-workbench .feedback[data-tone="ok"] {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+}
+.unified-workbench .connector-button[aria-expanded="true"] {
+  border-color: var(--control-line);
+  background: var(--raised);
+  color: inherit;
+}
+.unified-workbench .firmware-versions > li[data-selected] { box-shadow: none; }
+.unified-workbench details[open] > :not(summary) { animation: none; }
+@media (max-width: 760px) {
+  .unified-workbench .dashboard-body { grid-template-columns: minmax(0, 1fr); }
+}
 .back-link, .providers a {
   color: var(--accent);
   font-weight: 650;
