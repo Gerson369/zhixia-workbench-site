@@ -23,6 +23,11 @@ const ui = {
   refresh: byId('refresh-button'), feedback: byId('connector-status'),
   list: byId('saved-connectors'), empty: byId('saved-empty'),
   connectorEditor: byId('connector-editor'), connectorCount: byId('connector-count'),
+  connectorAdd: byId('connector-add'), connectorManagement: byId('connector-management'),
+  connectorAccess: byId('connector-access'), connectorAccessStatus: byId('connector-access-status'),
+  connectorUpgrade: byId('connector-upgrade'), connectorManual: byId('connector-manual'),
+  mcpName: byId('mcp-name'), mcpUrl: byId('mcp-url'), mcpHeader: byId('mcp-header'),
+  mcpSecret: byId('mcp-secret'), mcpPreview: byId('mcp-preview'),
   connectorDetail: byId('connector-detail'), connectorDetailName: byId('connector-detail-name'),
   connectorDetailText: byId('connector-detail-text'), connectorDelete: byId('connector-delete'),
   diagnosticsStatus: byId('diagnostics-status'), diagnosticsRead: byId('diagnostics-read'),
@@ -31,6 +36,7 @@ const ui = {
   tfBrowser: byId('tf-browser'), tfPath: byId('tf-path'), tfEntries: byId('tf-entries'),
   tfUp: byId('tf-up'), tfMore: byId('tf-more'),
 };
+const manualMcpFields = [ui.mcpName, ui.mcpUrl, ui.mcpHeader, ui.mcpSecret];
 
 const messages = {
   locked: '请在机身上重新打开「设置 → 林知夏 → 屏幕镜像」。',
@@ -114,8 +120,35 @@ function clearDraft() {
   draft = null;
   tested = false;
   ui.input.value = '';
+  for (const field of manualMcpFields) field.value = '';
   ui.draft.textContent = '';
   ui.draft.hidden = true;
+}
+
+function openConnectorManagement(intent) {
+  ui.connectorManagement.dataset.intent = intent;
+  ui.connectorManagement.hidden = false;
+  setControls();
+}
+
+function syncConnectorControls(ready) {
+  const intent = ui.connectorManagement.dataset.intent;
+  const needsAccess = Boolean(usb && setupAccessSupported && !directSupported);
+  const needsReadback = Boolean(usb && directSupported && !state);
+  ui.connectorAdd.setAttribute('aria-expanded', String(!ui.connectorManagement.hidden && intent === 'add'));
+  ui.connectorAccess.hidden = !needsAccess && !needsReadback;
+  ui.connectorAccess.disabled = busy || ui.connectorAccess.hidden;
+  ui.connectorAccess.textContent = needsReadback ? '重新读取连接器' : '检查机身授权';
+  ui.connectorUpgrade.hidden = !usb || needsAccess || directSupported;
+  if (ui.connectorManagement.hidden) return;
+
+  const status = !usb ? '请先连接机器人，再管理 MCP。'
+    : needsAccess ? '在机器人「设置 → 林知夏 → 屏幕镜像」点「允许网页配置」，再在这里检查授权。'
+      : needsReadback ? '连接器配置还未读到，请重新读取后再操作。'
+        : !ready ? '当前固件只允许查看配置。请更新到支持通过网页配置的版本。'
+          : intent === 'delete' ? '已具备配置权限。请在选中的连接器旁再次点击「删除 MCP」。'
+            : '可粘贴配置或手动填写。先测试直连，再保存到机器人。';
+  message(ui.connectorAccessStatus, status, ready ? '' : 'warning');
 }
 
 function canScanWifi() {
@@ -138,7 +171,7 @@ function setControls() {
   ui.apply.disabled = operationBusy || !ready || !tested;
   ui.apply.textContent = state?.servers.some(item => item.name === draft?.name)
     ? '更新机器人上的配置' : '写入机器人';
-  ui.clear.hidden = !draft && !ui.input.value;
+  ui.clear.hidden = !draft && !ui.input.value && !manualMcpFields.some(field => field.value);
   ui.clear.disabled = operationBusy;
   ui.refresh.hidden = !directSupported && !inventorySupported;
   ui.refresh.disabled = operationBusy || !usb || ui.refresh.hidden;
@@ -152,7 +185,9 @@ function setControls() {
     control.disabled = operationBusy || !usb || !wifiSupported;
   }
   ui.wifiConnect.disabled = operationBusy || !usb || !wifiSupported || !ui.wifiSsid.value;
-  ui.connectorDelete.disabled = operationBusy || !ready;
+  ui.connectorDelete.disabled = operationBusy;
+  for (const control of [...manualMcpFields, ui.mcpPreview]) control.disabled = operationBusy || !ready;
+  syncConnectorControls(ready);
   ui.diagnosticsRead.disabled = operationBusy || !usb;
   ui.tfRead.disabled = operationBusy || !canReadStorage();
   ui.tfUp.disabled = operationBusy || !canReadStorage();
@@ -406,7 +441,7 @@ function showConnectorDetail(connector) {
   ui.connectorDetailText.textContent = connector
     ? [connectorKind(connector), connector.host, connector.authSet ? '已配置认证' : ''].filter(Boolean).join(' · ')
     : '';
-  ui.connectorDelete.hidden = !connector || !directSupported || !state || connector.kind === 'wecom';
+  ui.connectorDelete.hidden = !connector || connector.kind === 'wecom';
 }
 
 function renderSaved() {
@@ -439,7 +474,7 @@ function renderSaved() {
     const name = document.createElement('strong');
     name.textContent = connector.name;
     const kind = document.createElement('span');
-    kind.textContent = connectorKind(connector);
+    kind.textContent = connectorKind(connector) + (connector.kind === 'wecom' ? '' : ' · 管理');
     const isSelected = !selected && connector.name === selectedConnector?.name &&
       (connector.kind === 'wecom') === (selectedConnector.kind === 'wecom');
     if (isSelected) selected = connector;
@@ -558,7 +593,8 @@ async function disconnect(text = 'USB 已断开。可重新插线或点击「连
   setupAccessSupported = false;
   hiddenSince = null;
   clearWifi();
-  ui.connectorEditor.open = false;
+  ui.connectorManual.open = false;
+  ui.connectorManagement.hidden = true;
   ui.wifiEditor.open = false;
   ui.capabilities.textContent = '';
   ui.next.textContent = '';
@@ -608,7 +644,7 @@ function updateCapabilities() {
     directSupported ? '配置连接器' : inventorySupported && '查看连接器',
     wifiSupported ? '设置 Wi-Fi' : wifiScanSupported && !setupAccessSupported && '搜索 Wi-Fi'].filter(Boolean).join(' · ');
   ui.next.textContent = setupAccessSupported ? ''
-    : directSupported ? '需要新增连接器时，展开「配置连接器」，按提示授权并测试。'
+    : directSupported ? '在连接器模块点「新增 MCP」，或选择已有的 MCP 进行管理。'
       : inventorySupported ? '可查看已保存的配置。换网请在机身操作，修改连接器请用本地工作台。'
         : '本次连接可看实时屏幕。查看机身配置需要支持设备读取的固件。';
 }
@@ -617,7 +653,7 @@ function clearMcpSetup() {
   directSupported = false;
   state = null;
   clearDraft();
-  ui.connectorEditor.open = false;
+  ui.connectorManual.open = false;
   message(ui.feedback, '');
 }
 
@@ -979,17 +1015,34 @@ function preview(source = ui.input.value) {
       message(ui.feedback, error.message, 'warning');
     }
   } else {
-    message(ui.feedback, '粘贴服务方配置后，先测试直连。');
+    message(ui.feedback, '录入配置后，先测试直连。');
   }
   clearTimeout(draftTimer);
-  if (draft || ui.input.value) {
+  if (draft || ui.input.value || manualMcpFields.some(field => field.value)) {
     draftTimer = setTimeout(() => {
       clearDraft();
       setControls();
-      message(ui.feedback, '配置输入已超时清空，请重新粘贴。');
+      message(ui.feedback, '配置输入已超时清空，请重新录入。');
     }, 5 * 60 * 1000);
   }
   setControls();
+}
+
+function previewManualMcp() {
+  if (busy || !directSupported || !state) return;
+  const name = ui.mcpName.value.trim();
+  const url = ui.mcpUrl.value.trim();
+  const header = ui.mcpHeader.value.trim() || 'Authorization';
+  const secret = ui.mcpSecret.value;
+  if (ui.mcpHeader.value.trim() && !secret) {
+    message(ui.feedback, '填写了认证请求头，请补充认证值，或清空请求头。', 'warning');
+    return;
+  }
+  preview(JSON.stringify({ mcpServers: { [name]: { url, headers: secret ? { [header]: secret } : {} } } }));
+  if (draft) {
+    for (const field of manualMcpFields) field.value = '';
+    ui.connectorManual.open = false;
+  }
 }
 
 async function testConnection() {
@@ -1097,6 +1150,25 @@ ui.disconnect.addEventListener('click', () => {
   void disconnect();
 });
 ui.setupAccessCheck.addEventListener('click', () => void checkSetupAccess());
+ui.connectorAdd.addEventListener('click', () => {
+  if (!ui.connectorManagement.hidden && ui.connectorManagement.dataset.intent === 'add') {
+    ui.connectorManagement.hidden = true;
+    setControls();
+  } else {
+    openConnectorManagement('add');
+  }
+});
+ui.connectorAccess.addEventListener('click', () => {
+  if (directSupported) void refresh();
+  else void checkSetupAccess();
+});
+for (const field of manualMcpFields) {
+  field.addEventListener('input', () => {
+    preview('');
+    message(ui.feedback, '手动配置填写完成后，点「读取手动配置」。');
+  });
+}
+ui.mcpPreview.addEventListener('click', previewManualMcp);
 ui.diagnosticsRead.addEventListener('click', () => void inspectDevice());
 ui.tfRead.addEventListener('click', () => void readStorage('/', 0, true));
 ui.tfUp.addEventListener('click', () => void readStorage(storagePath.slice(0, storagePath.lastIndexOf('/')) || '/'));
@@ -1115,6 +1187,10 @@ ui.apply.addEventListener('click', () => {
 ui.connectorDelete.addEventListener('click', () => {
   const connector = selectedConnector;
   if (!connector || ui.connectorDelete.hidden || ui.connectorDelete.disabled) return;
+  if (!directSupported || !state) {
+    openConnectorManagement('delete');
+    return;
+  }
   if (confirm('从机器人删除连接器「' + connector.name + '」？')) {
     void mutate('remove', { name: connector.name }, connector.name);
   }

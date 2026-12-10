@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <title>知夏工作台 · 桌面机器人配置</title>
-  <link rel="stylesheet" href="./workbench.css?v=site-nav-1">
-  <script type="module" src="./workbench.mjs?v=site-nav-1"></script>
+  <link rel="stylesheet" href="./workbench.css?v=mcp-manage-1">
+  <script type="module" src="./workbench.mjs?v=mcp-manage-1"></script>
 </head>
 <body>
   <main class="workbench dashboard">
@@ -111,6 +111,7 @@
               <h2 id="connector-heading">机器人上的连接器</h2>
               <span class="readout-count" id="connector-count" hidden></span>
             </div>
+            <button id="connector-add" class="primary" type="button" aria-expanded="false" aria-controls="connector-management">新增 MCP</button>
           </div>
           <p id="saved-empty" class="feedback" role="status">等待连接机器人，尚未读取配置。</p>
           <ul class="saved-connectors" id="saved-connectors"></ul>
@@ -119,19 +120,33 @@
               <strong id="connector-detail-name"></strong>
               <p class="secondary" id="connector-detail-text"></p>
             </div>
-            <button id="connector-delete" type="button" class="quiet" hidden>删除连接器</button>
+            <button id="connector-delete" type="button" class="quiet" hidden>删除 MCP</button>
           </div>
-          <details class="config-details" id="connector-editor" hidden>
-            <summary>配置连接器</summary>
+          <div class="config-details" id="connector-management" hidden>
+            <p id="connector-access-status" class="feedback" role="status"></p>
+            <div class="actions">
+              <button id="connector-access" type="button" class="secondary-button" hidden>检查机身授权</button>
+              <a id="connector-upgrade" href="./firmware.html" class="back-link" hidden>打开固件更新</a>
+            </div>
+            <div id="connector-editor" hidden>
             <div class="editor">
-              <p class="secondary">配置并写入后，机器人通过自己的 Wi-Fi 直连服务，可以拔掉数据线。</p>
               <div class="providers" aria-label="获取服务方配置">
                 <a href="https://mcp.kairusi.com/authorize" target="_blank" rel="noopener noreferrer">凯如斯授权页 ↗</a>
                 <a href="https://ai.kairusi.com/" target="_blank" rel="noopener noreferrer">易效能 ↗</a>
               </div>
-              <label for="connector-text">服务方给出的连接配置</label>
+              <label for="connector-text">粘贴服务方的 MCP 配置</label>
               <textarea id="connector-text" rows="4" maxlength="16384" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="粘贴从服务方复制的完整连接配置" aria-describedby="connector-input-help" disabled></textarea>
-              <p class="secondary" id="connector-input-help">如果只看到一个令牌，请先在服务方生成完整连接配置。</p>
+              <p class="secondary" id="connector-input-help">有服务地址和认证信息时，也可以手动添加。</p>
+              <details class="config-details" id="connector-manual">
+                <summary>手动填写 MCP</summary>
+                <div class="mcp-fields">
+                  <label for="mcp-name">连接器名称<input id="mcp-name" type="text" maxlength="24" autocomplete="off" spellcheck="false" placeholder="字母、数字、短横线或下划线"></label>
+                  <label for="mcp-url">HTTPS 服务地址<input id="mcp-url" type="url" maxlength="512" autocomplete="off" spellcheck="false" placeholder="https://example.com/mcp"></label>
+                  <label for="mcp-header">认证请求头（选填）<input id="mcp-header" type="text" maxlength="64" autocomplete="off" spellcheck="false" placeholder="Authorization"></label>
+                  <label for="mcp-secret">认证值（选填）<input id="mcp-secret" type="password" maxlength="1024" autocomplete="new-password" placeholder="按服务方提供的格式填写"></label>
+                </div>
+                <button id="mcp-preview" type="button" class="quiet">读取手动配置</button>
+              </details>
               <p id="connector-draft" class="draft" hidden></p>
               <div class="actions">
                 <button id="test-button" type="button" class="secondary-button" disabled>测试直连</button>
@@ -139,7 +154,8 @@
                 <button id="clear-button" type="button" class="quiet" hidden>清空</button>
               </div>
             </div>
-          </details>
+            </div>
+          </div>
           <p id="connector-status" class="feedback operation-status" role="status"></p>
         </section>
 

@@ -262,6 +262,15 @@ textarea::placeholder { color: var(--muted); }
   background: var(--field);
 }
 .connector-detail p { margin: 0; overflow-wrap: anywhere; }
+#connector-management { padding: 8px; }
+#connector-management[data-intent="delete"] #connector-editor { display: none; }
+#connector-management .actions:not(:has(:is(button, a):not([hidden]))) { display: none; }
+.mcp-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 8px;
+  margin: 8px 0;
+}
 .compact-facts { margin: 8px 0 0; }
 .compact-facts div, .tf-entries li {
   display: flex;
