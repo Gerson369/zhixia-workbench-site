@@ -30,12 +30,13 @@
           <p>适用于已安装兼容固件的 StackChan 机器人。</p>
         </div>
         <div class="connection-actions">
-          <button id="connect-button" type="button" class="primary">连接机器人</button>
+          <button id="connect-button" type="button" class="primary" aria-describedby="mac-usb-permission">连接机器人</button>
           <button id="refresh-button" type="button" class="quiet" disabled hidden>重新读取设备</button>
           <button id="disconnect-button" type="button" class="quiet" hidden>断开 USB</button>
         </div>
       </div>
       <p id="connection-status" class="feedback" role="status">用 USB 数据线接上已开机的机器人，再点击「连接机器人」。</p>
+      <p id="mac-usb-permission" class="secondary"><strong>Mac 用户</strong>插上数据线后，如果弹出「允许配件连接」，请先点「允许」，再点网页里的「连接机器人」。</p>
       <dl class="device-facts" id="device-facts" hidden>
         <div><dt>当前固件</dt><dd id="connected-version">—</dd></div>
         <div><dt>连接方式</dt><dd>USB 数据线</dd></div>

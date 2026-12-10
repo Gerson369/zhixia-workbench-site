@@ -26,9 +26,10 @@
         <p id="device-check-help" class="secondary">填写要更新的机器人编号（12 位十六进制字符）。编号必须与通过 USB 选中的设备一致。</p>
       </div>
       <p id="update-status" class="feedback" role="status">正在检查可用的固件…</p>
+      <p id="mac-usb-permission" class="secondary"><strong>Mac 用户</strong>插上数据线后，如果弹出「允许配件连接」，请先点「允许」。有可用更新时，再点「连接并检查机器人」。</p>
       <progress id="update-progress" aria-label="固件写入进度" max="100" hidden></progress>
       <div class="actions">
-        <button id="inspect-button" class="primary" type="button" hidden>连接并检查机器人</button>
+        <button id="inspect-button" class="primary" type="button" aria-describedby="mac-usb-permission" hidden>连接并检查机器人</button>
         <button id="write-button" class="primary" type="button" hidden>更新应用固件</button>
         <button id="boot-button" class="primary" type="button" hidden>核对启动后的版本</button>
         <button id="restore-button" class="secondary-button" type="button" hidden>恢复更新前版本</button>
