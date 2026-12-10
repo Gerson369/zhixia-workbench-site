@@ -1,4 +1,4 @@
-import { loadFirmwareRelease } from './firmware-availability.mjs';
+import { firmwareChoices, loadFirmwareRelease } from './firmware-availability.mjs?v=firmware-versions-1';
 import { prepareAppUpdate } from './flash-update.mjs?v=setup-guide-1';
 import { openFlashUsb, robotUsbFilters } from './flash-usb.mjs';
 import { openRobotUsb } from './usb.mjs';
@@ -8,6 +8,8 @@ const byId = id => document.getElementById(id);
 const details = byId('update-details');
 const deviceCheck = byId('device-check');
 const deviceInput = byId('update-device');
+const versions = byId('update-versions');
+const target = byId('update-target');
 const status = byId('update-status');
 const progress = byId('update-progress');
 const inspect = byId('inspect-button');
@@ -22,6 +24,7 @@ const localPreview = appRelease?.status === 'hardware-test-only';
 const loopback = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
 const offered = appRelease?.status === 'released' || (localPreview && loopback);
 const available = supported && offered;
+const choices = offered ? firmwareChoices(appRelease, localPreview ? 'hardware-test-only' : 'released') : [];
 const bootHint = '若设备未回应，请在机身开启屏幕镜像或电脑配置后再核对。';
 
 let connection;
@@ -44,6 +47,8 @@ function controls() {
   restore.hidden = !['boot', 'recovery'].includes(state) || !transaction?.recoveryAvailable();
   for (const button of [inspect, write, boot, restore, cancel]) button.disabled = busy;
   deviceInput.disabled = busy;
+  versions.hidden = !available || choices.length < 2 || state !== 'waiting';
+  target.disabled = busy;
 }
 
 async function closeRom() {
@@ -53,10 +58,10 @@ async function closeRom() {
   await live?.close();
 }
 
-async function downloadImage() {
-  const response = await fetch(new URL('./firmware/' + appRelease.to.version + '/app.bin', import.meta.url),
+async function downloadImage(release) {
+  const response = await fetch(new URL('./firmware/' + release.to.version + '/app.bin', import.meta.url),
     { credentials: 'omit', redirect: 'error', cache: 'no-store' });
-  if (!response.ok || Number(response.headers.get('content-length') || appRelease.to.bytes) !== appRelease.to.bytes) {
+  if (!response.ok || Number(response.headers.get('content-length') || release.to.bytes) !== release.to.bytes) {
     throw new Error('无法读取完整的固件包。请刷新页面后重试。');
   }
   return new Uint8Array(await response.arrayBuffer());
@@ -67,6 +72,12 @@ function progressUpdate(written, total) {
 }
 
 if (available) {
+  for (const [index, choice] of choices.entries()) {
+    const option = document.createElement('option');
+    option.value = String(index);
+    option.textContent = `${choice.from.version} → ${choice.to.version}${index === 0 ? '（最新版）' : ''}`;
+    target.append(option);
+  }
   details.hidden = false;
   details.textContent = (localPreview ? '仅用于本机真机验收。' : '') +
     '适用版本 ' + appRelease.from.version + ' → ' + appRelease.to.version + '。请插好数据线。';
@@ -89,6 +100,7 @@ async function checkRobot() {
     return;
   }
   busy = true;
+  const release = choices[Number(target.value)] ?? choices[0];
   controls();
   show('正在选择机器人…');
   try {
@@ -108,16 +120,17 @@ async function checkRobot() {
     if (info && (!/^[a-f0-9]{12}$/.test(readId) || readId === '000000000000' || (typed && readId !== typed))) {
       throw new Error('USB 设备编号未通过核对，请重新选择机器人。');
     }
-    if (info?.firmware === appRelease.to.version) {
-      show('机器人已经安装网站发布的版本 ' + appRelease.to.version + '。', 'ok');
+    if (!release) throw new Error('没有可用于这台机器人的发布版本。');
+    if (info?.firmware === release.to.version) {
+      show('机器人已经安装所选版本 ' + release.to.version + '。', 'ok');
       return;
     }
-    if (info && info.firmware !== appRelease.from.version) throw new Error('机身版本不在本次更新的适用范围。');
-    const image = await verifyUpdateImage(await downloadImage(), appRelease.to);
+    if (info && info.firmware !== release.from.version) throw new Error('机身版本与所选路径不匹配，请重新选择。');
+    const image = await verifyUpdateImage(await downloadImage(release), release.to);
     show('正在检查机身并读取当前固件。请保持数据线连接。');
     connection = await openFlashUsb(port);
     romPort = port;
-    transaction = await prepareAppUpdate(appRelease, image, connection, readId || typed);
+    transaction = await prepareAppUpdate(release, image, connection, readId || typed);
     state = 'ready';
     deviceInput.value = '';
     show('设备尾号 ' + transaction.device.slice(-6).toUpperCase() +

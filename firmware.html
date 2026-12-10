@@ -6,7 +6,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <title>固件更新 · 知夏工作台</title>
   <link rel="stylesheet" href="./workbench.css?v=device-overview-1">
-  <script type="module" src="./firmware.mjs?v=web-firmware-1"></script>
+  <script type="module" src="./firmware.mjs?v=firmware-versions-1"></script>
 </head>
 <body>
   <main class="workbench">
@@ -21,6 +21,11 @@
       <h2 id="update-heading">更新已安装的定制固件</h2>
       <p class="secondary">用电脑上的 Chrome 或 Edge 打开本页并插上 USB 数据线。网页会检查已发布版本和设备兼容性，确认后通过 USB 写入机器人。</p>
       <p id="update-details" class="secondary" hidden></p>
+      <div id="update-versions" class="device-check" hidden>
+        <label for="update-target">选择版本</label>
+        <select id="update-target"></select>
+        <p class="secondary">默认检查最新版。要退回旧版，请选择对应版本，再检查机器人。</p>
+      </div>
       <details id="device-check" class="config-details" hidden>
         <summary>手动填写设备编号</summary>
         <label for="update-device">机器人设备编号</label>

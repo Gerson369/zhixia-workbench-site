@@ -22,3 +22,18 @@ export function firmwareSummary(release, installed = '') {
   if (installed === release.from.version) return `${prefix}网站已发布 ${latest}，可进入固件更新检查兼容性。`;
   return `${prefix}网站已发布 ${latest}，当前机身版本不在这次更新的适用范围。`;
 }
+
+export function firmwareChoices(release, allowedStatus) {
+  if (!release || release.status !== allowedStatus) return [];
+  const included = new Set();
+  const candidates = [release, ...(Array.isArray(release.history) ? release.history : [])];
+  return candidates.filter(path => {
+    const version = /^\d+\.\d+\.\d+$/;
+    if (path?.status !== allowedStatus || !version.test(path.from?.version) ||
+        !version.test(path.to?.version) || path.from.version === path.to.version) return false;
+    const key = path.from.version + '→' + path.to.version;
+    if (included.has(key)) return false;
+    included.add(key);
+    return true;
+  });
+}
