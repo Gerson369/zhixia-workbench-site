@@ -7,7 +7,7 @@
   <title>知夏工作台 · 桌面机器人配置</title>
   <link rel="stylesheet" href="./workbench.css?v=unified-usb-1">
   <link rel="stylesheet" href="./acceptance.css">
-  <script type="module" src="./workbench.mjs?v=unified-usb-1"></script>
+  <script type="module" src="./workbench.mjs?v=unified-usb-2"></script>
 </head>
 <body>
   <main class="workbench dashboard unified-workbench">
@@ -52,9 +52,13 @@
         <button id="setup-access-check" type="button" class="secondary-button" disabled>检查网页配置授权</button>
       </div>
       <details class="config-details">
-        <summary>屏幕镜像、网页配置和电脑工具有什么区别？</summary>
-        <p><strong>屏幕镜像</strong>让电脑查看画面。「允许网页配置」在同一条 USB 连接上临时开放配置和 TF 卡读取权限。</p>
-        <p><strong>MCP / 电脑工具</strong>用于已有的电脑工具连接入口。通过知夏官网写入机器人直连配置时，只需在「屏幕镜像」里授权。</p>
+        <summary>在机器人上应该打开哪个设置？</summary>
+        <dl class="compact-facts">
+          <div><dt>查看实时画面</dt><dd>打开「屏幕镜像」。</dd></div>
+          <div><dt>在官网改设置</dt><dd>连上 USB，再在「屏幕镜像」打开「允许网页配置」。可设置 Wi-Fi、连接器和读取 TF 卡。1.1.1 起，断开连接后自动撤销。</dd></div>
+          <div><dt>调用电脑上的工具</dt><dd>使用「电脑网关 / MCP」。电脑和机器人要在同一网络，电脑需保持运行。官网写入的机器人直连 MCP 无需打开电脑网关。</dd></div>
+          <div><dt>更换对话服务</dt><dd>使用「AI 接口」设置对话服务地址和凭据。</dd></div>
+        </dl>
       </details>
       <details class="setup-guide" id="setup-guide" open>
         <summary>首次使用或连不上？</summary>
@@ -394,7 +398,7 @@
         <li data-state="open">
           <h3>知夏固件更新与回退</h3>
           <span class="acceptance-status acceptance-open"><span aria-hidden="true">×</span> 公开测试中</span>
-          <p>支持 1.0.75、1.0.76、1.0.80、1.1.0 相互切换。1.1.0 已通过文件校验，仍需验证实际写入与重启。</p>
+          <p>支持 1.0.75、1.0.76、1.0.80、1.1.0、1.1.1 相互切换。1.1.1 已通过文件校验，仍需验证实际写入、重启与断线撤销配置授权。</p>
         </li>
         <li data-state="open">
           <h3>原厂新机首次安装与激活</h3>

@@ -95,6 +95,7 @@ let wifiScanOffline = false;
 let wifiConnected = null;
 let directSupported = false;
 let setupAccessSupported = false;
+let setupUntilDisconnect = false;
 let wecomSupported = false;
 let wecomSnapshot;
 let closingPromise = null;
@@ -783,6 +784,7 @@ async function disconnect(text = 'USB 已断开。可重新插线或点击「连
   wifiConnected = null;
   directSupported = false;
   setupAccessSupported = false;
+  setupUntilDisconnect = false;
   wecomSupported = false;
   clearWecomSetup();
   hiddenSince = null;
@@ -960,7 +962,8 @@ async function checkSetupAccess() {
     renderSaved();
     if (wifiConnected === false) updateWifiCurrent({ connected: false });
     const available = [wifiSupported && '搜索或更换 Wi‑Fi', directSupported && '配置连接器'].filter(Boolean).join('，也可');
-    message(ui.setupAccessStatus, `机身已授权，可${available}。请在 3 分钟授权窗口内完成。`, 'ok');
+    const duration = setupUntilDisconnect ? '断开 USB 后自动撤销，也可在机身关闭。' : '当前固件的授权有效期为 3 分钟。';
+    message(ui.setupAccessStatus, `机身已授权，可${available}。${duration}`, 'ok');
     message(ui.wifiStatus, wifiSupported && wifiScanSupported ? scanInterruption : '');
     message(ui.feedback, mcpReadFailed ? '连接器配置暂未读到，请点「重新读取设备」。' : '', mcpReadFailed ? 'warning' : '');
     scheduleSetupAccess();
@@ -1028,6 +1031,7 @@ async function connect(interactive = true) {
     wifiScanSupported = info.wifiScan === true || wifiSupported;
     wifiScanOffline = wifiScanSupported && info.wifiScanOffline === true;
     setupAccessSupported = mirrorOnly && info.setupAccess === true;
+    setupUntilDisconnect = setupAccessSupported && info.setupUntilDisconnect === true;
     wecomSupported = setupAccessSupported && info.wecomSetup === true;
     inventorySupported = mirrorOnly && info.inventory === true;
     diagnosticsSupported = mirrorOnly && info.deviceDiagnostics === true;
@@ -1447,7 +1451,7 @@ document.addEventListener('visibilitychange', () => {
   } else {
     const expired = hiddenSince !== null && performance.now() - hiddenSince >= 120000;
     hiddenSince = null;
-    if (expired && screenRequiresChecksum && usb) {
+    if (expired && screenRequiresChecksum && usb && !setupUntilDisconnect) {
       if (screenAutoConnect) {
         void disconnect('正在重新连接 USB 镜像…').then(() => connect(false));
       } else {

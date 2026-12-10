@@ -1,14 +1,14 @@
 export const appRelease = {
   "status": "released",
   "from": {
-    "version": "1.0.80",
-    "bytes": 5160032,
-    "sha256": "c3b575c33b1867f970381b51fedb38a739cb70e9d975c539e380ff45c1ac6ad9"
-  },
-  "to": {
     "version": "1.1.0",
     "bytes": 5170416,
     "sha256": "4130ea434dcdce780b91152c5944fd18077a7c8be6ed43290668e715ba0af50b"
+  },
+  "to": {
+    "version": "1.1.1",
+    "bytes": 5170496,
+    "sha256": "41382fd3ed41b3b2dec4f5ea539b71e54db0f4228497250f8900ed18569f4417"
   },
   "partitionSha256": "59eae8bdbe41ae9d25abc9c23d4eb26aef6994874cc57844cc458c5d438e2142",
   "bootSelectionSha256": "8ba3b110139f45443d4f268d1a3373ef99a1718b71d51664531b83ee2d4b91a3",
@@ -34,110 +34,85 @@ export const appRelease = {
       "区分官网 USB 配置和「电脑网关 / MCP」入口。",
       "支持在官网设置企业微信智能机器人长连接，并绑定机器人收到消息的会话。",
       "本版已通过固件文件校验，实际写入、重启和企微收信仍待真机验收。"
+    ],
+    "1.1.1": [
+      "统一屏幕镜像和网页配置开关的大小与字号。点开关或文字都可以切换网页授权。",
+      "授权保留到断开本次 USB 连接，可在机身手动关闭。",
+      "官网保留 1.0.75、1.0.76、1.0.80 和 1.1.0，可与 1.1.1 直接切换。"
     ]
   },
   "history": [
     {
       "status": "released",
       "from": {
-        "version": "1.0.76",
-        "bytes": 5157328,
-        "sha256": "93a7aea3d38825cdb43a2631d67abd6712e995b829806686ec25bca4f7e93f7a"
-      },
-      "to": {
         "version": "1.0.80",
         "bytes": 5160032,
         "sha256": "c3b575c33b1867f970381b51fedb38a739cb70e9d975c539e380ff45c1ac6ad9"
-      },
-      "partitionSha256": "59eae8bdbe41ae9d25abc9c23d4eb26aef6994874cc57844cc458c5d438e2142",
-      "bootSelectionSha256": "8ba3b110139f45443d4f268d1a3373ef99a1718b71d51664531b83ee2d4b91a3"
-    },
-    {
-      "status": "released",
-      "from": {
-        "version": "1.0.80",
-        "bytes": 5160032,
-        "sha256": "c3b575c33b1867f970381b51fedb38a739cb70e9d975c539e380ff45c1ac6ad9"
-      },
-      "to": {
-        "version": "1.0.76",
-        "bytes": 5157328,
-        "sha256": "93a7aea3d38825cdb43a2631d67abd6712e995b829806686ec25bca4f7e93f7a"
-      },
-      "partitionSha256": "59eae8bdbe41ae9d25abc9c23d4eb26aef6994874cc57844cc458c5d438e2142",
-      "bootSelectionSha256": "8ba3b110139f45443d4f268d1a3373ef99a1718b71d51664531b83ee2d4b91a3"
-    },
-    {
-      "status": "released",
-      "from": {
-        "version": "1.0.75",
-        "bytes": 5175232,
-        "sha256": "89726567240b913d5cd63e95914810c1d33a2509a70e4d7d5396c2fa482c27c7"
-      },
-      "to": {
-        "version": "1.0.76",
-        "bytes": 5157328,
-        "sha256": "93a7aea3d38825cdb43a2631d67abd6712e995b829806686ec25bca4f7e93f7a"
-      },
-      "partitionSha256": "59eae8bdbe41ae9d25abc9c23d4eb26aef6994874cc57844cc458c5d438e2142",
-      "bootSelectionSha256": "8ba3b110139f45443d4f268d1a3373ef99a1718b71d51664531b83ee2d4b91a3"
-    },
-    {
-      "status": "released",
-      "from": {
-        "version": "1.0.76",
-        "bytes": 5157328,
-        "sha256": "93a7aea3d38825cdb43a2631d67abd6712e995b829806686ec25bca4f7e93f7a"
-      },
-      "to": {
-        "version": "1.0.75",
-        "bytes": 5175232,
-        "sha256": "89726567240b913d5cd63e95914810c1d33a2509a70e4d7d5396c2fa482c27c7"
-      },
-      "partitionSha256": "59eae8bdbe41ae9d25abc9c23d4eb26aef6994874cc57844cc458c5d438e2142",
-      "bootSelectionSha256": "8ba3b110139f45443d4f268d1a3373ef99a1718b71d51664531b83ee2d4b91a3"
-    },
-    {
-      "status": "released",
-      "from": {
-        "version": "1.0.75",
-        "bytes": 5175232,
-        "sha256": "89726567240b913d5cd63e95914810c1d33a2509a70e4d7d5396c2fa482c27c7"
-      },
-      "to": {
-        "version": "1.0.80",
-        "bytes": 5160032,
-        "sha256": "c3b575c33b1867f970381b51fedb38a739cb70e9d975c539e380ff45c1ac6ad9"
-      },
-      "partitionSha256": "59eae8bdbe41ae9d25abc9c23d4eb26aef6994874cc57844cc458c5d438e2142",
-      "bootSelectionSha256": "8ba3b110139f45443d4f268d1a3373ef99a1718b71d51664531b83ee2d4b91a3"
-    },
-    {
-      "status": "released",
-      "from": {
-        "version": "1.0.80",
-        "bytes": 5160032,
-        "sha256": "c3b575c33b1867f970381b51fedb38a739cb70e9d975c539e380ff45c1ac6ad9"
-      },
-      "to": {
-        "version": "1.0.75",
-        "bytes": 5175232,
-        "sha256": "89726567240b913d5cd63e95914810c1d33a2509a70e4d7d5396c2fa482c27c7"
-      },
-      "partitionSha256": "59eae8bdbe41ae9d25abc9c23d4eb26aef6994874cc57844cc458c5d438e2142",
-      "bootSelectionSha256": "8ba3b110139f45443d4f268d1a3373ef99a1718b71d51664531b83ee2d4b91a3"
-    },
-    {
-      "status": "released",
-      "from": {
-        "version": "1.0.76",
-        "bytes": 5157328,
-        "sha256": "93a7aea3d38825cdb43a2631d67abd6712e995b829806686ec25bca4f7e93f7a"
       },
       "to": {
         "version": "1.1.0",
         "bytes": 5170416,
         "sha256": "4130ea434dcdce780b91152c5944fd18077a7c8be6ed43290668e715ba0af50b"
+      },
+      "partitionSha256": "59eae8bdbe41ae9d25abc9c23d4eb26aef6994874cc57844cc458c5d438e2142",
+      "bootSelectionSha256": "8ba3b110139f45443d4f268d1a3373ef99a1718b71d51664531b83ee2d4b91a3"
+    },
+    {
+      "status": "released",
+      "from": {
+        "version": "1.0.80",
+        "bytes": 5160032,
+        "sha256": "c3b575c33b1867f970381b51fedb38a739cb70e9d975c539e380ff45c1ac6ad9"
+      },
+      "to": {
+        "version": "1.0.76",
+        "bytes": 5157328,
+        "sha256": "93a7aea3d38825cdb43a2631d67abd6712e995b829806686ec25bca4f7e93f7a"
+      },
+      "partitionSha256": "59eae8bdbe41ae9d25abc9c23d4eb26aef6994874cc57844cc458c5d438e2142",
+      "bootSelectionSha256": "8ba3b110139f45443d4f268d1a3373ef99a1718b71d51664531b83ee2d4b91a3"
+    },
+    {
+      "status": "released",
+      "from": {
+        "version": "1.0.80",
+        "bytes": 5160032,
+        "sha256": "c3b575c33b1867f970381b51fedb38a739cb70e9d975c539e380ff45c1ac6ad9"
+      },
+      "to": {
+        "version": "1.0.75",
+        "bytes": 5175232,
+        "sha256": "89726567240b913d5cd63e95914810c1d33a2509a70e4d7d5396c2fa482c27c7"
+      },
+      "partitionSha256": "59eae8bdbe41ae9d25abc9c23d4eb26aef6994874cc57844cc458c5d438e2142",
+      "bootSelectionSha256": "8ba3b110139f45443d4f268d1a3373ef99a1718b71d51664531b83ee2d4b91a3"
+    },
+    {
+      "status": "released",
+      "from": {
+        "version": "1.0.80",
+        "bytes": 5160032,
+        "sha256": "c3b575c33b1867f970381b51fedb38a739cb70e9d975c539e380ff45c1ac6ad9"
+      },
+      "to": {
+        "version": "1.1.1",
+        "bytes": 5170496,
+        "sha256": "41382fd3ed41b3b2dec4f5ea539b71e54db0f4228497250f8900ed18569f4417"
+      },
+      "partitionSha256": "59eae8bdbe41ae9d25abc9c23d4eb26aef6994874cc57844cc458c5d438e2142",
+      "bootSelectionSha256": "8ba3b110139f45443d4f268d1a3373ef99a1718b71d51664531b83ee2d4b91a3"
+    },
+    {
+      "status": "released",
+      "from": {
+        "version": "1.1.0",
+        "bytes": 5170416,
+        "sha256": "4130ea434dcdce780b91152c5944fd18077a7c8be6ed43290668e715ba0af50b"
+      },
+      "to": {
+        "version": "1.0.80",
+        "bytes": 5160032,
+        "sha256": "c3b575c33b1867f970381b51fedb38a739cb70e9d975c539e380ff45c1ac6ad9"
       },
       "partitionSha256": "59eae8bdbe41ae9d25abc9c23d4eb26aef6994874cc57844cc458c5d438e2142",
       "bootSelectionSha256": "8ba3b110139f45443d4f268d1a3373ef99a1718b71d51664531b83ee2d4b91a3"
@@ -165,6 +140,81 @@ export const appRelease = {
         "sha256": "4130ea434dcdce780b91152c5944fd18077a7c8be6ed43290668e715ba0af50b"
       },
       "to": {
+        "version": "1.0.75",
+        "bytes": 5175232,
+        "sha256": "89726567240b913d5cd63e95914810c1d33a2509a70e4d7d5396c2fa482c27c7"
+      },
+      "partitionSha256": "59eae8bdbe41ae9d25abc9c23d4eb26aef6994874cc57844cc458c5d438e2142",
+      "bootSelectionSha256": "8ba3b110139f45443d4f268d1a3373ef99a1718b71d51664531b83ee2d4b91a3"
+    },
+    {
+      "status": "released",
+      "from": {
+        "version": "1.0.76",
+        "bytes": 5157328,
+        "sha256": "93a7aea3d38825cdb43a2631d67abd6712e995b829806686ec25bca4f7e93f7a"
+      },
+      "to": {
+        "version": "1.0.80",
+        "bytes": 5160032,
+        "sha256": "c3b575c33b1867f970381b51fedb38a739cb70e9d975c539e380ff45c1ac6ad9"
+      },
+      "partitionSha256": "59eae8bdbe41ae9d25abc9c23d4eb26aef6994874cc57844cc458c5d438e2142",
+      "bootSelectionSha256": "8ba3b110139f45443d4f268d1a3373ef99a1718b71d51664531b83ee2d4b91a3"
+    },
+    {
+      "status": "released",
+      "from": {
+        "version": "1.0.76",
+        "bytes": 5157328,
+        "sha256": "93a7aea3d38825cdb43a2631d67abd6712e995b829806686ec25bca4f7e93f7a"
+      },
+      "to": {
+        "version": "1.1.0",
+        "bytes": 5170416,
+        "sha256": "4130ea434dcdce780b91152c5944fd18077a7c8be6ed43290668e715ba0af50b"
+      },
+      "partitionSha256": "59eae8bdbe41ae9d25abc9c23d4eb26aef6994874cc57844cc458c5d438e2142",
+      "bootSelectionSha256": "8ba3b110139f45443d4f268d1a3373ef99a1718b71d51664531b83ee2d4b91a3"
+    },
+    {
+      "status": "released",
+      "from": {
+        "version": "1.0.76",
+        "bytes": 5157328,
+        "sha256": "93a7aea3d38825cdb43a2631d67abd6712e995b829806686ec25bca4f7e93f7a"
+      },
+      "to": {
+        "version": "1.0.75",
+        "bytes": 5175232,
+        "sha256": "89726567240b913d5cd63e95914810c1d33a2509a70e4d7d5396c2fa482c27c7"
+      },
+      "partitionSha256": "59eae8bdbe41ae9d25abc9c23d4eb26aef6994874cc57844cc458c5d438e2142",
+      "bootSelectionSha256": "8ba3b110139f45443d4f268d1a3373ef99a1718b71d51664531b83ee2d4b91a3"
+    },
+    {
+      "status": "released",
+      "from": {
+        "version": "1.0.76",
+        "bytes": 5157328,
+        "sha256": "93a7aea3d38825cdb43a2631d67abd6712e995b829806686ec25bca4f7e93f7a"
+      },
+      "to": {
+        "version": "1.1.1",
+        "bytes": 5170496,
+        "sha256": "41382fd3ed41b3b2dec4f5ea539b71e54db0f4228497250f8900ed18569f4417"
+      },
+      "partitionSha256": "59eae8bdbe41ae9d25abc9c23d4eb26aef6994874cc57844cc458c5d438e2142",
+      "bootSelectionSha256": "8ba3b110139f45443d4f268d1a3373ef99a1718b71d51664531b83ee2d4b91a3"
+    },
+    {
+      "status": "released",
+      "from": {
+        "version": "1.0.75",
+        "bytes": 5175232,
+        "sha256": "89726567240b913d5cd63e95914810c1d33a2509a70e4d7d5396c2fa482c27c7"
+      },
+      "to": {
         "version": "1.0.80",
         "bytes": 5160032,
         "sha256": "c3b575c33b1867f970381b51fedb38a739cb70e9d975c539e380ff45c1ac6ad9"
@@ -190,9 +240,84 @@ export const appRelease = {
     {
       "status": "released",
       "from": {
+        "version": "1.0.75",
+        "bytes": 5175232,
+        "sha256": "89726567240b913d5cd63e95914810c1d33a2509a70e4d7d5396c2fa482c27c7"
+      },
+      "to": {
+        "version": "1.0.76",
+        "bytes": 5157328,
+        "sha256": "93a7aea3d38825cdb43a2631d67abd6712e995b829806686ec25bca4f7e93f7a"
+      },
+      "partitionSha256": "59eae8bdbe41ae9d25abc9c23d4eb26aef6994874cc57844cc458c5d438e2142",
+      "bootSelectionSha256": "8ba3b110139f45443d4f268d1a3373ef99a1718b71d51664531b83ee2d4b91a3"
+    },
+    {
+      "status": "released",
+      "from": {
+        "version": "1.0.75",
+        "bytes": 5175232,
+        "sha256": "89726567240b913d5cd63e95914810c1d33a2509a70e4d7d5396c2fa482c27c7"
+      },
+      "to": {
+        "version": "1.1.1",
+        "bytes": 5170496,
+        "sha256": "41382fd3ed41b3b2dec4f5ea539b71e54db0f4228497250f8900ed18569f4417"
+      },
+      "partitionSha256": "59eae8bdbe41ae9d25abc9c23d4eb26aef6994874cc57844cc458c5d438e2142",
+      "bootSelectionSha256": "8ba3b110139f45443d4f268d1a3373ef99a1718b71d51664531b83ee2d4b91a3"
+    },
+    {
+      "status": "released",
+      "from": {
+        "version": "1.1.1",
+        "bytes": 5170496,
+        "sha256": "41382fd3ed41b3b2dec4f5ea539b71e54db0f4228497250f8900ed18569f4417"
+      },
+      "to": {
+        "version": "1.0.80",
+        "bytes": 5160032,
+        "sha256": "c3b575c33b1867f970381b51fedb38a739cb70e9d975c539e380ff45c1ac6ad9"
+      },
+      "partitionSha256": "59eae8bdbe41ae9d25abc9c23d4eb26aef6994874cc57844cc458c5d438e2142",
+      "bootSelectionSha256": "8ba3b110139f45443d4f268d1a3373ef99a1718b71d51664531b83ee2d4b91a3"
+    },
+    {
+      "status": "released",
+      "from": {
+        "version": "1.1.1",
+        "bytes": 5170496,
+        "sha256": "41382fd3ed41b3b2dec4f5ea539b71e54db0f4228497250f8900ed18569f4417"
+      },
+      "to": {
         "version": "1.1.0",
         "bytes": 5170416,
         "sha256": "4130ea434dcdce780b91152c5944fd18077a7c8be6ed43290668e715ba0af50b"
+      },
+      "partitionSha256": "59eae8bdbe41ae9d25abc9c23d4eb26aef6994874cc57844cc458c5d438e2142",
+      "bootSelectionSha256": "8ba3b110139f45443d4f268d1a3373ef99a1718b71d51664531b83ee2d4b91a3"
+    },
+    {
+      "status": "released",
+      "from": {
+        "version": "1.1.1",
+        "bytes": 5170496,
+        "sha256": "41382fd3ed41b3b2dec4f5ea539b71e54db0f4228497250f8900ed18569f4417"
+      },
+      "to": {
+        "version": "1.0.76",
+        "bytes": 5157328,
+        "sha256": "93a7aea3d38825cdb43a2631d67abd6712e995b829806686ec25bca4f7e93f7a"
+      },
+      "partitionSha256": "59eae8bdbe41ae9d25abc9c23d4eb26aef6994874cc57844cc458c5d438e2142",
+      "bootSelectionSha256": "8ba3b110139f45443d4f268d1a3373ef99a1718b71d51664531b83ee2d4b91a3"
+    },
+    {
+      "status": "released",
+      "from": {
+        "version": "1.1.1",
+        "bytes": 5170496,
+        "sha256": "41382fd3ed41b3b2dec4f5ea539b71e54db0f4228497250f8900ed18569f4417"
       },
       "to": {
         "version": "1.0.75",
