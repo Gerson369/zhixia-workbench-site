@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <title>问题与验收 · 知夏工作台</title>
-  <link rel="stylesheet" href="./workbench.css?v=device-overview-1">
+  <link rel="stylesheet" href="./workbench.css?v=site-nav-1">
   <link rel="stylesheet" href="./acceptance.css">
 </head>
 <body>
@@ -15,7 +15,11 @@
         <h1>问题与验收</h1>
         <p>知夏工作台</p>
       </div>
-      <a class="back-link" href="./index.html">返回工作台</a>
+      <nav class="section-links" aria-label="主导航">
+        <a href="./index.html">设备工作台</a>
+        <a href="./firmware.html">固件更新</a>
+        <a href="./acceptance.html" aria-current="page">问题与验收</a>
+      </nav>
     </header>
 
     <section class="panel" aria-labelledby="issues-heading">
@@ -57,14 +61,14 @@
           <p>当前网页可以查看实时画面。触摸操作请在机器人屏幕上完成。</p>
         </li>
         <li data-state="open">
-          <h3>网页固件更新与恢复</h3>
+          <h3>知夏固件更新与回退</h3>
           <span class="acceptance-status acceptance-open"><span aria-hidden="true">×</span> 公开测试中</span>
-          <p>官网已提供固件供写入测试。网页写入、启动回读和回退仍待真机验收。</p>
+          <p>已开放 1.0.75、1.0.76、1.0.80 相互切换，1.0.80 已在用户真机上识别到。新增的直切路径仍需验收实际写入与重启。</p>
         </li>
         <li data-state="open">
           <h3>原厂新机首次安装与激活</h3>
           <span class="acceptance-status acceptance-open"><span aria-hidden="true">×</span> 未开放</span>
-          <p>待用原厂新机验证完整安装、激活和恢复流程。原厂配网与绑定可查阅固件页面链接的官方指南。</p>
+          <p>原厂新机首次安装知夏仍待零售样机验收。已有原厂 1.6.0 下载入口，恢复由 M5Stack 官方网页执行。</p>
         </li>
         <li data-state="open">
           <h3>USB 读取设备参数与一键自检</h3>
@@ -88,7 +92,6 @@
       <h2 id="environment-heading">电脑与浏览器</h2>
       <p>使用桌面版 Chrome 或 Edge，通过 USB 数据线连接。Mac 弹出「允许配件连接」时，请先允许，再在网页选择机器人。</p>
       <p class="secondary">USB 授权只负责连接。连上以后，页面按机身支持的功能显示操作。</p>
-      <p><a class="back-link" href="./firmware.html">查看固件更新与原厂指南</a></p>
     </section>
   </main>
 </body>

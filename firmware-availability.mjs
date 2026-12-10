@@ -13,18 +13,16 @@ export async function loadFirmwareRelease() {
 }
 
 export function firmwareSummary(release, installed = '') {
-  const prefix = installed ? `机身版本 ${installed}。` : '';
-  if (release === undefined) return `${prefix}未能读取网站发布版本，请刷新后重试。`;
-  if (release?.status !== 'released') return `${prefix}网站当前没有可安装的公开版本。`;
+  if (release === undefined) return '暂未获取官网固件版本，可打开「固件更新」重试。';
+  if (release?.status !== 'released') return '网站当前没有可安装的公开版本。';
   const latest = release.to.version;
   const label = release.channel === 'preview' ? '已开放测试' : '已发布';
-  if (!installed) return `网站${label} ${latest}。连接机器人后自动核对机身版本。`;
-  if (installed === latest) return `${prefix}已是网站发布的版本。`;
-  if (installed === release.from.version) return `${prefix}网站${label} ${latest}，可进入固件更新检查兼容性。`;
-  if (firmwareChoices(release, 'released').some(path => path.from.version === installed)) {
-    return `${prefix}有适用的历史版本，请在固件页选择。`;
-  }
-  return `${prefix}网站${label} ${latest}，当前机身版本不在这次更新的适用范围。`;
+  if (!installed) return `官网${label} ${latest}。连接机器人后会显示可用的更新状态。`;
+  if (installed === latest) return '机器人已安装官网最新版本。';
+  const routes = firmwareChoices(release, 'released').filter(path => path.from.version === installed);
+  if (routes.some(path => path.to.version === latest)) return `可更新至 ${latest}，请打开「固件更新」。`;
+  if (routes.length) return '可切换至其他版本，请打开「固件更新」。';
+  return `官网${label} ${latest}，当前机身版本需要先核对兼容性。`;
 }
 
 export function firmwareChoices(release, allowedStatus) {

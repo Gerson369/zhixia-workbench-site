@@ -1,5 +1,5 @@
 import { parseDirectMcpImport, summarizeDirectConnector } from './direct-mcp.mjs';
-import { loadFirmwareRelease, firmwareSummary } from './firmware-availability.mjs?v=firmware-online-preview-1';
+import { loadFirmwareRelease, firmwareSummary } from './firmware-availability.mjs?v=site-nav-1';
 import { openRobotUsb, UsbError } from './usb.mjs?v=device-overview-1';
 
 const byId = id => document.getElementById(id);
@@ -27,6 +27,7 @@ const ui = {
   connectorDetailText: byId('connector-detail-text'), connectorDelete: byId('connector-delete'),
   diagnosticsStatus: byId('diagnostics-status'), diagnosticsRead: byId('diagnostics-read'),
   diagnosticsFacts: byId('diagnostics-facts'), tfStatus: byId('tf-status'), tfRead: byId('tf-read'),
+  tfCapacity: byId('tf-capacity'),
   tfBrowser: byId('tf-browser'), tfPath: byId('tf-path'), tfEntries: byId('tf-entries'),
   tfUp: byId('tf-up'), tfMore: byId('tf-more'),
 };
@@ -87,7 +88,13 @@ const setupExpired = '机身授权已结束。' + allowSetup;
 const setupUnverified = '未能确认机身授权，已清空待提交资料。请重新检查授权。';
 const scanInterruption = '搜索附近网络时，机器人当前的 Wi‑Fi 可能短暂断开，搜索后会恢复。';
 const setupAccessPollMs = 10000;
-const appRelease = await loadFirmwareRelease();
+let appRelease;
+let firmwareLoaded = false;
+
+function renderFirmwareStatus() {
+  if (!firmwareLoaded) return;
+  ui.firmware.textContent = firmwareSummary(appRelease, ui.facts.hidden ? '' : ui.version.textContent);
+}
 
 function message(element, text, tone = '') {
   element.textContent = text;
@@ -187,6 +194,7 @@ function clearStorage() {
   storagePath = '/';
   storageOffset = null;
   ui.tfPath.textContent = '';
+  ui.tfCapacity.textContent = '';
   ui.tfEntries.replaceChildren();
   ui.tfBrowser.hidden = true;
   message(ui.tfStatus, !usb ? '连接机器人后检查存储卡。' : !storageSupported
@@ -269,12 +277,14 @@ async function readStorage(path = '/', offset = 0, detect = false) {
     ui.tfBrowser.hidden = false;
     ui.tfUp.hidden = path === '/';
     ui.tfMore.hidden = storageOffset === null;
-    message(ui.tfStatus, capacity || (result.entries.length ? '已读取目录。' : '此目录为空。'), 'ok');
+    if (detect) ui.tfCapacity.textContent = capacity;
+    message(ui.tfStatus, result.entries.length ? '已读取目录。' : offset ? '已显示此目录的全部文件。' : '此目录为空。', 'ok');
   } catch (error) {
     if (run !== epoch) return;
-    clearStorage();
     if (error?.message === 'locked') revokeSetup(setupExpired);
-    message(ui.tfStatus, error?.message === 'locked' ? '授权已结束，请重新授权。' : '卡内文件暂未读取，请重新检测。', 'warning');
+    else if (detect) clearStorage();
+    message(ui.tfStatus, error?.message === 'locked' ? '授权已结束，请重新授权。'
+      : detect ? '卡内文件暂未读取，请重新检测。' : '未能读取目标目录，请重试。', 'warning');
   } finally {
     if (run === epoch) { busy = false; setControls(); if (screenSupported) scheduleScreen(0); }
   }
@@ -561,7 +571,7 @@ async function disconnect(text = 'USB 已断开。可重新插线或点击「连
   ui.facts.hidden = true;
   ui.version.textContent = '—';
   ui.mode.textContent = '尚未读取';
-  ui.firmware.textContent = firmwareSummary(appRelease);
+  renderFirmwareStatus();
   renderSaved();
   message(ui.connection, text, tone);
   if (unconfirmed) {
@@ -778,7 +788,7 @@ async function connect(interactive = true) {
     ui.version.textContent = info.firmware;
     if (mirrorOnly) ui.mode.textContent = '尚未读取';
     ui.facts.hidden = false;
-    ui.firmware.textContent = firmwareSummary(appRelease, info.firmware);
+    renderFirmwareStatus();
     screenSupported = info.screenMirror === true;
     screenRequiresChecksum = mirrorOnly;
     screenAutoConnect = mirrorOnly && info.autoMirror === true;
@@ -1153,5 +1163,9 @@ if (!navigator.serial || !isSecureContext) {
   message(ui.connection, '当前页面不支持 USB 配置。请用桌面版 Chrome 或 Edge 打开 HTTPS 地址。', 'warning');
 }
 setControls();
-ui.firmware.textContent = firmwareSummary(appRelease);
 if (navigator.serial && isSecureContext) void connect(false);
+void loadFirmwareRelease().then(release => {
+  appRelease = release;
+  firmwareLoaded = true;
+  renderFirmwareStatus();
+});

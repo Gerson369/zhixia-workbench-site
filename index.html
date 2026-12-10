@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <title>知夏工作台 · 桌面机器人配置</title>
-  <link rel="stylesheet" href="./workbench.css?v=device-overview-1">
-  <script type="module" src="./workbench.mjs?v=firmware-online-preview-1"></script>
+  <link rel="stylesheet" href="./workbench.css?v=site-nav-1">
+  <script type="module" src="./workbench.mjs?v=site-nav-1"></script>
 </head>
 <body>
   <main class="workbench dashboard">
@@ -15,13 +15,9 @@
         <h1>知夏工作台</h1>
         <span class="preview-label">公开预览</span>
       </div>
-      <nav class="section-links" aria-label="工作台导航">
-        <a href="#connect">设备连接</a>
-        <a href="#connectors">连接器</a>
-        <a href="#wifi">Wi-Fi</a>
-        <a href="#storage">TF 卡</a>
+      <nav class="section-links" aria-label="主导航">
+        <a href="./index.html" aria-current="page">设备工作台</a>
         <a href="./firmware.html">固件更新</a>
-        <a href="#management">高级设置</a>
         <a href="./acceptance.html">问题与验收</a>
       </nav>
     </header>
@@ -46,6 +42,7 @@
         <div><dt>工具运行方式</dt><dd id="connected-mode">尚未读取</dd></div>
         <div><dt>本次连接支持</dt><dd id="connected-capabilities">尚未读取</dd></div>
       </dl>
+      <p id="firmware-status" class="secondary" role="status">正在读取网站固件版本…</p>
       <p id="connection-next" class="secondary operation-status"></p>
       <div id="setup-access" class="setup-access" hidden>
         <p id="setup-access-status" class="feedback" role="status"></p>
@@ -59,7 +56,7 @@
             <ol>
               <li>打开机器人，用能传数据的 USB 线连接电脑。</li>
               <li>用电脑版 Chrome 或 Edge 打开工作台，点「连接机器人」，在浏览器弹窗中选中设备。</li>
-              <li>连上后查看机身状态。网页会显示这台设备可用的操作。</li>
+              <li>连上后即可查看这台设备支持的功能。要更换 Wi-Fi 或配置连接器，请按网页提示在机身授权。</li>
             </ol>
           </div>
           <div>
@@ -178,6 +175,7 @@
             <h2 id="storage-heading">TF 存储卡</h2>
             <button id="tf-read" class="quiet" type="button" disabled>检测</button>
           </div>
+          <p id="tf-capacity" class="secondary operation-status"></p>
           <p id="tf-status" class="feedback" role="status">连接机器人后检查存储卡。</p>
           <div id="tf-browser" class="config-details" hidden>
             <div class="panel-title">
@@ -195,31 +193,17 @@
         </section>
 
         <section class="panel" id="management" aria-labelledby="management-heading">
-          <div class="panel-title">
-            <h2 id="management-heading">高级设置</h2>
-            <a class="back-link" href="http://127.0.0.1:8766/" target="_blank" rel="noopener noreferrer">打开已安装的本机工作台 ↗</a>
-          </div>
-          <p class="secondary">以下设置目前可在已经安装的本机工作台管理。</p>
+          <h2 id="management-heading">本机高级设置</h2>
           <details class="config-details">
-            <summary>语音、唤醒与留言</summary>
-            <p class="secondary">唤醒词、角色说明和播报诊断在本机工作台「语音与唤醒」。留言可在机身回听。</p>
+            <summary>语音、企业微信、知识卡与配置迁移</summary>
+            <p class="secondary">这些设置需要先在电脑上安装并启动本机工作台。</p>
+            <ul class="recovery-steps">
+              <li>在「语音与唤醒」管理唤醒词、角色说明和播报诊断。留言可在机身回听。</li>
+              <li>在「连接器」管理企业微信机器人、聊天和姓名纠错，以及 ima、邮箱、API 和 CLI。</li>
+              <li>在「TF 存储卡」维护知识卡，使用「换电脑备份」迁移配置。</li>
+            </ul>
+            <p><a class="back-link" href="http://127.0.0.1:8766/" target="_blank" rel="noopener noreferrer">已启动本机工作台？打开 ↗</a></p>
           </details>
-          <details class="config-details">
-            <summary>企业微信与连接器管理</summary>
-            <p class="secondary">添加或删除企业微信机器人、绑定聊天、姓名纠错、来信朗读和工具清单可在本机「连接器」操作。ima、邮箱、API 和需要电脑运行的 CLI 也在该处。</p>
-          </details>
-          <details class="config-details">
-            <summary>知识卡、配置备份与迁移</summary>
-            <p class="secondary">可在本机工作台「TF 存储卡」维护知识卡。更换电脑时，使用本机工作台自带的「换电脑备份」。</p>
-          </details>
-        </section>
-
-        <section class="panel firmware" aria-labelledby="firmware-heading">
-          <div class="panel-title">
-            <h2 id="firmware-heading">固件更新</h2>
-            <a href="./firmware.html" class="back-link">打开网页更新</a>
-          </div>
-          <p id="firmware-status" class="secondary" role="status">正在检查网站发布版本…</p>
         </section>
       </div>
     </div>

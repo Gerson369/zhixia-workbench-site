@@ -1,4 +1,4 @@
-import { firmwareChoices, firmwareVersions, loadFirmwareRelease } from './firmware-availability.mjs?v=firmware-online-preview-1';
+import { firmwareChoices, firmwareVersions, loadFirmwareRelease } from './firmware-availability.mjs?v=site-nav-1';
 import { prepareAppUpdate } from './flash-update.mjs?v=firmware-row-1';
 import { openFlashUsb, robotUsbFilters } from './flash-usb.mjs?v=firmware-row-1';
 import { openRobotUsb } from './usb.mjs';
@@ -352,15 +352,11 @@ async function confirmBoot() {
   if (busy || state !== 'boot') return;
   busy = true;
   controls();
-  let client;
-  let mirrorSession;
   try {
     const port = await serial.requestPort({ filters: robotUsbFilters });
-    client = await openRobotUsb(port, () => {});
-    const info = await client.request('info', {});
+    const info = await readRobot(port);
     transaction.confirmBoot(info);
     showCurrent(info, port);
-    if (info.mode === 'mirror') mirrorSession = info.session;
     show('已从同一台机器人确认 ' + transaction.version + ' 正常启动。', 'ok');
     transaction = undefined;
     state = 'waiting';
@@ -368,8 +364,6 @@ async function confirmBoot() {
     show(error.name === 'NotFoundError' ? '未选择 USB 设备。' :
       '还没有确认新版本启动。' + bootHint, 'warning');
   } finally {
-    if (mirrorSession) await client.closeGracefully(mirrorSession);
-    else await client?.close();
     busy = false;
     controls();
   }

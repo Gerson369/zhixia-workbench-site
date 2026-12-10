@@ -30,8 +30,8 @@ a, button, textarea, input, select { scroll-margin-block: 12px; }
   outline-offset: 2px;
 }
 
-.workbench { max-width: 840px; margin: 0 auto; padding: 0 16px 16px; }
-.dashboard { max-width: 1440px; }
+.workbench { max-width: 1200px; margin: 0 auto; padding: 0 16px 16px; }
+.acceptance-page > .panel { max-width: 900px; }
 .masthead {
   display: flex;
   justify-content: space-between;
@@ -58,12 +58,18 @@ a, button, textarea, input, select { scroll-margin-block: 12px; }
   align-items: center;
   min-height: 32px;
   padding: 4px 8px;
+  border: 1px solid transparent;
   border-radius: 4px;
   color: var(--muted);
   font-weight: 650;
   text-decoration: none;
 }
 .section-links a:hover { color: var(--accent-hover); background: var(--raised); }
+.section-links a[aria-current="page"] {
+  color: var(--accent-hover);
+  background: var(--raised);
+  border-color: var(--control-line);
+}
 .back-link, .providers a {
   color: var(--accent);
   font-weight: 650;
@@ -275,7 +281,6 @@ textarea::placeholder { color: var(--muted); }
 
 .device-check { margin-top: 8px; }
 .device-check input { max-width: 260px; }
-.firmware-workbench { max-width: 1120px; }
 .firmware-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.8fr) minmax(280px, 1fr);
@@ -359,6 +364,7 @@ textarea::placeholder { color: var(--muted); }
 
 @media (max-width: 600px) {
   .workbench { padding-inline: 12px; }
+  .section-links { gap: 4px; }
   .wifi-fields { grid-template-columns: minmax(0, 1fr); }
   .guide-paths { grid-template-columns: minmax(0, 1fr); }
   .section-links a, button, :is(input, select, textarea), .config-details summary { min-height: 40px; }

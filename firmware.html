@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <title>固件更新 · 知夏工作台</title>
-  <link rel="stylesheet" href="./workbench.css?v=firmware-row-1">
-  <script type="module" src="./firmware.mjs?v=firmware-row-1"></script>
+  <link rel="stylesheet" href="./workbench.css?v=site-nav-1">
+  <script type="module" src="./firmware.mjs?v=site-nav-1"></script>
 </head>
 <body>
   <main class="workbench firmware-workbench">
@@ -15,18 +15,20 @@
         <h1>固件更新</h1>
         <p>知夏工作台</p>
       </div>
-      <nav class="section-links" aria-label="固件操作">
-        <a href="#update">更新或回退知夏</a>
-        <a href="#factory-restore">恢复原厂</a>
-        <a href="#factory-install">原厂新机</a>
+      <nav class="section-links" aria-label="主导航">
+        <a href="./index.html">设备工作台</a>
+        <a href="./firmware.html" aria-current="page">固件更新</a>
         <a href="./acceptance.html">问题与验收</a>
-        <a href="./index.html">返回工作台</a>
       </nav>
     </header>
     <div class="firmware-layout">
       <section class="panel firmware" id="update" aria-labelledby="update-heading">
         <h2 id="update-heading">更新或回退知夏固件</h2>
         <p class="secondary">用电脑上的 Chrome 或 Edge 打开本页，插上 USB 数据线并识别机器人。选择兼容的版本后，可直接在网页上写入。</p>
+        <details class="config-details">
+          <summary>识别不到机器人？</summary>
+          <p class="secondary">先确认机器人已开机，并使用可传数据的 USB 线。如果另一标签页正在显示机器人画面，请先在那里点「断开 USB」，再回到本页识别。</p>
+        </details>
         <div class="device-check panel-title">
           <p id="current-firmware" class="feedback" role="status">当前机身版本 · 等待识别</p>
           <button id="identify-device" type="button" class="quiet" aria-describedby="mac-usb-permission" hidden>识别机器人</button>
