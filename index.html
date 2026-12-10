@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <title>知夏工作台 · 桌面机器人配置</title>
-  <link rel="stylesheet" href="./workbench.css?v=usb-setup-access-2">
-  <script type="module" src="./workbench.mjs?v=usb-setup-access-2"></script>
+  <link rel="stylesheet" href="./workbench.css?v=connector-buttons-1">
+  <script type="module" src="./workbench.mjs?v=connector-buttons-1"></script>
 </head>
 <body>
   <main class="workbench dashboard">
@@ -20,6 +20,7 @@
         <a href="#connectors">连接器</a>
         <a href="#wifi">Wi-Fi</a>
         <a href="./firmware.html">固件与兼容性</a>
+        <a href="./acceptance.html">问题与验收</a>
       </nav>
     </header>
 
@@ -93,6 +94,13 @@
           </div>
           <p id="saved-empty" class="feedback" role="status">等待连接机器人，尚未读取配置。</p>
           <ul class="saved-connectors" id="saved-connectors"></ul>
+          <div class="connector-detail" id="connector-detail" hidden>
+            <div>
+              <strong id="connector-detail-name"></strong>
+              <p class="secondary" id="connector-detail-text"></p>
+            </div>
+            <button id="connector-delete" type="button" class="quiet" hidden>删除连接器</button>
+          </div>
           <details class="config-details" id="connector-editor" hidden>
             <summary>配置连接器</summary>
             <div class="editor">
@@ -147,7 +155,7 @@
             <h2 id="firmware-heading">固件与兼容性</h2>
             <a href="./firmware.html" class="back-link">查看说明</a>
           </div>
-          <p id="firmware-status" class="secondary">公开预览暂无可安装的固件。</p>
+          <p id="firmware-status" class="secondary">公开版暂未开放固件更新。</p>
         </section>
       </div>
     </div>

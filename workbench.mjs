@@ -23,6 +23,8 @@ const ui = {
   refresh: byId('refresh-button'), feedback: byId('connector-status'),
   list: byId('saved-connectors'), empty: byId('saved-empty'),
   connectorEditor: byId('connector-editor'), connectorCount: byId('connector-count'),
+  connectorDetail: byId('connector-detail'), connectorDetailName: byId('connector-detail-name'),
+  connectorDetailText: byId('connector-detail-text'), connectorDelete: byId('connector-delete'),
 };
 
 const messages = {
@@ -41,6 +43,7 @@ let usb = null;
 let session = '';
 let state = null;
 let inventory = null;
+let selectedConnector = null;
 let inventorySupported = false;
 let inventoryFailed = false;
 let draft = null;
@@ -76,7 +79,7 @@ const setupUnverified = '未能确认机身授权，已清空待提交资料。�
 const scanInterruption = '搜索附近网络时，机器人当前的 Wi‑Fi 可能短暂断开，搜索后会恢复。';
 const setupAccessPollMs = 10000;
 const firmwareAvailability = appRelease?.status === 'released'
-  ? `已发布 ${appRelease.to.version}，更新前请查看适用版本。` : '公开预览暂无可安装的固件。';
+  ? `已发布 ${appRelease.to.version}，更新前请查看适用版本。` : '公开版暂未开放固件更新。';
 
 function message(element, text, tone = '') {
   element.textContent = text;
@@ -134,7 +137,7 @@ function setControls() {
     control.disabled = operationBusy || !usb || !wifiSupported;
   }
   ui.wifiConnect.disabled = operationBusy || !usb || !wifiSupported || !ui.wifiSsid.value;
-  for (const button of ui.list.querySelectorAll('button')) button.disabled = operationBusy;
+  ui.connectorDelete.disabled = operationBusy || !ready;
 }
 
 function validScreenFrame(frame) {
@@ -241,6 +244,21 @@ async function refreshScreen(manual = false) {
   }
 }
 
+function connectorKind(connector) {
+  if (connector.kind !== 'wecom') return 'MCP';
+  return '企业微信' + (Number.isInteger(connector.chatCount) ? ` · ${connector.chatCount} 个聊天` : '');
+}
+
+function showConnectorDetail(connector) {
+  selectedConnector = connector;
+  ui.connectorDetail.hidden = !connector;
+  ui.connectorDetailName.textContent = connector?.name ?? '';
+  ui.connectorDetailText.textContent = connector
+    ? [connectorKind(connector), connector.host, connector.authSet ? '已配置认证' : ''].filter(Boolean).join(' · ')
+    : '';
+  ui.connectorDelete.hidden = !connector || !directSupported || !state || connector.kind === 'wecom';
+}
+
 function renderSaved() {
   const connectors = state
     ? [...state.servers, ...(inventory?.connectors.filter(item => item.kind === 'wecom') ?? [])]
@@ -260,31 +278,33 @@ function renderSaved() {
   } else {
     message(ui.empty, usb ? '当前连接仅支持屏幕镜像，暂不能读取连接器。' : '连接机器人后读取已保存的连接器。');
   }
+  const tiles = [];
+  let selected = null;
   for (const connector of connectors ?? []) {
     const row = document.createElement('li');
-    const info = document.createElement('div');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'quiet connector-button';
+    button.setAttribute('aria-controls', 'connector-detail');
     const name = document.createElement('strong');
     name.textContent = connector.name;
-    const host = document.createElement('span');
-    host.textContent = connector.kind === 'wecom'
-      ? '企业微信' + (Number.isInteger(connector.chatCount) ? ` · ${connector.chatCount} 个聊天` : '')
-      : [state ? connector.host : 'MCP', state ? '' : connector.host, connector.authSet ? '已配置认证' : ''].filter(Boolean).join(' · ');
-    info.append(name, host);
-    row.append(info);
-    if (!directSupported || !state || connector.kind === 'wecom') { ui.list.append(row); continue; }
-    const remove = document.createElement('button');
-    remove.type = 'button';
-    remove.className = 'quiet';
-    remove.textContent = '删除';
-    remove.setAttribute('aria-label', '删除 ' + connector.name);
-    remove.addEventListener('click', () => {
-      if (confirm('从机器人删除连接器「' + connector.name + '」？')) {
-        void mutate('remove', { name: connector.name }, connector.name);
-      }
+    const kind = document.createElement('span');
+    kind.textContent = connectorKind(connector);
+    const isSelected = !selected && connector.name === selectedConnector?.name &&
+      (connector.kind === 'wecom') === (selectedConnector.kind === 'wecom');
+    if (isSelected) selected = connector;
+    button.setAttribute('aria-expanded', String(isSelected));
+    button.append(name, kind);
+    button.addEventListener('click', () => {
+      const open = selectedConnector !== connector;
+      for (const tile of tiles) tile.setAttribute('aria-expanded', String(open && tile === button));
+      showConnectorDetail(open ? connector : null);
     });
-    row.append(remove);
+    tiles.push(button);
+    row.append(button);
     ui.list.append(row);
   }
+  showConnectorDetail(selected);
 }
 
 function plainText(value, maxLength) {
@@ -923,6 +943,13 @@ ui.input.addEventListener('paste', event => {
 ui.test.addEventListener('click', () => void testConnection());
 ui.apply.addEventListener('click', () => {
   if (tested && draft) void mutate('apply', { connector: draft }, draft.name);
+});
+ui.connectorDelete.addEventListener('click', () => {
+  const connector = selectedConnector;
+  if (!connector || ui.connectorDelete.hidden || ui.connectorDelete.disabled) return;
+  if (confirm('从机器人删除连接器「' + connector.name + '」？')) {
+    void mutate('remove', { name: connector.name }, connector.name);
+  }
 });
 ui.refresh.addEventListener('click', () => void refresh());
 ui.clear.addEventListener('click', () => { clearDraft(); setControls(); });

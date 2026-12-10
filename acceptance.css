@@ -1,0 +1,49 @@
+.acceptance-page .acceptance-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 16px;
+  margin: 8px 0 0;
+}
+
+.acceptance-summary strong {
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+.acceptance-resolved { color: var(--good); }
+.acceptance-open { color: var(--bad); }
+
+.acceptance-list {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.acceptance-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 2px 8px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+
+.acceptance-list li:last-child { padding-bottom: 0; }
+.acceptance-list h3 { margin: 0; font-size: 13px; }
+
+.acceptance-list .acceptance-status {
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.acceptance-status.acceptance-resolved { background: var(--good-bg); }
+.acceptance-status.acceptance-open { background: var(--bad-bg); }
+
+.acceptance-page .acceptance-list p {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--muted);
+}

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>问题与验收 · 知夏工作台</title>
+  <link rel="stylesheet" href="./workbench.css?v=connector-buttons-1">
+  <link rel="stylesheet" href="./acceptance.css">
+</head>
+<body>
+  <main class="workbench acceptance-page">
+    <header class="masthead">
+      <div>
+        <h1>问题与验收</h1>
+        <p>知夏工作台</p>
+      </div>
+      <a class="back-link" href="./index.html">返回工作台</a>
+    </header>
+
+    <section class="panel" aria-labelledby="issues-heading">
+      <h2 id="issues-heading">公开预览验收记录</h2>
+      <p class="acceptance-summary">
+        <span>共 <strong>8</strong> 项</span>
+        <span class="acceptance-resolved">已解决 <strong>3</strong> 项</span>
+        <span class="acceptance-open">未解决 <strong>5</strong> 项</span>
+      </p>
+      <ul class="acceptance-list">
+        <li data-state="resolved">
+          <h3>USB 连接与实时镜像</h3>
+          <span class="acceptance-status acceptance-resolved"><span aria-hidden="true">✓</span> 已解决</span>
+          <p>兼容固件已通过镜像真机测试。首次连接需在浏览器授权，之后可自动重连并查看画面。</p>
+        </li>
+        <li data-state="resolved">
+          <h3>读取已配置连接器与当前 Wi‑Fi</h3>
+          <span class="acceptance-status acceptance-resolved"><span aria-hidden="true">✓</span> 已解决</span>
+          <p>真机已回读已保存的 MCP、企业微信连接器及当前 Wi‑Fi。网页显示连接状态与名称等必要信息。</p>
+        </li>
+        <li data-state="resolved">
+          <h3>清理网页中的临时配置</h3>
+          <span class="acceptance-status acceptance-resolved"><span aria-hidden="true">✓</span> 已解决</span>
+          <p>网页端自动化测试已验证断开等场景的临时数据清理。配置凭据通过 USB 交给机器人，网页没有保存凭据的服务器。</p>
+        </li>
+        <li data-state="open">
+          <h3>离线搜索与切换 Wi‑Fi</h3>
+          <span class="acceptance-status acceptance-open"><span aria-hidden="true">×</span> 待真机验收</span>
+          <p>待完成机器人离线时的 USB 搜索、连接新网络及换网失败后恢复原网络验证。现可在机身设置 Wi‑Fi。</p>
+        </li>
+        <li data-state="open">
+          <h3>配置连接器并拔线直连</h3>
+          <span class="acceptance-status acceptance-open"><span aria-hidden="true">×</span> 待真机验收</span>
+          <p>待验证机身授权与撤销、从网页写入后回读，以及拔掉数据线后由机器人通过 Wi‑Fi 直连调用。</p>
+        </li>
+        <li data-state="open">
+          <h3>点击镜像操作机器人</h3>
+          <span class="acceptance-status acceptance-open"><span aria-hidden="true">×</span> 未开放</span>
+          <p>当前网页可以查看实时画面。触摸操作请在机器人屏幕上完成。</p>
+        </li>
+        <li data-state="open">
+          <h3>1.0.79 网页更新与恢复</h3>
+          <span class="acceptance-status acceptance-open"><span aria-hidden="true">×</span> 未开放</span>
+          <p>候选固件已通过离线校验。公开网站暂未提供下载，待完成网页写入、启动回读及恢复真机验收。</p>
+        </li>
+        <li data-state="open">
+          <h3>原厂新机首次安装与激活</h3>
+          <span class="acceptance-status acceptance-open"><span aria-hidden="true">×</span> 未开放</span>
+          <p>待用原厂新机验证完整安装、激活和恢复流程。原厂配网与绑定可查阅固件页面链接的官方指南。</p>
+        </li>
+      </ul>
+    </section>
+
+    <section class="panel" aria-labelledby="environment-heading">
+      <h2 id="environment-heading">电脑与浏览器</h2>
+      <p>使用桌面版 Chrome 或 Edge，通过 USB 数据线连接。Mac 弹出「允许配件连接」时，请先允许，再在网页选择机器人。</p>
+      <p class="secondary">USB 授权只负责连接。连上以后，页面按机身支持的功能显示操作。</p>
+      <p><a class="back-link" href="./firmware.html">查看固件更新与原厂指南</a></p>
+    </section>
+  </main>
+</body>
+</html>

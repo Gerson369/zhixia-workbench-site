@@ -217,21 +217,45 @@ button:disabled { color: var(--muted); background: var(--field); border-color: v
 textarea { display: block; min-height: 76px; resize: vertical; overflow-wrap: anywhere; }
 textarea::placeholder { color: var(--muted); }
 .draft { padding: 4px 8px; border: 1px solid var(--line); border-radius: 4px; background: var(--raised); overflow-wrap: anywhere; }
-.saved-connectors { margin: 8px 0 0; padding: 0; list-style: none; }
+.saved-connectors {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 128px), 1fr));
+  gap: 8px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
 .saved-connectors:empty { display: none; }
-.saved-connectors li {
+.connector-button {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  width: 100%;
+  height: 100%;
+  min-height: 42px;
+  text-align: start;
+  line-height: 1.3;
+}
+.connector-button strong, .connector-detail strong { overflow-wrap: anywhere; }
+.connector-button span { color: var(--muted); font-size: 12px; }
+.connector-button[aria-expanded="true"] {
+  border-color: var(--good);
+  background: var(--good-bg);
+  color: var(--good);
+}
+.connector-detail {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 8px;
-  border-top: 1px solid var(--line);
-  padding: 8px 0;
+  margin-top: 8px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--field);
 }
-.saved-connectors li:last-child { padding-bottom: 0; }
-.saved-connectors li div { min-width: 0; }
-.saved-connectors li strong, .saved-connectors li span { display: block; overflow-wrap: anywhere; }
-.saved-connectors li span { color: var(--muted); font-size: 12px; }
-.saved-connectors li button { flex: none; }
+.connector-detail p { margin: 0; overflow-wrap: anywhere; }
 .privacy { margin: 0; padding: 8px 0; border-top: 1px solid var(--line); font-size: 12px; }
 
 .device-check { margin-top: 8px; }
