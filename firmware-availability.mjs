@@ -37,3 +37,14 @@ export function firmwareChoices(release, allowedStatus) {
     return true;
   });
 }
+
+export function firmwareVersions(choices) {
+  const targets = new Map();
+  for (const choice of choices) {
+    const version = choice.to.version;
+    if (!targets.has(version)) targets.set(version, []);
+    targets.get(version).push(choice);
+  }
+  return Array.from(targets, ([version, paths]) => ({ version, paths }))
+    .sort((a, b) => b.version.localeCompare(a.version, 'en', { numeric: true }));
+}

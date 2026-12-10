@@ -1,4 +1,4 @@
-import { firmwareChoices, loadFirmwareRelease } from './firmware-availability.mjs?v=firmware-versions-1';
+import { firmwareChoices, firmwareVersions, loadFirmwareRelease } from './firmware-availability.mjs?v=firmware-list-1';
 import { prepareAppUpdate } from './flash-update.mjs?v=setup-guide-1';
 import { openFlashUsb, robotUsbFilters } from './flash-usb.mjs';
 import { openRobotUsb } from './usb.mjs';
@@ -9,10 +9,8 @@ const details = byId('update-details');
 const deviceCheck = byId('device-check');
 const deviceInput = byId('update-device');
 const versions = byId('update-versions');
-const target = byId('update-target');
 const status = byId('update-status');
 const progress = byId('update-progress');
-const inspect = byId('inspect-button');
 const write = byId('write-button');
 const boot = byId('boot-button');
 const restore = byId('restore-button');
@@ -25,6 +23,8 @@ const loopback = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
 const offered = appRelease?.status === 'released' || (localPreview && loopback);
 const available = supported && offered;
 const choices = offered ? firmwareChoices(appRelease, localPreview ? 'hardware-test-only' : 'released') : [];
+const versionRows = firmwareVersions(choices);
+const versionButtons = [];
 const bootHint = '若设备未回应，请在机身开启屏幕镜像或电脑配置后再核对。';
 
 let connection;
@@ -40,15 +40,14 @@ function show(text, tone = '') {
 }
 
 function controls() {
-  inspect.hidden = !available || state !== 'waiting';
-  deviceCheck.hidden = inspect.hidden;
+  deviceCheck.hidden = !available || state !== 'waiting';
   write.hidden = cancel.hidden = state !== 'ready';
   boot.hidden = state !== 'boot';
   restore.hidden = !['boot', 'recovery'].includes(state) || !transaction?.recoveryAvailable();
-  for (const button of [inspect, write, boot, restore, cancel]) button.disabled = busy;
+  for (const button of [write, boot, restore, cancel]) button.disabled = busy;
+  for (const button of versionButtons) button.disabled = busy || state !== 'waiting';
   deviceInput.disabled = busy;
-  versions.hidden = !available || choices.length < 2 || state !== 'waiting';
-  target.disabled = busy;
+  versions.hidden = !available || !versionRows.length;
 }
 
 async function closeRom() {
@@ -72,15 +71,25 @@ function progressUpdate(written, total) {
 }
 
 if (available) {
-  for (const [index, choice] of choices.entries()) {
-    const option = document.createElement('option');
-    option.value = String(index);
-    option.textContent = `${choice.from.version} → ${choice.to.version}${index === 0 ? '（最新版）' : ''}`;
-    target.append(option);
+  for (const [index, row] of versionRows.entries()) {
+    const item = document.createElement('li'), summary = document.createElement('div');
+    const version = document.createElement('strong'), note = document.createElement('p');
+    const button = document.createElement('button');
+    version.textContent = `固件 ${row.version}${index === 0 ? ' · 最新版' : ' · 历史版本'}`;
+    note.className = 'secondary';
+    note.textContent = `适用机身版本 ${row.paths.map(path => path.from.version).join('、')}`;
+    button.type = 'button';
+    button.className = index === 0 ? 'primary' : 'quiet';
+    button.textContent = index === 0 ? '检查并更新' : '检查并更换版本';
+    button.setAttribute('aria-label', `检查机器人并安装固件 ${row.version}`);
+    button.addEventListener('click', () => void checkRobot(row));
+    versionButtons.push(button);
+    summary.append(version, note);
+    item.append(summary, button);
+    versions.append(item);
   }
   details.hidden = false;
-  details.textContent = (localPreview ? '仅用于本机真机验收。' : '') +
-    '适用版本 ' + appRelease.from.version + ' → ' + appRelease.to.version + '。请插好数据线。';
+  details.textContent = localPreview ? '本机验收版。请插好数据线，选择要验证的固件。' : '选中一个版本开始检查。连接检查完成后，再确认写入。';
   show('连接后先检查机身，确认兼容才会开放更新。');
 } else if (offered) {
   show('请使用桌面版 Chrome 或 Edge 打开 HTTPS 工作台。', 'warning');
@@ -91,7 +100,7 @@ if (available) {
 }
 controls();
 
-async function checkRobot() {
+async function checkRobot(row) {
   if (busy || !available || state !== 'waiting') return;
   const typed = deviceInput.value.replace(/[\s:-]/g, '').toLowerCase();
   if (typed && (!/^[0-9a-f]{12}$/.test(typed) || typed === '000000000000')) {
@@ -100,7 +109,6 @@ async function checkRobot() {
     return;
   }
   busy = true;
-  const release = choices[Number(target.value)] ?? choices[0];
   controls();
   show('正在选择机器人…');
   try {
@@ -120,12 +128,13 @@ async function checkRobot() {
     if (info && (!/^[a-f0-9]{12}$/.test(readId) || readId === '000000000000' || (typed && readId !== typed))) {
       throw new Error('USB 设备编号未通过核对，请重新选择机器人。');
     }
-    if (!release) throw new Error('没有可用于这台机器人的发布版本。');
-    if (info?.firmware === release.to.version) {
-      show('机器人已经安装所选版本 ' + release.to.version + '。', 'ok');
+    if (info?.firmware === row.version) {
+      show('机器人已经安装所选版本 ' + row.version + '。', 'ok');
       return;
     }
-    if (info && info.firmware !== release.from.version) throw new Error('机身版本与所选路径不匹配，请重新选择。');
+    const release = info ? row.paths.find(path => path.from.version === info.firmware)
+      : row.paths.length === 1 ? row.paths[0] : null;
+    if (!release) throw new Error('机身版本与所选固件不匹配，请重新选择。');
     const image = await verifyUpdateImage(await downloadImage(release), release.to);
     show('正在检查机身并读取当前固件。请保持数据线连接。');
     connection = await openFlashUsb(port);
@@ -240,7 +249,6 @@ async function cancelUpdate() {
   }
 }
 
-inspect.addEventListener('click', () => void checkRobot());
 write.addEventListener('click', () => void writeFirmware(false));
 boot.addEventListener('click', () => void confirmBoot());
 restore.addEventListener('click', () => void writeFirmware(true));

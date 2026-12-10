@@ -275,6 +275,18 @@ textarea::placeholder { color: var(--muted); }
 
 .device-check { margin-top: 8px; }
 .device-check input { max-width: 260px; }
+.firmware-versions { margin: 8px 0; padding: 0; list-style: none; }
+.firmware-versions li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+.firmware-versions strong { font-variant-numeric: tabular-nums; }
+.firmware-versions .secondary { margin: 0; }
 #update-progress { display: block; width: 100%; margin-top: 8px; accent-color: var(--accent); }
 
 @media (max-width: 900px) {
