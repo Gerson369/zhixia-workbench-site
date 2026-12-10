@@ -115,7 +115,7 @@ let activeDrawer;
 const mirrorReauthorize = '旧版镜像会话已结束。如果机身正常，打开「设置 → 林知夏 → 屏幕镜像」，开启一次后再连接。遇到白屏或返回主页，请停止反复开启。';
 const mirrorReconnect = 'USB 画面已断开。请点「连接机器人」重试。';
 const usbLost = 'USB 已断开。如果机身刚回到主页，请等它稳定，再点「连接机器人」。';
-const allowSetup = '搜索或更换 Wi‑Fi、配置连接器前，请在机身「设置 → 林知夏 → 屏幕镜像」点「允许网页配置」，再检查授权。';
+const allowSetup = 'USB 已连接。要修改设置，请在机身「设置 → 林知夏 → 屏幕镜像」打开「允许网页配置」，再点「检查网页配置授权」。';
 const setupExpired = '机身授权已结束。' + allowSetup;
 const setupUnverified = '未能确认机身授权，已清空待提交资料。请重新检查授权。';
 const scanInterruption = '搜索附近网络时，机器人当前的 Wi‑Fi 可能短暂断开，搜索后会恢复。';
@@ -1029,7 +1029,7 @@ async function readUsbInfo(client) {
   }
 }
 
-async function connect(interactive = true) {
+async function connect(interactive = true, firstLoad = false) {
   if (currentWorkspace === 'firmware' || busy || usb || closingPromise || (!interactive && document.hidden)) return;
   const run = ++epoch;
   busy = true;
@@ -1116,7 +1116,7 @@ async function connect(interactive = true) {
     } else if (error.message === 'disconnected') {
       hint = usbLost;
     }
-    await disconnect(hint, 'error');
+    await disconnect(hint, firstLoad ? '' : 'error');
   } finally {
     if (run === epoch) { busy = false; setControls(); if (screenSupported) scheduleScreen(0); }
   }
@@ -1331,7 +1331,10 @@ async function refresh() {
     if (inventorySupported) await readInventory(usb, run);
     if (run !== epoch) return;
     if (directSupported) await readCurrent(usb, run);
-    if (run === epoch) message(ui.connection, inventoryFailed ? 'USB 已连接，部分设备状态未读到。' : '设备状态已更新。', inventoryFailed ? 'warning' : 'ok');
+    if (run === epoch) {
+      message(ui.connection, inventoryFailed ? 'USB 已连接，部分设备状态未读到。' : '机器人已通过 USB 连接。', inventoryFailed ? 'warning' : 'ok');
+      if (!inventoryFailed) toast('设备状态已更新。');
+    }
   } catch (error) {
     if (run !== epoch) return;
     if (setupAccessSupported && error?.message === 'locked') {
@@ -1464,7 +1467,7 @@ ui.connectorDelete.addEventListener('click', () => {
     return;
   }
   if (!ui.connectorConfirm.hidden) { closeConnectorConfirm(true); return; }
-  ui.connectorConfirmText.textContent = '删除「' + connector.name + '」？重新添加需要服务方配置。';
+  ui.connectorConfirmText.textContent = '删除「' + connector.name + '」后无法撤销。要恢复使用，请重新获取服务方配置并添加。';
   ui.connectorConfirm.hidden = false;
   ui.connectorDelete.setAttribute('aria-expanded', 'true');
   ui.connectorKeep.focus?.();
@@ -1494,10 +1497,7 @@ ui.screenClose.addEventListener('click', () => closeDrawer());
 document.addEventListener('keydown', event => {
   if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing) return;
   if (!ui.connectorConfirm.hidden) closeConnectorConfirm(true);
-  else if (activeDrawer) {
-    if (event.target?.matches?.('select')) return;
-    closeDrawer();
-  }
+  else if (activeDrawer) closeDrawer();
   else return;
   event.preventDefault();
 });
@@ -1549,7 +1549,7 @@ if (!navigator.serial || !isSecureContext) {
 }
 setControls();
 void showWorkspaceView();
-if (navigator.serial && isSecureContext) void connect(false);
+if (navigator.serial && isSecureContext) void connect(false, true);
 void loadFirmwareRelease().then(release => {
   appRelease = release;
   firmwareLoaded = true;

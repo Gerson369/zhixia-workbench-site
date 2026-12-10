@@ -196,7 +196,7 @@ body:has(.unified-workbench) { min-height: 100vh; background: #1b1410; color: #f
 .operation-toast {
   position: fixed;
   z-index: 21;
-  inset: auto 16px 16px auto;
+  inset: auto auto 16px 16px;
   max-width: min(360px, calc(100% - 32px));
   margin: 0;
   pointer-events: none;
@@ -223,7 +223,8 @@ body:has(.unified-workbench) { min-height: 100vh; background: #1b1410; color: #f
     z-index: 1;
     background: var(--surface);
   }
-  .workbench-drawer button { min-height: 44px; }
+  .workbench-drawer :is(button, select, input, summary), .delete-actions button { min-height: 44px; }
+  .workbench-drawer summary { align-content: center; }
   .operation-toast { inset: 8px 8px auto auto; }
 }
 #connector-overview { overflow-wrap: anywhere; }

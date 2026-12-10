@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <title>知夏工作台 · 桌面机器人配置</title>
-  <link rel="stylesheet" href="./workbench.css?v=interaction-audit-1">
+  <link rel="stylesheet" href="./workbench.css?v=usb-setup-112">
   <link rel="stylesheet" href="./acceptance.css">
-  <script type="module" src="./workbench.mjs?v=interaction-audit-1"></script>
+  <script type="module" src="./workbench.mjs?v=usb-setup-112"></script>
 </head>
 <body>
   <main class="workbench dashboard unified-workbench">
@@ -30,15 +30,15 @@
       <div class="panel-title">
         <div>
           <h2 id="device-heading">设备连接</h2>
-          <p>官网通过 USB 连接兼容的知夏固件。连接器写入后由机器人通过 Wi-Fi 直连。</p>
+          <p>用 USB 数据线连接机器人。看到「机器人已通过 USB 连接」后，就可以在机身授权网页配置。</p>
         </div>
         <div class="connection-actions">
-          <button id="connect-button" type="button" class="primary" aria-describedby="mac-usb-permission">连接机器人</button>
+          <button id="connect-button" type="button" class="primary" aria-describedby="connection-status mac-usb-permission">连接机器人</button>
           <button id="refresh-button" type="button" class="quiet" disabled hidden>重新读取设备</button>
           <button id="disconnect-button" type="button" class="quiet" hidden>断开 USB</button>
         </div>
       </div>
-      <p id="connection-status" class="feedback" role="status">用 USB 数据线接上已开机的机器人，再点击「连接机器人」。</p>
+      <p id="connection-status" class="feedback" role="status">接好已开机的机器人后，点「连接机器人」。</p>
       <p id="mac-usb-permission" class="secondary"><strong>Mac 用户</strong>插上数据线后，如果弹出「允许配件连接」，请先点「允许」，再点网页里的「连接机器人」。</p>
       <dl class="device-facts" id="device-facts" hidden>
         <div><dt>当前固件</dt><dd id="connected-version">—</dd></div>
@@ -56,7 +56,7 @@
         <summary>在机器人上应该打开哪个设置？</summary>
         <dl class="compact-facts">
           <div><dt>查看实时画面</dt><dd>打开「屏幕镜像」。</dd></div>
-          <div><dt>在官网改设置</dt><dd>连上 USB，再在「屏幕镜像」打开「允许网页配置」。可设置 Wi-Fi、连接器和读取 TF 卡。1.1.1 起，断开连接后自动撤销。</dd></div>
+          <div><dt>在官网改设置</dt><dd>先在官网点「连接机器人」。机身显示「电脑已连接」后，在「屏幕镜像」打开「允许网页配置」。可设置 Wi-Fi、连接器和读取 TF 卡。1.1.1 起，断开连接后自动撤销。</dd></div>
           <div><dt>调用电脑上的工具</dt><dd>使用「电脑网关 / MCP」。电脑和机器人要在同一网络，电脑需保持运行。官网写入的机器人直连 MCP 无需打开电脑网关。</dd></div>
           <div><dt>更换对话服务</dt><dd>使用「AI 接口」设置对话服务地址和凭据。</dd></div>
         </dl>
@@ -171,13 +171,13 @@
             </div>
             <div id="connector-editor" hidden>
             <div class="editor">
-              <p class="secondary">关上面板可以继续回来填写。未提交的 MCP 配置闲置 5 分钟会清空。</p>
+              <p class="secondary" id="mcp-draft-policy">关上面板后可以回来接着填。MCP 草稿仅在本次页面内保留，闲置 5 分钟、写入成功、机身撤销授权、断开 USB 或离开网页时会清空。</p>
               <div class="providers" aria-label="获取服务方配置">
                 <a href="https://mcp.kairusi.com/authorize" target="_blank" rel="noopener noreferrer">凯如斯授权页 ↗</a>
                 <a href="https://ai.kairusi.com/" target="_blank" rel="noopener noreferrer">易效能 ↗</a>
               </div>
               <label for="connector-text">粘贴服务方的 MCP 配置</label>
-              <textarea id="connector-text" rows="4" maxlength="16384" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="粘贴从服务方复制的完整连接配置" aria-describedby="connector-input-help" disabled></textarea>
+              <textarea id="connector-text" rows="4" maxlength="16384" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="粘贴从服务方复制的完整连接配置" aria-describedby="connector-input-help mcp-draft-policy" disabled></textarea>
               <p class="secondary" id="connector-input-help">有服务地址和认证信息时，也可以手动添加。</p>
               <details class="config-details" id="connector-manual">
                 <summary>手动填写 MCP</summary>
@@ -211,6 +211,7 @@
             <p><a class="back-link" href="https://cloud.tencent.com/document/product/1831/137051" target="_blank" rel="noopener noreferrer">查看企业微信长连接配置步骤 ↗</a></p>
             <p id="wecom-status" class="feedback" role="status">连接机器人后检查网页配置能力。</p>
             <div id="wecom-controls" hidden>
+              <p class="secondary" id="wecom-draft-policy">关上面板后可以回来接着填。点击「连接企微账号」时会清空 Bot ID 和 Secret 输入框。撤销授权、断开 USB 或离开网页时清空本次未提交的输入。</p>
               <div class="actions">
                 <button id="wecom-refresh" class="quiet" type="button">读取企微配置与最近会话</button>
               </div>
@@ -218,7 +219,7 @@
               <div class="mcp-fields">
                 <label for="wecom-name">机器人名称<input id="wecom-name" maxlength="32" autocomplete="off"></label>
                 <label for="wecom-bot-id">Bot ID<input id="wecom-bot-id" type="password" maxlength="128" autocomplete="off"></label>
-                <label for="wecom-secret">Secret<input id="wecom-secret" type="password" maxlength="256" autocomplete="new-password"></label>
+                <label for="wecom-secret">Secret<input id="wecom-secret" type="password" maxlength="256" autocomplete="new-password" aria-describedby="wecom-draft-policy"></label>
               </div>
               <button id="wecom-save" class="primary" type="button" disabled>连接企微账号</button>
               <p id="wecom-targets" class="secondary operation-status"></p>
@@ -420,7 +421,7 @@
         <li data-state="open">
           <h3>知夏固件更新与回退</h3>
           <span class="acceptance-status acceptance-open"><span aria-hidden="true">×</span> 公开测试中</span>
-          <p>支持 1.0.75、1.0.76、1.0.80、1.1.0、1.1.1 相互切换。1.1.1 已通过文件校验，仍需验证实际写入、重启与断线撤销配置授权。</p>
+          <p>支持 1.0.75、1.0.76、1.0.80、1.1.0、1.1.1、1.1.2 相互切换。1.1.2 仍需真机验证实际写入、重启、机身授权提示和断线撤销。</p>
         </li>
         <li data-state="open">
           <h3>原厂新机首次安装与激活</h3>
