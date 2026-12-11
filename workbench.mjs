@@ -463,6 +463,8 @@ function showDiagnostics(data = {}) {
   }
   const used = count(data.storageUsedBytes), limit = count(data.storageLimitBytes);
   const settingsRead = used !== null && limit > 0;
+  const powerBits = value => Number.isInteger(value) && value >= 0 && value <= 255
+    ? '0x' + value.toString(16).padStart(2, '0').toUpperCase() : '';
   const fields = [
     ['处理器', hardware], ['内置闪存', size(data.flashBytes)], ['外部内存', size(data.psramBytes)],
     ['机身设置空间', settingsRead ? used.toLocaleString('zh-CN') + ' / ' + limit.toLocaleString('zh-CN') + ' 字节' : '',
@@ -472,6 +474,8 @@ function showDiagnostics(data = {}) {
     ['剩余电量', percent !== null && percent <= 100 ? `${percent}%${data.charging === true ? ' · 充电中' : ''}` : ''],
     ['Wi-Fi 信号', wifiSignal === null ? '' : `${wifiSignal} dBm`],
     ['本次启动', Object.hasOwn(resets, data.resetReason) ? resets[data.resetReason] : ''],
+    ['最近上电记录', powerBits(data.bootPowerOn)],
+    ['最近关机记录', powerBits(data.bootPowerOff)],
     ['开机时长', count(data.uptimeMs) === null ? '' : `${Math.floor(data.uptimeMs / 60000)} 分钟`],
   ];
   ui.diagnosticsFacts.replaceChildren();
@@ -1506,9 +1510,10 @@ ui.connect.addEventListener('click', () => {
   void connect();
 });
 ui.disconnect.addEventListener('click', () => {
+  if (busy || !usb) return;
   manualDisconnect = true;
   manuallyClosedPort = usb?.port ?? null;
-  void disconnect();
+  void disconnect().then(() => toast('已断开机器人 USB。'));
 });
 ui.setupAccessCheck.addEventListener('click', () => void checkSetupAccess());
 ui.wecomAccess.addEventListener('click', () => void checkSetupAccess());

@@ -87,6 +87,7 @@ a, button, textarea, input, select { scroll-margin-block: 12px; }
 }
 body:has(.unified-workbench) { min-height: 100vh; background: #1b1410; color: #f6e9df; }
 .unified-workbench .masthead { gap: 8px 24px; justify-content: flex-start; }
+.masthead .disconnect-action { margin-inline-start: auto; }
 .unified-workbench .brand h1 { font-size: 17px; }
 .unified-workbench .dashboard-body {
   grid-template-columns: minmax(260px, 29%) minmax(0, 1fr);
