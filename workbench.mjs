@@ -4,6 +4,7 @@ import { openRobotUsb, UsbError } from './usb.mjs?v=unified-usb-1';
 
 const byId = id => document.getElementById(id);
 const filters = [{ usbVendorId: 0x303a, usbProductId: 0x1001 }];
+const usbAvailable = Boolean(navigator.serial && isSecureContext);
 const ui = {
   connect: byId('connect-button'), disconnect: byId('disconnect-button'),
   connection: byId('connection-status'), usbReselect: byId('usb-reselect'), facts: byId('device-facts'),
@@ -285,7 +286,7 @@ function workspaceFromHash() {
 
 function renderWorkspace() {
   ui.deviceWorkspace.hidden = currentWorkspace !== 'device';
-  ui.headerRefresh.hidden = currentWorkspace !== 'device';
+  ui.headerRefresh.hidden = currentWorkspace !== 'device' || !usbAvailable;
   ui.firmwarePanel.hidden = currentWorkspace !== 'firmware';
   ui.acceptancePanel.hidden = currentWorkspace !== 'acceptance';
   const links = {device: ui.deviceViewLink,
@@ -323,7 +324,7 @@ async function showWorkspaceView() {
     if (next === 'firmware') {
       await disconnect();
       if (!firmwareWorkspace) {
-        const { initFirmwareWorkspace } = await import('./firmware.mjs?v=unified-usb-1');
+        const { initFirmwareWorkspace } = await import('./firmware.mjs?v=web-1.0.5');
         firmwareWorkspace = await initFirmwareWorkspace(ui.firmwarePanel);
       }
       await firmwareWorkspace.enter();
@@ -587,15 +588,15 @@ function canScanWifi() {
 function setControls() {
   const ready = Boolean(directSupported && state && usb);
   const operationBusy = busy;
-  ui.headerUsbText.textContent = session ? 'USB 已连接' : busy ? '正在连接 USB' : 'USB 未连接';
+  ui.headerUsbText.textContent = !usbAvailable ? '此浏览器不支持 USB' : session ? 'USB 已连接' : busy ? '正在连接 USB' : 'USB 未连接';
   ui.headerUsb.dataset.tone = session ? 'ok' : '';
   ui.headerFirmware.textContent = ui.facts.hidden ? '—' : ui.version.textContent;
   ui.headerRefresh.textContent = usb ? '重新读取设备' : '连接 USB';
   ui.headerRefresh.disabled = busy || Boolean(closingPromise) || (!usb && (!navigator.serial || !isSecureContext));
   ui.usbReselect.hidden = !canReselectUsb || Boolean(usb);
   ui.usbReselect.disabled = ui.headerRefresh.disabled;
-  ui.connect.hidden = Boolean(session);
-  ui.macPermission.hidden = Boolean(session);
+  ui.connect.hidden = !usbAvailable || Boolean(session);
+  ui.macPermission.hidden = ui.connect.hidden;
   ui.connect.disabled = Boolean(busy || usb || closingPromise || !navigator.serial || !isSecureContext);
   ui.disconnect.hidden = !usb;
   ui.setupAccess.hidden = !setupAccessSupported;
@@ -1995,8 +1996,10 @@ document.addEventListener('visibilitychange', () => {
 });
 window.addEventListener('pagehide', () => void disconnect());
 
-if (!navigator.serial || !isSecureContext) {
-  message(ui.connection, '当前页面不支持 USB 配置。请用桌面版 Chrome 或 Edge 打开 HTTPS 地址。', 'warning');
+if (!usbAvailable) {
+  ui.deviceWorkspace.dataset.usbUnavailable = '';
+  byId('usb-view-links').hidden = false;
+  message(ui.connection, '当前浏览器不支持 USB 配置或刷机。你可以查看固件版本和使用帮助。连接或更新机器人，请在电脑的 Chrome 或 Edge 中打开知夏工作台。', 'warning');
 }
 setControls();
 ui.dashboardActions.append(ui.wecomPanel);
@@ -2005,7 +2008,7 @@ ui.deviceWorkspace.append(ui.pendingPanel);
 ui.pendingPanel.append(ui.pendingSync);
 selectControlTab('network');
 void showWorkspaceView();
-if (navigator.serial && isSecureContext) void connect({ interactive: false, firstLoad: true });
+if (usbAvailable) void connect({ interactive: false, firstLoad: true });
 void loadFirmwareRelease().then(release => {
   appRelease = release;
   firmwareLoaded = true;

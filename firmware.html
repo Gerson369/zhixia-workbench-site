@@ -5,15 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <title>固件更新 · 知夏工作台</title>
-  <link rel="stylesheet" href="./workbench.css?v=web-1.0.4">
-  <script type="module" src="./firmware.mjs?v=workspace-1"></script>
+  <link rel="stylesheet" href="./workbench.css?v=web-1.0.5">
+  <script type="module" src="./firmware.mjs?v=web-1.0.5"></script>
 </head>
 <body>
   <main class="workbench firmware-workbench" data-standalone-firmware>
     <header class="masthead">
       <div>
         <h1>固件更新</h1>
-        <p><a class="home-link" href="./index.html#home">知夏工作台</a> <span class="web-version">网页 v1.0.4</span></p>
+        <p><a class="home-link" href="./index.html#home">知夏工作台</a> <span class="web-version">网页 v1.0.5</span></p>
       </div>
       <nav class="section-links" aria-label="主导航">
         <a href="./index.html#home">设备总览</a>
@@ -25,12 +25,12 @@
     <div class="firmware-layout">
       <section class="panel firmware" id="update" aria-labelledby="update-heading">
         <h2 id="update-heading">更新或回退知夏固件</h2>
-        <p class="secondary">用电脑上的 Chrome 或 Edge 打开本页，插上 USB 数据线并识别机器人。选择兼容的版本后，可直接在网页上写入。</p>
-        <details class="config-details">
+        <p id="firmware-connection-help" class="secondary">用电脑上的 Chrome 或 Edge 打开本页，插上 USB 数据线并识别机器人。选择兼容的版本后，可直接在网页上写入。</p>
+        <details id="firmware-usb-help" class="config-details">
           <summary>识别不到机器人？</summary>
           <p class="secondary">先确认机器人已开机，并使用可传数据的 USB 线。如果另一标签页正在显示机器人画面，请先在那里点「断开 USB」，再回到本页识别。</p>
         </details>
-        <div class="device-check panel-title">
+        <div id="firmware-device-status" class="device-check panel-title">
           <p id="current-firmware" class="feedback" role="status">当前机身版本 · 等待识别</p>
           <button id="identify-device" type="button" class="quiet" aria-describedby="firmware-mac-usb-permission" hidden>识别机器人</button>
         </div>
@@ -64,7 +64,7 @@
           <p class="secondary">与知夏改装样机升级前运行的原厂版本相同。用电脑上的 Chrome 或 Edge 打开官方烧录页，选择 1.6.0 后通过 USB 恢复。</p>
           <p class="feedback" data-tone="warning">恢复前请备份设置。写入后可能需要重新连接 Wi‑Fi，并在 StackChan World 重新绑定。</p>
           <div class="actions">
-            <a class="recovery-link" href="https://burner.m5stack.com/firmware/1897200000000002129" target="_blank" rel="noopener noreferrer">恢复原厂 1.6.0 ↗</a>
+            <a class="recovery-link" href="https://burner.m5stack.com/firmware/1897200000000002129" target="_blank" rel="noopener noreferrer">打开原厂 1.6.0 烧录页 ↗</a>
             <a class="recovery-link" href="https://m5burner-cdn.m5stack.com/firmware/e373bd2913215ad0f47e152fe890dc92.bin">下载原厂 1.6.0</a>
           </div>
           <p class="secondary">官方烧录页默认选最新版，恢复 1.6.0 时请在「版本历史」中选定它。</p>

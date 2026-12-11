@@ -29,6 +29,10 @@ export async function initFirmwareWorkspace(root, { embedded = true } = {}) {
   const loopback = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   const offered = appRelease?.status === 'released' || (localPreview && loopback);
   const available = supported && offered;
+  if (!supported) {
+    byId('firmware-connection-help').textContent = '当前浏览器可查看版本和更新说明。要更新或回退固件，请在电脑的 Chrome 或 Edge 打开知夏工作台，并用数据线连接机器人。';
+    for (const id of ['firmware-usb-help', 'firmware-device-status', 'firmware-mac-usb-permission']) byId(id).hidden = true;
+  }
   const choices = offered ? firmwareChoices(appRelease, localPreview ? 'hardware-test-only' : 'released') : [];
   const versionRows = firmwareVersions(choices);
   const versionButtons = [];
@@ -88,13 +92,13 @@ export async function initFirmwareWorkspace(root, { embedded = true } = {}) {
       const same = installed === row.version;
       const compatible = !installed || row.paths.some(path => path.from.version === installed);
       const rollback = installed && row.version.localeCompare(installed, 'en', { numeric: true }) < 0;
-      button.disabled = !active || busy || state !== 'waiting' || same || !compatible;
+      button.disabled = !available || !active || busy || state !== 'waiting' || same || !compatible;
       const action = rollback ? '回退固件' : label;
       button.textContent = same ? '已安装' : !compatible ? '当前版本不适用' : action;
       button.setAttribute('aria-label', `${button.textContent} ${row.version}`);
     }
     deviceInput.disabled = !active || busy;
-    versions.hidden = !available || !versionRows.length;
+    versions.hidden = !offered || !versionRows.length;
     identifyDevice.hidden = !supported;
     identifyDevice.disabled = !active || busy || state !== 'waiting';
   }
@@ -179,16 +183,18 @@ export async function initFirmwareWorkspace(root, { embedded = true } = {}) {
     renderElapsed();
   }
 
-  if (available) {
+  if (offered) {
     for (const [index, row] of versionRows.entries()) {
       const item = document.createElement('li'), summary = document.createElement('div');
       const version = document.createElement('strong'), note = document.createElement('p');
       const button = document.createElement('button');
       version.textContent = `固件 ${row.version}${index === 0 ? (publicPreview ? ' · 最新测试版' : ' · 最新版') : ' · 历史版本'}`;
       note.className = 'secondary';
-      note.textContent = `支持从 ${row.paths.map(path => path.from.version).join('、')} 切换`;
+      note.textContent = supported ? `支持从 ${row.paths.map(path => path.from.version).join('、')} 切换` : '';
+      note.hidden = !supported;
       button.type = 'button';
       button.className = index === 0 ? 'primary' : 'quiet';
+      button.hidden = !supported;
       const label = index === 0 ? '更新固件' : '安装此版本';
       button.textContent = label;
       button.addEventListener('click', () => void checkRobot(row, item));
@@ -212,13 +218,11 @@ export async function initFirmwareWorkspace(root, { embedded = true } = {}) {
       }
       versions.append(item);
     }
-    details.hidden = false;
+    details.hidden = !supported;
     details.textContent = localPreview ? '本机验收版。请插好数据线，选择要验证的固件。'
       : publicPreview ? '官网公开测试。网页会自动核对兼容性并备份当前固件，等你确认后写入。更新时请保持网页和数据线连接。'
         : '选择要安装的版本。网页会准备固件，等你确认后写入。';
-    show('请选择要安装的固件版本。');
-  } else if (offered) {
-    show('请使用桌面版 Chrome 或 Edge 打开 HTTPS 工作台。', 'warning');
+    show(supported ? '请选择要安装的固件版本。' : '');
   } else if (appRelease === undefined) {
     show('未能读取网站发布版本，请刷新后重试。', 'warning');
   } else {

@@ -257,7 +257,7 @@ body:has(.unified-workbench) { min-height: 100vh; background: #1b1410; color: #f
   border-radius: 4px;
   background: var(--surface);
 }
-@media (max-width: 720px) {
+@media (max-width: 900px) {
   .workbench-drawer, #screen-drawer {
     inset: auto 0 0;
     width: 100%;
@@ -562,6 +562,18 @@ body:has(.unified-workbench) { background: #121212; color: #e8e8e8; }
 .masthead .disconnect-action { margin-inline-start: 0; }
 .usb-feedback { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-bottom: 10px; }
 .usb-feedback .feedback { flex: 1 1 240px; margin: 0; }
+.usb-view-links { margin: 0 0 12px; }
+.usb-view-links a { display: inline-flex; align-items: center; min-height: 44px; }
+#device-workspace[data-usb-unavailable] :is(
+  #screen-panel, #dashboard-actions, #pending-panel, #diagnostics-read, #diagnostics-status,
+  #tf-read, #tf-status, #management, #firmware-status, .privacy
+) { display: none; }
+.unified-workbench:has(#device-workspace[hidden], #device-workspace[data-usb-unavailable]) {
+  width: min(calc(100% - 20px), 1600px);
+  margin-inline: auto;
+}
+#device-workspace[data-usb-unavailable] .dashboard-body { grid-template-columns: minmax(0, 1fr); }
+#device-workspace[data-usb-unavailable] .device-sidebar { max-width: 780px; }
 .pending-panel {
   position: fixed; z-index: 5; inset: 60px 10px 10px auto; width: var(--pending-width, 280px);
   display: flex; flex-direction: column; overflow: auto;
@@ -586,7 +598,7 @@ body:has(.unified-workbench #connector-management:not([hidden]), .unified-workbe
 .saved-account[hidden], .target-list[hidden] { display: none; }
 .target-list .target-button, .saved-account button { max-width: 100%; overflow-wrap: anywhere; }
 .inline-editor { display: flex; align-items: end; gap: 8px; margin: 8px 0; }
-.inline-editor label { flex: 1; }
+.inline-editor label { flex: 1; min-width: 0; }
 .toggle-row { position: relative; justify-content: space-between; gap: 12px; min-height: 44px; cursor: pointer; }
 .toggle-row:has(:disabled) { cursor: default; }
 .switch-input { position: absolute; inset-inline-end: 0; width: 44px; height: 44px; margin: 0; opacity: 0; cursor: inherit; }
@@ -607,12 +619,36 @@ body:has(.unified-workbench #connector-management:not([hidden]), .unified-workbe
   .pending-panel { position: static; width: 100%; max-height: none; }
   #pending-resizer { display: none; }
   .pending-panel .panel-title { display: flex; }
+}
+@media (901px <= width <= 1100px) {
   body:has(.unified-workbench #connector-management:not([hidden]), .unified-workbench #screen-drawer:not([hidden])) .workbench { width: calc(100% - var(--drawer-width, min(520px, 48vw))); margin-inline: auto var(--drawer-width, min(520px, 48vw)); }
 }
-@media (max-width: 760px) {
-  .unified-workbench .dashboard-body { grid-template-columns: 1fr; }
+@media (max-width: 900px) {
+  body:has(.unified-workbench #connector-management:not([hidden]), .unified-workbench #screen-drawer:not([hidden])) .workbench {
+    width: 100%;
+    margin-inline: auto;
+  }
+  .unified-workbench, .unified-workbench:has(#device-workspace[hidden], #device-workspace[data-usb-unavailable]) { width: 100%; }
+  .unified-workbench .dashboard-body { grid-template-columns: minmax(0, 1fr); }
+  #device-workspace[data-usb-unavailable] .device-sidebar { display: flex; flex-direction: column; }
+  #device-workspace[data-usb-unavailable] #connect { order: -1; }
+  body:has(#device-workspace[data-usb-unavailable]) .header-device { display: none; }
   .header-device { order: 3; width: 100%; margin: 0; flex-wrap: wrap; }
   .mcp-table-head { display: none; }
-  .saved-connectors .connector-button { grid-template-columns: 1fr 1fr; }
+  .saved-connectors .connector-button { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .saved-connectors .connector-button > :last-child { text-align: left; }
+}
+
+@media (max-width: 600px) {
+  .unified-workbench .masthead { gap: 6px 10px; margin-bottom: 10px; padding-block: 10px; }
+  .masthead .section-links { width: 100%; }
+  .masthead .section-links a { justify-content: center; flex: 1 1 auto; min-height: 44px; }
+  .workbench :is(button, summary, .recovery-link) { min-height: 44px; }
+  .workbench summary { align-content: center; }
+  .workbench :is(input:not([type="checkbox"]), select, textarea) { font-size: 16px; }
+  .control-tabs button { flex: 1 1 0; padding-inline: 4px; }
+  .inline-editor { flex-wrap: wrap; }
+  .inline-editor label { flex: 1 1 12rem; }
+  .firmware-versions > li > div:first-child { flex: 1 1 10rem; min-width: 0; overflow-wrap: anywhere; }
+  .firmware-layout .actions > * { min-width: 0; white-space: normal; }
 }
