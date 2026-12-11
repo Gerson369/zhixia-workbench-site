@@ -5,16 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <title>知夏工作台 · 桌面机器人配置</title>
-  <link rel="stylesheet" href="./workbench.css?v=web-1.0.3">
+  <link rel="stylesheet" href="./workbench.css?v=web-1.0.4">
   <link rel="stylesheet" href="./acceptance.css">
-  <script type="module" src="./workbench.mjs?v=web-1.0.3"></script>
+  <script type="module" src="./workbench.mjs?v=web-1.0.4"></script>
 </head>
 <body>
   <main class="workbench dashboard unified-workbench">
     <header class="masthead" id="home">
       <div class="brand">
         <h1><a id="home-link" class="home-link" href="#home" aria-label="知夏工作台首页">知夏工作台</a></h1>
-        <span class="web-version">网页 v1.0.3</span>
+        <span class="web-version">网页 v1.0.4</span>
       </div>
       <nav class="section-links" aria-label="主导航">
         <a id="device-view-link" href="#home" aria-current="page">设备总览</a>
@@ -27,7 +27,7 @@
         <span>固件 <code id="header-firmware">—</code></span>
         <span>电量 <code id="header-battery">—</code></span>
       </div>
-      <button id="header-refresh" type="button" class="quiet" disabled>重新读取设备</button>
+      <button id="header-refresh" type="button" class="quiet" aria-describedby="connection-status" disabled>连接 USB</button>
       <button id="disconnect-button" type="button" class="quiet disconnect-action" hidden>断开 USB</button>
     </header>
     <div id="workspace-status" class="feedback workspace-alert" data-tone="warning" hidden>
@@ -37,6 +37,10 @@
     <p id="operation-toast" class="operation-toast" role="status" aria-atomic="true"></p>
 
     <div id="device-workspace">
+    <div class="usb-feedback">
+      <p id="connection-status" class="feedback" role="status">接好已开机的机器人后，点「连接 USB」。</p>
+      <button id="usb-reselect" class="quiet" type="button" aria-describedby="connection-status" hidden>重新选择 USB 设备</button>
+    </div>
     <section class="panel connection" id="connect" aria-labelledby="device-heading">
       <div class="panel-title">
         <h2 id="device-heading">设备连接</h2>
@@ -45,7 +49,6 @@
           <button id="refresh-button" type="button" class="quiet" disabled hidden>重新读取设备</button>
         </div>
       </div>
-      <p id="connection-status" class="feedback" role="status">接好已开机的机器人后，点「连接并配置机器人」。</p>
       <p id="mac-usb-permission" class="secondary"><strong>Mac 用户</strong>插上数据线后，如果弹出「允许配件连接」，请先点「允许」，再连接机器人。</p>
       <dl class="device-facts" id="device-facts" hidden>
         <div><dt>当前固件</dt><dd id="connected-version">—</dd></div>
@@ -263,8 +266,8 @@
                 <label for="wecom-secret">Secret<input id="wecom-secret" type="password" maxlength="256" autocomplete="new-password" aria-describedby="wecom-draft-policy" placeholder="从企业微信复制 Secret"><small>不会在网页中显示已保存的值。</small></label>
               </div>
               <div id="wecom-name-editor" class="inline-editor" hidden><label for="wecom-edit-name">机器人新名称<input id="wecom-edit-name" maxlength="32" autocomplete="off"></label><button id="wecom-name-save" class="quiet" type="button">加入待写入</button></div>
-              <label class="toggle-row" for="wecom-read-aloud"><span>收到已绑定会话的文字时朗读</span><input id="wecom-read-aloud" class="switch-input" type="checkbox" role="switch" disabled><span class="switch-track" aria-hidden="true"></span></label>
-              <p id="wecom-aloud-help" class="secondary"></p>
+              <label class="toggle-row" for="wecom-read-aloud"><span>收到已绑定会话的文字时朗读</span><input id="wecom-read-aloud" class="switch-input" type="checkbox" role="switch" aria-describedby="wecom-aloud-help" disabled><span class="switch-track" aria-hidden="true"></span></label>
+              <p id="wecom-aloud-help" class="secondary" role="status"></p>
               <button id="wecom-save" class="primary" type="button" disabled>保存企微设置到机器人</button>
               <div id="wecom-targets" class="target-list" role="group" aria-label="已绑定的企微会话"></div>
               <div id="wecom-target-editor" class="inline-editor" hidden><label for="wecom-target-name">会话新名称<input id="wecom-target-name" maxlength="32" autocomplete="off"></label><button id="wecom-target-save" class="quiet" type="button">加入待写入</button></div>

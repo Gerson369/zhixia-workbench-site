@@ -6,7 +6,7 @@ const byId = id => document.getElementById(id);
 const filters = [{ usbVendorId: 0x303a, usbProductId: 0x1001 }];
 const ui = {
   connect: byId('connect-button'), disconnect: byId('disconnect-button'),
-  connection: byId('connection-status'), facts: byId('device-facts'),
+  connection: byId('connection-status'), usbReselect: byId('usb-reselect'), facts: byId('device-facts'),
   next: byId('connection-next'), macPermission: byId('mac-usb-permission'),
   setupAccess: byId('setup-access'), setupAccessStatus: byId('setup-access-status'),
   setupAccessCheck: byId('setup-access-check'),
@@ -143,6 +143,7 @@ let closingPromise = null;
 let hiddenSince = null;
 let manualDisconnect = false;
 let manuallyClosedPort = null;
+let canReselectUsb = false;
 let currentWorkspace = 'device';
 let switchingWorkspace = false;
 let firmwareWorkspace;
@@ -179,6 +180,7 @@ function toast(text) {
 }
 
 function renderPending() {
+  renderWecomReadAloud();
   ui.pendingPanel.hidden = false;
   ui.pendingEmpty.hidden = pendingWrites.length > 0;
   ui.pendingSync.disabled = syncingWrites || busy || !usb || !directSupported || !pendingWrites.length;
@@ -201,22 +203,27 @@ function renderPending() {
   }
 }
 
-function stageWrite(key, label, execute) {
+function stageWrite(key, label, execute, value) {
   pendingWrites = pendingWrites.filter(item => item.key !== key);
-  pendingWrites.push({ key, label, execute });
+  pendingWrites.push({ key, label, execute, value });
   pendingWrites.sort((a, b) => Number(a.key === 'wifi') - Number(b.key === 'wifi'));
-  message(ui.pendingStatus, '已加入待写入。拔线前请点「写入机器人」。');
+  message(ui.pendingStatus, '已加入待写入。拔线前请点「一键写入设备」。');
   renderPending();
 }
 
 function stageWecomAccount(field, value) {
-  const name = field === 'botName' ? value : wecomSnapshot.botName;
+  if (field === 'readAloud' && value === wecomSnapshot.readAloud) {
+    pendingWrites = pendingWrites.filter(item => item.key !== 'wecom:readAloud');
+    message(ui.pendingStatus, pendingWrites.length ? '其余变更仍待写入。' : '');
+    renderPending();
+    return;
+  }
   const label = field === 'botName' ? `企微机器人 · 改名为「${value}」`
     : `企微机器人 · ${value ? '开启' : '关闭'}已绑定会话来信朗读`;
   stageWrite(`wecom:${field}`, label, () => updateWecom('wecom_save', {
     revision: wecomSnapshot.revision, botName: field === 'botName' ? value : wecomSnapshot.botName,
     botId: '', secret: '', readAloud: field === 'readAloud' ? value : wecomSnapshot.readAloud,
-  }));
+  }), value);
 }
 
 async function syncPending() {
@@ -278,6 +285,7 @@ function workspaceFromHash() {
 
 function renderWorkspace() {
   ui.deviceWorkspace.hidden = currentWorkspace !== 'device';
+  ui.headerRefresh.hidden = currentWorkspace !== 'device';
   ui.firmwarePanel.hidden = currentWorkspace !== 'firmware';
   ui.acceptancePanel.hidden = currentWorkspace !== 'acceptance';
   const links = {device: ui.deviceViewLink,
@@ -321,7 +329,7 @@ async function showWorkspaceView() {
       await firmwareWorkspace.enter();
     } else {
       firmwareWorkspace?.leave();
-      if (navigator.serial && isSecureContext && !manualDisconnect) await connect(false);
+      if (navigator.serial && isSecureContext && !manualDisconnect) await connect({ interactive: false });
     }
   } catch {
     currentWorkspace = previous;
@@ -329,7 +337,7 @@ async function showWorkspaceView() {
     renderWorkspace();
     message(ui.workspaceMessage, '固件更新区暂时无法加载。请刷新网页后重试。', 'warning');
     ui.workspaceStatus.hidden = false;
-    if (!usb && navigator.serial && isSecureContext && !manualDisconnect) void connect(false);
+    if (!usb && navigator.serial && isSecureContext && !manualDisconnect) void connect({ interactive: false });
   } finally {
     switchingWorkspace = false;
     if (workspaceFromHash() !== currentWorkspace) void showWorkspaceView();
@@ -417,8 +425,7 @@ function syncWecomControls() {
     field.disabled = busy || !ready;
   }
   ui.wecomReadAloud.disabled = busy || !ready || typeof wecomSnapshot?.readAloud !== 'boolean';
-  ui.wecomAloudHelp.textContent = ready && typeof wecomSnapshot?.readAloud !== 'boolean'
-    ? '当前固件不支持网页切换朗读。请先在「固件更新」安装 1.1.6 或更新版本。' : '';
+  renderWecomReadAloud();
   ui.wecomSavedName.disabled = busy || !ready;
   ui.wecomNameSave.disabled = busy || !ready || !ui.wecomEditName.value.trim();
   ui.wecomTargetSave.disabled = busy || !ready || !ui.wecomTargetName.value.trim() || !supportsWecomRename();
@@ -437,6 +444,24 @@ function syncWecomControls() {
   }
 }
 
+function renderWecomReadAloud() {
+  if (!wecomSupported || !directSupported || !usb) return;
+  if (!wecomSnapshot) {
+    message(ui.wecomAloudHelp, busy ? '正在读取朗读设置…' : '尚未读取朗读设置，请点「读取企微配置与最近会话」。');
+  } else if (typeof wecomSnapshot.readAloud !== 'boolean') {
+    message(ui.wecomAloudHelp, '当前固件未提供朗读设置。请在「固件更新」安装 1.1.6 或更新版本。');
+  } else if (wecomSnapshot.saved) {
+    const queued = pendingWrites.find(item => item.key === 'wecom:readAloud');
+    ui.wecomReadAloud.checked = queued?.value ?? wecomSnapshot.readAloud;
+    const desired = ui.wecomReadAloud.checked ? '开启' : '关闭';
+    message(ui.wecomAloudHelp, queued && queued.value !== wecomSnapshot.readAloud
+      ? `待${desired}。点「一键写入设备」后生效。`
+      : `机身已${desired}朗读。`);
+  } else {
+    message(ui.wecomAloudHelp, '首次连接企微账号时，将随账号设置一起写入。');
+  }
+}
+
 function supportsWecomRename() {
   const parts = ui.version.textContent.split('.').map(Number);
   return parts.length === 3 && parts.every(Number.isInteger) &&
@@ -451,12 +476,13 @@ function renderWecomStatus(result) {
       !result.discovered.every(chat => plainText(chat?.key, 128))) {
     throw new UsbError('invalid');
   }
+  if (!result.saved && !wecomSnapshot) ui.wecomReadAloud.checked = true;
   wecomSnapshot = result;
   ui.wecomSavedAccount.hidden = !result.saved;
   ui.wecomCredentials.hidden = result.saved;
   ui.wecomSavedName.textContent = result.botName || '已绑定的企微机器人';
   if (!result.saved) ui.wecomNameEditor.hidden = true;
-  ui.wecomReadAloud.checked = result.saved ? result.readAloud === true : result.readAloud !== false || !result.saved;
+  renderWecomReadAloud();
   ui.wecomProgress.hidden = !result.pending && !result.listening;
   ui.wecomProgress.value = result.listening ? 3 : result.pending ? 2 : 0;
   ui.wecomAccount.textContent = [result.botName, result.saved ? '机身已保存' : '',
@@ -561,11 +587,13 @@ function canScanWifi() {
 function setControls() {
   const ready = Boolean(directSupported && state && usb);
   const operationBusy = busy;
-  ui.headerUsbText.textContent = usb ? 'USB 已连接' : 'USB 未连接';
-  ui.headerUsb.dataset.tone = usb ? 'ok' : '';
+  ui.headerUsbText.textContent = session ? 'USB 已连接' : busy ? '正在连接 USB' : 'USB 未连接';
+  ui.headerUsb.dataset.tone = session ? 'ok' : '';
   ui.headerFirmware.textContent = ui.facts.hidden ? '—' : ui.version.textContent;
   ui.headerRefresh.textContent = usb ? '重新读取设备' : '连接 USB';
-  ui.headerRefresh.disabled = busy || (!usb && (!navigator.serial || !isSecureContext));
+  ui.headerRefresh.disabled = busy || Boolean(closingPromise) || (!usb && (!navigator.serial || !isSecureContext));
+  ui.usbReselect.hidden = !canReselectUsb || Boolean(usb);
+  ui.usbReselect.disabled = ui.headerRefresh.disabled;
   ui.connect.hidden = Boolean(session);
   ui.macPermission.hidden = Boolean(session);
   ui.connect.disabled = Boolean(busy || usb || closingPromise || !navigator.serial || !isSecureContext);
@@ -1307,7 +1335,14 @@ async function checkSetupAccess() {
     if (run !== epoch || client !== usb) return;
     revokeSetup(error?.message === 'locked' ? setupExpired : setupUnverified);
   } finally {
-    if (run === epoch && client === usb) { busy = false; setControls(); if (screenSupported) scheduleScreen(0); }
+    if (run === epoch && client === usb) {
+      busy = false;
+      setControls();
+      if (activeControlTab === 'wecom' && wecomSupported && directSupported && !wecomSnapshot) {
+        await updateWecom('wecom_status');
+      }
+      if (run === epoch && screenSupported) scheduleScreen(0);
+    }
   }
 }
 
@@ -1320,16 +1355,17 @@ async function readUsbInfo(client) {
   }
 }
 
-async function connect(interactive = true, firstLoad = false) {
+async function connect({ interactive = true, firstLoad = false, choosePort = false } = {}) {
   if (currentWorkspace === 'firmware' || busy || usb || closingPromise || (!interactive && document.hidden)) return;
   const run = ++epoch;
   busy = true;
   setControls();
   if (interactive) message(ui.connection, '正在等待 USB 设备…');
   let client;
+  let openingPort = false;
   let infoReceived = false;
   try {
-    const known = (await navigator.serial.getPorts()).filter(port => {
+    const known = choosePort ? [] : (await navigator.serial.getPorts()).filter(port => {
       const info = port.getInfo();
       return port.connected !== false && info.usbVendorId === filters[0].usbVendorId &&
         info.usbProductId === filters[0].usbProductId;
@@ -1338,10 +1374,13 @@ async function connect(interactive = true, firstLoad = false) {
     const port = known.length === 1 ? known[0] : await navigator.serial.requestPort({ filters });
     if (run !== epoch) return;
     message(ui.connection, '已找到 USB 设备，正在连接机器人…');
+    openingPort = true;
     client = await openRobotUsb(port, () => {
       if (usb?.port === port) void disconnect(usbLost, 'warning');
     });
     if (run !== epoch) { await client.close(); return; }
+    openingPort = false;
+    canReselectUsb = false;
     usb = client;
     const info = await readUsbInfo(client);
     if (run !== epoch) return;
@@ -1390,7 +1429,7 @@ async function connect(interactive = true, firstLoad = false) {
     if (screenSupported) scheduleScreen(0);
   } catch (error) {
     if (run !== epoch) return;
-    if (error.name === 'NotFoundError') {
+    if (error.name === 'NotFoundError' && !openingPort) {
       await disconnect('没有选择 USB 设备。', 'warning');
       return;
     }
@@ -1403,10 +1442,13 @@ async function connect(interactive = true, firstLoad = false) {
       hint = '机器人已回应，但当前 USB 会话不可用。请关闭其他设备连接页面后重试。若旧版机身开启镜像时白屏或返回主页，请先检查固件。';
     } else if (error.message === 'unsupported') {
       hint = 'USB 有回应，但当前固件的 USB 功能与工作台不兼容。请核对机身固件版本。';
-    } else if (error.name === 'NetworkError' || error.name === 'InvalidStateError') {
-      hint = '无法打开 USB 端口。请确认使用能传数据的 USB 线，并关闭占用端口的页面或程序。';
     } else if (error.message === 'disconnected') {
       hint = usbLost;
+    } else if (openingPort) {
+      canReselectUsb = true;
+      hint = '浏览器找到了机器人，但打不开 USB 端口。请关闭连接同一台机器人的其他工作台标签、串口工具或烧录工具，再点「重新选择 USB 设备」。仍连不上时，重新插拔数据线后再试。';
+    } else if (error.name === 'SecurityError' || error.name === 'NotAllowedError') {
+      hint = '浏览器未允许此页面访问 USB。请用电脑上的 Chrome 或 Edge 直接打开知夏工作台，再点「连接 USB」。';
     }
     await disconnect(hint, firstLoad ? '' : 'error');
   } finally {
@@ -1693,11 +1735,13 @@ async function mutate(op, fields, expectedName) {
   }
 }
 
-ui.connect.addEventListener('click', () => {
+function connectFromButton(choosePort = false) {
   manualDisconnect = false;
   manuallyClosedPort = null;
-  void connect();
-});
+  return connect({ choosePort });
+}
+ui.connect.addEventListener('click', () => void connectFromButton());
+ui.usbReselect.addEventListener('click', () => void connectFromButton(true));
 ui.disconnect.addEventListener('click', () => {
   if (busy || !usb) return;
   manualDisconnect = true;
@@ -1864,7 +1908,7 @@ ui.connectorRemove.addEventListener('click', () => {
     () => mutate('remove', { name: connector.name }, connector.name));
 });
 ui.refresh.addEventListener('click', () => void refresh());
-ui.headerRefresh.addEventListener('click', () => void (usb ? refresh() : connect(true)));
+ui.headerRefresh.addEventListener('click', () => void (usb ? refresh() : connectFromButton()));
 ui.clear.addEventListener('click', () => {
   clearDraft();
   message(ui.feedback, '');
@@ -1929,7 +1973,7 @@ navigator.serial?.addEventListener('disconnect', event => {
 });
 navigator.serial?.addEventListener('connect', async () => {
   await closingPromise;
-  if (isSecureContext && !manualDisconnect) void connect(false);
+  if (isSecureContext && !manualDisconnect) void connect({ interactive: false });
 });
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
@@ -1940,13 +1984,13 @@ document.addEventListener('visibilitychange', () => {
     hiddenSince = null;
     if (expired && screenRequiresChecksum && usb && !setupUntilDisconnect) {
       if (screenAutoConnect) {
-        void disconnect('正在重新连接 USB 镜像…').then(() => connect(false));
+        void disconnect('正在重新连接 USB 镜像…').then(() => connect({ interactive: false }));
       } else {
         void disconnect(mirrorReauthorize);
       }
     }
     else if (screenSupported) scheduleScreen(0);
-    else if (!usb && !manualDisconnect && navigator.serial && isSecureContext) void connect(false);
+    else if (!usb && !manualDisconnect && navigator.serial && isSecureContext) void connect({ interactive: false });
   }
 });
 window.addEventListener('pagehide', () => void disconnect());
@@ -1961,7 +2005,7 @@ ui.deviceWorkspace.append(ui.pendingPanel);
 ui.pendingPanel.append(ui.pendingSync);
 selectControlTab('network');
 void showWorkspaceView();
-if (navigator.serial && isSecureContext) void connect(false, true);
+if (navigator.serial && isSecureContext) void connect({ interactive: false, firstLoad: true });
 void loadFirmwareRelease().then(release => {
   appRelease = release;
   firmwareLoaded = true;
