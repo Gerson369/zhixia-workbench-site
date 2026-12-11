@@ -21,7 +21,13 @@ const ui = {
   workspaceStatus: byId('workspace-status'), workspaceMessage: byId('workspace-message'),
   workspaceDismiss: byId('workspace-dismiss'), toast: byId('operation-toast'),
   pendingPanel: byId('pending-panel'), pendingList: byId('pending-list'),
-  pendingSync: byId('pending-sync'), pendingStatus: byId('pending-status'),
+  pendingResizer: byId('pending-resizer'),
+  pendingSync: byId('pending-sync'), pendingStatus: byId('pending-status'), pendingEmpty: byId('pending-empty'),
+  headerUsb: byId('header-usb'), headerUsbText: byId('header-usb-text'), headerFirmware: byId('header-firmware'),
+  headerBattery: byId('header-battery'), headerRefresh: byId('header-refresh'),
+  deviceSidebar: byId('device-sidebar'), dashboardActions: byId('dashboard-actions'), wifiSection: byId('wifi'),
+  connectionSection: byId('connect'), storageSection: byId('storage'), managementSection: byId('management'),
+  tabNetwork: byId('tab-network'), tabMcp: byId('tab-mcp'), tabWecom: byId('tab-wecom'),
   homeLink: byId('home-link'), deviceViewLink: byId('device-view-link'),
   firmwareViewLink: byId('firmware-view-link'), acceptanceViewLink: byId('acceptance-view-link'),
   wifiScan: byId('wifi-scan'), wifiList: byId('wifi-list'), wifiSsid: byId('wifi-ssid'),
@@ -60,8 +66,27 @@ const ui = {
   wecomSave: byId('wecom-save'), wecomTargets: byId('wecom-targets'),
   wecomReadAloud: byId('wecom-read-aloud'), wecomProgress: byId('wecom-progress'),
   wecomDiscovered: byId('wecom-discovered'), wecomAlias: byId('wecom-alias'), wecomBind: byId('wecom-bind'),
+  wecomSavedAccount: byId('wecom-saved-account'), wecomSavedName: byId('wecom-saved-name'),
+  wecomCredentials: byId('wecom-credentials'), wecomNameEditor: byId('wecom-name-editor'),
+  wecomEditName: byId('wecom-edit-name'), wecomNameSave: byId('wecom-name-save'),
+  wecomAloudHelp: byId('wecom-aloud-help'), wecomTargetEditor: byId('wecom-target-editor'),
+  wecomTargetName: byId('wecom-target-name'), wecomTargetSave: byId('wecom-target-save'),
 };
 const manualMcpFields = [ui.mcpName, ui.mcpUrl, ui.mcpHeader, ui.mcpSecret];
+let activeControlTab = 'network';
+
+function selectControlTab(tab) {
+  if (activeDrawer) closeDrawer(false);
+  activeControlTab = tab;
+  for (const [key, button, panel] of [
+    ['network', ui.tabNetwork, ui.wifiSection], ['mcp', ui.tabMcp, ui.connectorSection],
+    ['wecom', ui.tabWecom, ui.wecomPanel],
+  ]) {
+    button.setAttribute('aria-selected', String(key === tab));
+    panel.hidden = key !== tab;
+  }
+  if (tab === 'wecom' && wecomSupported && directSupported && usb && !busy) void updateWecom('wecom_status');
+}
 
 const messages = {
   locked: '请在机身上重新打开「设置 → 林知夏 → 屏幕镜像」。',
@@ -124,6 +149,7 @@ let firmwareWorkspace;
 let toastTimer;
 let activeDrawer;
 let pendingWrites = [], syncingWrites = false;
+let selectedWecomTarget = null;
 const mirrorReauthorize = '旧版镜像会话已结束。如果机身正常，打开「设置 → 林知夏 → 屏幕镜像」，开启一次后再连接。遇到白屏或返回主页，请停止反复开启。';
 const mirrorReconnect = 'USB 画面已断开。请点「连接并配置机器人」重试。';
 const usbLost = 'USB 已断开。如果机身刚回到主页，请等它稳定，再连接机器人。';
@@ -153,7 +179,8 @@ function toast(text) {
 }
 
 function renderPending() {
-  ui.pendingPanel.hidden = pendingWrites.length === 0;
+  ui.pendingPanel.hidden = false;
+  ui.pendingEmpty.hidden = pendingWrites.length > 0;
   ui.pendingSync.disabled = syncingWrites || busy || !usb || !directSupported || !pendingWrites.length;
   ui.pendingList.replaceChildren();
   for (const item of pendingWrites) {
@@ -180,6 +207,16 @@ function stageWrite(key, label, execute) {
   pendingWrites.sort((a, b) => Number(a.key === 'wifi') - Number(b.key === 'wifi'));
   message(ui.pendingStatus, '已加入待写入。拔线前请点「写入机器人」。');
   renderPending();
+}
+
+function stageWecomAccount(field, value) {
+  const name = field === 'botName' ? value : wecomSnapshot.botName;
+  const label = field === 'botName' ? `企微机器人 · 改名为「${value}」`
+    : `企微机器人 · ${value ? '开启' : '关闭'}已绑定会话来信朗读`;
+  stageWrite(`wecom:${field}`, label, () => updateWecom('wecom_save', {
+    revision: wecomSnapshot.revision, botName: field === 'botName' ? value : wecomSnapshot.botName,
+    botId: '', secret: '', readAloud: field === 'readAloud' ? value : wecomSnapshot.readAloud,
+  }));
 }
 
 async function syncPending() {
@@ -359,7 +396,13 @@ function clearWecomSetup() {
   for (const field of [ui.wecomName, ui.wecomBotId, ui.wecomSecret, ui.wecomAlias]) field.value = '';
   ui.wecomDiscovered.replaceChildren();
   ui.wecomAccount.textContent = '';
-  ui.wecomTargets.textContent = '';
+  ui.wecomTargets.replaceChildren();
+  selectedWecomTarget = null;
+  ui.wecomTargetEditor.hidden = true;
+  ui.wecomNameEditor.hidden = true;
+  ui.wecomSavedAccount.hidden = true;
+  ui.wecomCredentials.hidden = false;
+  ui.wecomAloudHelp.textContent = '';
   ui.wecomReadAloud.checked = false;
   ui.wecomProgress.hidden = true;
   message(ui.wecomStatus, '');
@@ -374,7 +417,13 @@ function syncWecomControls() {
     field.disabled = busy || !ready;
   }
   ui.wecomReadAloud.disabled = busy || !ready || typeof wecomSnapshot?.readAloud !== 'boolean';
-  ui.wecomSave.textContent = wecomSnapshot?.saved ? '加入待写入' : '测试企微长连接';
+  ui.wecomAloudHelp.textContent = ready && typeof wecomSnapshot?.readAloud !== 'boolean'
+    ? '当前固件不支持网页切换朗读。请先在「固件更新」安装 1.1.6 或更新版本。' : '';
+  ui.wecomSavedName.disabled = busy || !ready;
+  ui.wecomNameSave.disabled = busy || !ready || !ui.wecomEditName.value.trim();
+  ui.wecomTargetSave.disabled = busy || !ready || !ui.wecomTargetName.value.trim() || !supportsWecomRename();
+  ui.wecomSave.textContent = '加入待写入';
+  ui.wecomSave.hidden = Boolean(wecomSnapshot?.saved);
   ui.wecomSave.disabled = busy || !ready || !wecomSnapshot || !ui.wecomName.value.trim();
   ui.wecomBind.disabled = busy || !ready || !wecomSnapshot?.discovered.some(chat => chat.key === ui.wecomDiscovered.value) ||
     !ui.wecomAlias.value.trim();
@@ -388,6 +437,12 @@ function syncWecomControls() {
   }
 }
 
+function supportsWecomRename() {
+  const parts = ui.version.textContent.split('.').map(Number);
+  return parts.length === 3 && parts.every(Number.isInteger) &&
+    (parts[0] > 1 || parts[0] === 1 && (parts[1] > 1 || parts[1] === 1 && parts[2] >= 7));
+}
+
 function renderWecomStatus(result) {
   if (!plainText(result?.revision, 128) || typeof result.saved !== 'boolean' ||
       !Array.isArray(result.targets) || result.targets.length > 8 ||
@@ -397,14 +452,34 @@ function renderWecomStatus(result) {
     throw new UsbError('invalid');
   }
   wecomSnapshot = result;
+  ui.wecomSavedAccount.hidden = !result.saved;
+  ui.wecomCredentials.hidden = result.saved;
+  ui.wecomSavedName.textContent = result.botName || '已绑定的企微机器人';
+  if (!result.saved) ui.wecomNameEditor.hidden = true;
   ui.wecomReadAloud.checked = result.saved ? result.readAloud === true : result.readAloud !== false || !result.saved;
   ui.wecomProgress.hidden = !result.pending && !result.listening;
   ui.wecomProgress.value = result.listening ? 3 : result.pending ? 2 : 0;
   ui.wecomAccount.textContent = [result.botName, result.saved ? '机身已保存' : '',
     result.listening ? '企微长连接已接通' : '等待企微长连接'].filter(Boolean).join(' · ');
   if (!ui.wecomName.value && plainText(result.botName, 96)) ui.wecomName.value = result.botName;
-  ui.wecomTargets.textContent = result.targets.length
-    ? '已绑定：' + result.targets.map(chat => chat.alias).join('、') : '尚未绑定会话。';
+  ui.wecomTargets.replaceChildren();
+  if (!result.targets.length) ui.wecomTargets.textContent = '尚未绑定会话。';
+  for (const [index, chat] of result.targets.entries()) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'quiet target-button';
+    button.textContent = chat.alias;
+    button.setAttribute('aria-label', `编辑已绑定会话「${chat.alias}」的名称`);
+    button.addEventListener('click', () => {
+      selectedWecomTarget = Number.isInteger(chat.index) ? chat.index : index;
+      ui.wecomTargetName.value = chat.alias;
+      ui.wecomTargetEditor.hidden = false;
+      message(ui.wecomStatus, supportsWecomRename() ? '修改名称后加入待写入。' : '改名需要固件 1.1.7 或更新版本。',
+        supportsWecomRename() ? '' : 'warning');
+      syncWecomControls();
+    });
+    ui.wecomTargets.append(button);
+  }
   const selected = ui.wecomDiscovered.value;
   const hint = document.createElement('option');
   hint.value = '';
@@ -436,7 +511,8 @@ async function updateWecom(op, fields = {}) {
     renderWecomStatus(result);
     if (op === 'wecom_save' && fields.readAloud !== undefined && result.readAloud !== fields.readAloud) throw new UsbError('unconfirmed');
     if (op === 'wecom_bind' && (!result.saved || !result.targets.some(chat => chat.alias === fields.alias))) throw new UsbError('unconfirmed');
-    if (op === 'wecom_bind' || (op === 'wecom_save' && result.saved)) {
+    if (op === 'wecom_rename' && result.targets[fields.index]?.alias !== fields.alias) throw new UsbError('unconfirmed');
+    if (op === 'wecom_bind' || op === 'wecom_rename' || (op === 'wecom_save' && result.saved)) {
       if (inventorySupported) await readInventory(client, run);
       if (run !== epoch || client !== usb) return;
     }
@@ -444,6 +520,7 @@ async function updateWecom(op, fields = {}) {
       ? '企微长连接失败。请核对 Bot ID、Secret 及机器人 Wi‑Fi，再重试。'
       : result.pending && !result.listening ? '正在连接企业微信。稍等后点「读取企微配置与最近会话」。'
       : result.pending ? '企微长连接已接通。请发一条消息，再读取最近会话并完成绑定。'
+      : op === 'wecom_rename' ? '会话名称已写入机身。'
       : op === 'wecom_bind' ? (result.listening ? '已保存到机身，企微长连接已接通。'
         : '会话已写入，企微正在恢复长连接。稍后再读取状态。')
         : result.saved ? '已读取机身企微配置。' : '机身尚未保存企微账号。', result.setupFailed ? 'warning' : '');
@@ -456,7 +533,7 @@ async function updateWecom(op, fields = {}) {
       clearTimeout(wecomPollTimer);
       wecomPollCount = 0;
     }
-    return op === 'wecom_bind' ? result.saved : op === 'wecom_save' ? result.saved || result.pending : true;
+    return op === 'wecom_bind' || op === 'wecom_rename' ? result.saved : op === 'wecom_save' ? result.saved || result.pending : true;
   } catch (error) {
     if (run !== epoch) return false;
     if (error?.message === 'locked') revokeSetup(setupExpired);
@@ -464,6 +541,7 @@ async function updateWecom(op, fields = {}) {
       const wecomErrors = { account_exists: '已有企微主账号。请保留当前 Bot ID，或留空凭据以沿用原账号。',
         roster_protected: '现有群成员名单需要保留。请在本机工作台新增群聊并同步名单。',
         name_protected: '这个名称正在用于已有称呼，请保留原名称。',
+        route_protected: '此会话有姓名纠错规则，请先在高级管理中迁移该规则后改名。',
         invalid: '机器人未接受这份配置。请核对账号、所选会话或语音称呼。' };
       message(ui.wecomStatus, ['conflict', 'timeout', 'disconnected', 'unconfirmed'].includes(error?.message)
         ? '结果待机身确认。请重新读取企微配置后再操作。'
@@ -483,6 +561,11 @@ function canScanWifi() {
 function setControls() {
   const ready = Boolean(directSupported && state && usb);
   const operationBusy = busy;
+  ui.headerUsbText.textContent = usb ? 'USB 已连接' : 'USB 未连接';
+  ui.headerUsb.dataset.tone = usb ? 'ok' : '';
+  ui.headerFirmware.textContent = ui.facts.hidden ? '—' : ui.version.textContent;
+  ui.headerRefresh.textContent = usb ? '重新读取设备' : '连接 USB';
+  ui.headerRefresh.disabled = busy || (!usb && (!navigator.serial || !isSecureContext));
   ui.connect.hidden = Boolean(session);
   ui.macPermission.hidden = Boolean(session);
   ui.connect.disabled = Boolean(busy || usb || closingPromise || !navigator.serial || !isSecureContext);
@@ -535,6 +618,7 @@ const size = value => count(value) === null ? '' : value >= 1073741824 ? `${(val
 
 function showDiagnostics(data = {}) {
   const percent = count(data.batteryPercent);
+  ui.headerBattery.textContent = percent !== null && percent <= 100 ? `${percent}%` : '—';
   const hardware = data.chip === 'ESP32-S3' ? [data.chip, count(data.cores) === 2 ? '双核' : ''].filter(Boolean).join(' · ') : '';
   const resets = { 1: '上电', 2: '外部复位', 3: '软件重启', 4: '程序异常', 5: '中断看门狗', 6: '任务看门狗', 7: '看门狗', 8: '深睡唤醒', 9: '电压过低', 10: 'SDIO 复位', 11: 'USB 复位' };
   function memory(label, group, fallback) {
@@ -883,21 +967,23 @@ function renderSaved() {
     const name = document.createElement('strong');
     name.textContent = connector.displayName || connector.name;
     const kind = document.createElement('span');
-    kind.textContent = connectorKind(connector) + (connector.kind === 'wecom' ? '' : ' · 管理');
+    kind.textContent = connectorKind(connector);
+    const tools = document.createElement('span');
+    tools.textContent = Number.isInteger(connector.toolsCount) ? String(connector.toolsCount) : '—';
+    const status = document.createElement('span');
+    status.textContent = '已保存';
+    const action = document.createElement('span');
+    action.textContent = '管理';
     const isSelected = !selected && (connector.key || connector.name) === (selectedConnector?.key || selectedConnector?.name) &&
       (connector.kind === 'wecom') === (selectedConnector.kind === 'wecom');
     if (isSelected) selected = connector;
     button.setAttribute('aria-expanded', String(isSelected));
-    button.append(name, kind);
+    button.append(name, kind, tools, status, action);
     button.addEventListener('click', () => {
       if (connector.kind === 'wecom') {
         for (const tile of tiles) tile.setAttribute('aria-expanded', 'false');
         showConnectorDetail(null);
-        if (activeDrawer?.panel === ui.wecomPanel) closeDrawer();
-        else {
-          openDrawer(ui.wecomPanel, ui.wecomOpen, ui.wecomClose);
-          if (wecomSupported && directSupported && usb && !busy) void updateWecom('wecom_status');
-        }
+        selectControlTab(activeControlTab === 'wecom' ? 'mcp' : 'wecom');
         return;
       }
       const open = selectedConnector !== connector;
@@ -1621,9 +1707,34 @@ ui.disconnect.addEventListener('click', () => {
 ui.setupAccessCheck.addEventListener('click', () => void checkSetupAccess());
 ui.wecomAccess.addEventListener('click', () => void checkSetupAccess());
 ui.wecomRefresh.addEventListener('click', () => void updateWecom('wecom_status'));
-for (const field of [ui.wecomName, ui.wecomAlias, ui.wecomDiscovered]) {
+for (const field of [ui.wecomName, ui.wecomAlias, ui.wecomDiscovered, ui.wecomEditName, ui.wecomTargetName]) {
   field.addEventListener('input', setControls);
 }
+ui.wecomSavedName.addEventListener('click', () => {
+  if (!wecomSnapshot?.saved) return;
+  ui.wecomEditName.value = wecomSnapshot.botName;
+  ui.wecomNameEditor.hidden = !ui.wecomNameEditor.hidden;
+  setControls();
+});
+ui.wecomNameSave.addEventListener('click', () => {
+  const name = ui.wecomEditName.value.trim();
+  if (!wecomSnapshot?.saved || !name || ui.wecomNameSave.disabled) return;
+  stageWecomAccount('botName', name);
+  ui.wecomNameEditor.hidden = true;
+});
+ui.wecomReadAloud.addEventListener('change', () => {
+  if (!wecomSnapshot?.saved || ui.wecomReadAloud.disabled) return;
+  const enabled = ui.wecomReadAloud.checked;
+  stageWecomAccount('readAloud', enabled);
+});
+ui.wecomTargetSave.addEventListener('click', () => {
+  const index = selectedWecomTarget, alias = ui.wecomTargetName.value.trim();
+  if (!supportsWecomRename() || ui.wecomTargetSave.disabled || !Number.isInteger(index) || !alias) return;
+  stageWrite(`wecom:chat:${index}`, `企微会话 · 改名为「${alias}」`, () => updateWecom('wecom_rename', {
+    revision: wecomSnapshot.revision, index, alias,
+  }));
+  ui.wecomTargetEditor.hidden = true;
+});
 ui.wecomSave.addEventListener('click', () => {
   if (ui.wecomSave.disabled) return;
   const botId = ui.wecomBotId.value.trim(), secret = ui.wecomSecret.value;
@@ -1635,12 +1746,10 @@ ui.wecomSave.addEventListener('click', () => {
     ...(typeof wecomSnapshot.readAloud === 'boolean' ? { readAloud: ui.wecomReadAloud.checked } : {}) };
   ui.wecomBotId.value = ui.wecomSecret.value = '';
   if (wecomSnapshot.saved) {
-    const aloudLabel = typeof fields.readAloud === 'boolean' ? `${fields.readAloud ? '开启' : '关闭'}来信朗读` : '朗读设置不变';
-    stageWrite('wecom:account', `企微账号 ·「${fields.botName}」· ${aloudLabel}`,
-      () => updateWecom('wecom_save', { ...fields, revision: wecomSnapshot.revision }));
-  } else {
-    void updateWecom('wecom_save', fields);
-  }
+    stageWecomAccount('botName', fields.botName);
+    if (typeof fields.readAloud === 'boolean') stageWecomAccount('readAloud', fields.readAloud);
+  } else stageWrite('wecom:create', `企微账号 · 添加「${fields.botName}」并保存 Bot ID / Secret`,
+    () => updateWecom('wecom_save', { ...fields, revision: wecomSnapshot.revision }));
 });
 ui.wecomBind.addEventListener('click', () => {
   if (ui.wecomBind.disabled) return;
@@ -1649,16 +1758,32 @@ ui.wecomBind.addEventListener('click', () => {
     () => updateWecom('wecom_bind', { revision: wecomSnapshot.revision, key, alias }));
 });
 ui.pendingSync.addEventListener('click', () => void syncPending());
+const resizePending = width => document.documentElement.style.setProperty('--pending-width',
+  `${Math.max(240, Math.min(Math.min(560, innerWidth * .45), Math.round(width)))}px`);
+let resizingPending = false;
+ui.pendingResizer.addEventListener('pointerdown', event => {
+  if (innerWidth <= 1100) return;
+  resizingPending = true;
+  ui.pendingResizer.setPointerCapture(event.pointerId);
+});
+window.addEventListener('pointermove', event => { if (resizingPending) resizePending(innerWidth - event.clientX - 10); });
+window.addEventListener('pointerup', () => { resizingPending = false; });
+window.addEventListener('pointercancel', () => { resizingPending = false; });
+ui.pendingResizer.addEventListener('keydown', event => {
+  if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+  event.preventDefault();
+  resizePending(ui.pendingPanel.getBoundingClientRect().width + (event.key === 'ArrowLeft' ? 16 : -16));
+});
 ui.connectorAdd.addEventListener('click', () => {
+  selectControlTab('mcp');
   if (activeDrawer?.trigger === ui.connectorAdd) closeDrawer();
   else openConnectorManagement('add');
 });
 ui.connectorClose.addEventListener('click', () => closeDrawer());
-ui.wecomOpen.addEventListener('click', () => {
-  if (activeDrawer?.panel === ui.wecomPanel) closeDrawer();
-  else openDrawer(ui.wecomPanel, ui.wecomOpen, ui.wecomClose);
-});
-ui.wecomClose.addEventListener('click', () => closeDrawer());
+ui.wecomOpen.addEventListener('click', () => selectControlTab('wecom'));
+ui.wecomClose.addEventListener('click', () => { selectControlTab('mcp'); ui.wecomOpen.focus?.(); });
+for (const [button, tab] of [[ui.tabNetwork, 'network'], [ui.tabMcp, 'mcp'], [ui.tabWecom, 'wecom']])
+  button.addEventListener('click', () => selectControlTab(tab));
 for (const id of ['screen-resizer', 'connector-resizer', 'wecom-resizer']) {
   const handle = byId(id);
   const resize = x => {
@@ -1739,6 +1864,7 @@ ui.connectorRemove.addEventListener('click', () => {
     () => mutate('remove', { name: connector.name }, connector.name));
 });
 ui.refresh.addEventListener('click', () => void refresh());
+ui.headerRefresh.addEventListener('click', () => void (usb ? refresh() : connect(true)));
 ui.clear.addEventListener('click', () => {
   clearDraft();
   message(ui.feedback, '');
@@ -1757,6 +1883,7 @@ document.addEventListener('keydown', event => {
   if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing) return;
   if (!ui.connectorConfirm.hidden) closeConnectorConfirm(true);
   else if (activeDrawer) closeDrawer();
+  else if (activeControlTab === 'wecom') { selectControlTab('mcp'); ui.wecomOpen.focus?.(); }
   else return;
   event.preventDefault();
 });
@@ -1828,6 +1955,11 @@ if (!navigator.serial || !isSecureContext) {
   message(ui.connection, '当前页面不支持 USB 配置。请用桌面版 Chrome 或 Edge 打开 HTTPS 地址。', 'warning');
 }
 setControls();
+ui.dashboardActions.append(ui.wecomPanel);
+ui.deviceSidebar.append(ui.storageSection, ui.managementSection, ui.connectionSection);
+ui.deviceWorkspace.append(ui.pendingPanel);
+ui.pendingPanel.append(ui.pendingSync);
+selectControlTab('network');
 void showWorkspaceView();
 if (navigator.serial && isSecureContext) void connect(false, true);
 void loadFirmwareRelease().then(release => {

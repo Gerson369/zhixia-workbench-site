@@ -5,22 +5,29 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <title>知夏工作台 · 桌面机器人配置</title>
-  <link rel="stylesheet" href="./workbench.css?v=web-1.0.2">
+  <link rel="stylesheet" href="./workbench.css?v=web-1.0.3">
   <link rel="stylesheet" href="./acceptance.css">
-  <script type="module" src="./workbench.mjs?v=web-1.0.2"></script>
+  <script type="module" src="./workbench.mjs?v=web-1.0.3"></script>
 </head>
 <body>
   <main class="workbench dashboard unified-workbench">
     <header class="masthead" id="home">
       <div class="brand">
         <h1><a id="home-link" class="home-link" href="#home" aria-label="知夏工作台首页">知夏工作台</a></h1>
-        <span class="web-version">网页 v1.0.2</span>
+        <span class="web-version">网页 v1.0.3</span>
       </div>
       <nav class="section-links" aria-label="主导航">
         <a id="device-view-link" href="#home" aria-current="page">设备总览</a>
         <a id="firmware-view-link" href="#firmware">固件更新</a>
         <a id="acceptance-view-link" href="#acceptance">问题与验收</a>
       </nav>
+      <div class="header-device" aria-label="设备状态">
+        <strong id="header-device-name">林知夏</strong>
+        <span id="header-usb" class="status-badge"><span class="state-dot" aria-hidden="true"></span><span id="header-usb-text">USB 未连接</span></span>
+        <span>固件 <code id="header-firmware">—</code></span>
+        <span>电量 <code id="header-battery">—</code></span>
+      </div>
+      <button id="header-refresh" type="button" class="quiet" disabled>重新读取设备</button>
       <button id="disconnect-button" type="button" class="quiet disconnect-action" hidden>断开 USB</button>
     </header>
     <div id="workspace-status" class="feedback workspace-alert" data-tone="warning" hidden>
@@ -88,16 +95,18 @@
     </section>
 
     <section class="panel pending-panel" id="pending-panel" aria-labelledby="pending-heading" hidden>
+      <div id="pending-resizer" class="drawer-resizer" role="separator" tabindex="0" aria-label="调整待写入侧栏宽度" aria-orientation="vertical"></div>
       <div class="panel-title">
-        <div><h2 id="pending-heading">待写入机器人</h2><p class="secondary">逐项写入并回读确认。断开前未写入的项目会清空；密码和 Secret 只留在本次页面内存中。</p></div>
-        <button id="pending-sync" class="primary" type="button">写入机器人</button>
+        <div><h2 id="pending-heading">待写入变更</h2><p class="secondary">逐项写入并回读确认。断开前未写入的项目会清空；密码和 Secret 只留在本次页面内存中。</p></div>
+        <button id="pending-sync" class="primary" type="button">一键写入设备</button>
       </div>
       <ol id="pending-list" class="pending-list"></ol>
+      <p id="pending-empty" class="secondary">暂无待写入变更。</p>
       <p id="pending-status" class="feedback" role="status"></p>
     </section>
 
     <div class="dashboard-body">
-      <div class="device-sidebar">
+      <div class="device-sidebar" id="device-sidebar">
       <section class="panel" aria-labelledby="screen-heading">
         <div class="panel-title">
           <h2 id="screen-heading">机器人实时屏幕</h2>
@@ -143,7 +152,12 @@
       </section>
       </div>
 
-      <div class="dashboard-actions">
+      <div class="dashboard-actions" id="dashboard-actions">
+        <div class="control-tabs" role="tablist" aria-label="设备配置">
+          <button id="tab-network" type="button" role="tab" aria-selected="true" aria-controls="wifi">网络</button>
+          <button id="tab-mcp" type="button" role="tab" aria-selected="false" aria-controls="connectors">连接器 MCP</button>
+          <button id="tab-wecom" type="button" role="tab" aria-selected="false" aria-controls="wecom-panel">企业微信</button>
+        </div>
         <section class="panel connectors" id="connectors" aria-labelledby="connector-heading">
           <div class="panel-title">
             <div class="heading-group">
@@ -153,6 +167,7 @@
             <button id="connector-add" class="primary" type="button" aria-expanded="false" aria-controls="connector-management">添加连接器</button>
           </div>
           <p id="saved-empty" class="feedback" role="status">等待连接机器人，尚未读取配置。</p>
+          <div class="mcp-table-head" aria-hidden="true"><span>名称</span><span>类型</span><span>工具数</span><span>状态</span><span>操作</span></div>
           <ul class="saved-connectors" id="saved-connectors"></ul>
           <div class="connector-detail" id="connector-detail" hidden>
             <div>
@@ -233,19 +248,26 @@
             <progress id="wecom-progress" max="3" value="0" aria-label="企微连接进度" hidden></progress>
             <button id="wecom-access" class="secondary-button" type="button" hidden>开始配置</button>
             <div id="wecom-controls" hidden>
-              <p class="secondary" id="wecom-draft-policy">关上面板后可以回来接着填。点击「连接企微账号」时会清空 Bot ID 和 Secret 输入框。撤销授权、断开 USB 或离开网页时清空本次未提交的输入。</p>
+              <p class="secondary" id="wecom-draft-policy">加入待写入后会清空 Bot ID 和 Secret 输入框；只有点击「一键写入设备」才会发给机器人。断开 USB 或离开网页时清空本次未提交的输入。</p>
               <div class="actions">
                 <button id="wecom-refresh" class="quiet" type="button">读取企微配置与最近会话</button>
               </div>
               <p id="wecom-account" class="secondary operation-status"></p>
-              <div class="mcp-fields">
-                <label for="wecom-name">机器人名称<input id="wecom-name" maxlength="32" autocomplete="off"></label>
-                <label for="wecom-bot-id">Bot ID<input id="wecom-bot-id" type="password" maxlength="128" autocomplete="off"></label>
-                <label for="wecom-secret">Secret<input id="wecom-secret" type="password" maxlength="256" autocomplete="new-password" aria-describedby="wecom-draft-policy"></label>
+              <div id="wecom-saved-account" class="saved-account" hidden>
+                <button id="wecom-saved-name" type="button" class="quiet" aria-label="编辑已绑定的企微机器人名称"></button>
+                <span class="state-dot" aria-hidden="true"></span><span>机身已绑定</span>
               </div>
-              <label class="toggle-row" for="wecom-read-aloud"><input id="wecom-read-aloud" type="checkbox" disabled> 收到已绑定会话的文字时朗读</label>
+              <div id="wecom-credentials" class="mcp-fields">
+                <label for="wecom-name">机器人名称<input id="wecom-name" maxlength="32" autocomplete="off"></label>
+                <label for="wecom-bot-id">Bot ID<input id="wecom-bot-id" type="password" maxlength="128" autocomplete="off" placeholder="从企业微信复制 Bot ID"><small>仅首次连接账号时填写。</small></label>
+                <label for="wecom-secret">Secret<input id="wecom-secret" type="password" maxlength="256" autocomplete="new-password" aria-describedby="wecom-draft-policy" placeholder="从企业微信复制 Secret"><small>不会在网页中显示已保存的值。</small></label>
+              </div>
+              <div id="wecom-name-editor" class="inline-editor" hidden><label for="wecom-edit-name">机器人新名称<input id="wecom-edit-name" maxlength="32" autocomplete="off"></label><button id="wecom-name-save" class="quiet" type="button">加入待写入</button></div>
+              <label class="toggle-row" for="wecom-read-aloud"><span>收到已绑定会话的文字时朗读</span><input id="wecom-read-aloud" class="switch-input" type="checkbox" role="switch" disabled><span class="switch-track" aria-hidden="true"></span></label>
+              <p id="wecom-aloud-help" class="secondary"></p>
               <button id="wecom-save" class="primary" type="button" disabled>保存企微设置到机器人</button>
-              <p id="wecom-targets" class="secondary operation-status"></p>
+              <div id="wecom-targets" class="target-list" role="group" aria-label="已绑定的企微会话"></div>
+              <div id="wecom-target-editor" class="inline-editor" hidden><label for="wecom-target-name">会话新名称<input id="wecom-target-name" maxlength="32" autocomplete="off"></label><button id="wecom-target-save" class="quiet" type="button">加入待写入</button></div>
               <p class="secondary">显示「企微长连接已接通」后，给企微机器人发一条消息，群聊中请先 @ 它。再读取最近会话，选中发信人并设置语音称呼。绑定与朗读开关都需保存到机身。</p>
               <div class="mcp-fields">
                 <label for="wecom-discovered">最近会话<select id="wecom-discovered"></select></label>

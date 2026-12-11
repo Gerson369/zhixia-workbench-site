@@ -23,6 +23,7 @@
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body { margin: 0; }
+
 button, textarea, input, select { font: inherit; }
 a, button, textarea, input, select { scroll-margin-block: 12px; }
 :is(a, button, textarea, input, select, summary):focus-visible {
@@ -205,7 +206,7 @@ body:has(.unified-workbench) { min-height: 100vh; background: #1b1410; color: #f
 #wecom-progress { display: block; width: 100%; height: 8px; margin: 8px 0; accent-color: var(--accent); }
 #wecom-progress[hidden] { display: none; }
 @media (min-width: 901px) {
-  body:has(.workbench-drawer:not([hidden])) .workbench {
+  body:has(#connector-management:not([hidden]), #screen-drawer:not([hidden])) .workbench {
     width: calc(100% - var(--drawer-width, min(520px, 48vw)));
     margin-inline: auto var(--drawer-width, min(520px, 48vw));
   }
@@ -531,4 +532,84 @@ textarea::placeholder { color: var(--muted); }
   .wifi-fields { grid-template-columns: minmax(0, 1fr); }
   .guide-paths { grid-template-columns: minmax(0, 1fr); }
   .section-links a, button, :is(input, select, textarea), .config-details summary { min-height: 40px; }
+}
+
+/* Compact workbench: the queue owns its own column and never covers controls. */
+body:has(.unified-workbench) { background: #121212; color: #e8e8e8; }
+.unified-workbench {
+  --surface: #1e1e1e; --raised: #252525; --field: #171717;
+  --line: #333; --control-line: #505050; --muted: #a7a7a7;
+  --accent: #d6a989; --accent-hover: #edc2a5; --on-accent: #191919;
+  width: min(calc(100% - var(--pending-width, 280px) - 34px), 1600px); max-width: none;
+  margin: 0 calc(var(--pending-width, 280px) + 22px) 0 auto;
+  font-size: 14px;
+}
+.unified-workbench *, .unified-workbench *::before, .unified-workbench *::after {
+  animation: none !important; transition: none !important; box-shadow: none !important;
+}
+.unified-workbench :is(.secondary, .privacy, small, .web-version) { font-size: 12px; }
+.unified-workbench :is(code, #connected-version, #header-firmware, #header-battery, #wifi-current) {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+.unified-workbench .dashboard-body { grid-template-columns: minmax(280px, 1fr) minmax(0, 2fr); gap: 10px; }
+.unified-workbench .panel { border-radius: 6px; padding: 12px; background: var(--surface); }
+.unified-workbench .connection { border-inline-start: 1px solid var(--line); }
+.header-device { display: flex; align-items: center; gap: 12px; margin-inline-start: auto; white-space: nowrap; font-size: 12px; }
+.header-device strong { font-size: 14px; }
+.status-badge { display: inline-flex; align-items: center; gap: 6px; }
+.state-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #777; flex: none; }
+.status-badge[data-tone="ok"] .state-dot, .saved-account .state-dot { background: #61b88b; }
+.masthead .disconnect-action { margin-inline-start: 0; }
+.pending-panel {
+  position: fixed; z-index: 5; inset: 60px 10px 10px auto; width: var(--pending-width, 280px);
+  display: flex; flex-direction: column; overflow: auto;
+}
+.pending-panel .panel-title { display: block; }
+.pending-panel .panel-title > div { min-width: 0; }
+.pending-panel .panel-title > button { position: sticky; top: 100%; width: 100%; margin-top: 12px; }
+.pending-panel .pending-list { flex: 1; padding-inline-start: 22px; }
+.pending-panel > #pending-sync { width: 100%; margin-top: 12px; }
+.pending-panel .pending-list li { overflow-wrap: anywhere; }
+#pending-resizer { left: -4px; }
+.control-tabs { display: flex; gap: 0; margin-bottom: 10px; border-bottom: 1px solid var(--line); }
+.control-tabs button { border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; color: var(--muted); padding: 8px 14px; }
+.control-tabs button[aria-selected="true"] { color: #f0f0f0; border-bottom-color: var(--accent); }
+#wecom-panel { position: static; inset: auto; width: 100%; max-height: none; margin-bottom: 12px; border: 1px solid var(--line); border-radius: 6px; padding: 12px; overflow: visible; }
+#wecom-resizer { display: none; }
+body:has(.unified-workbench #connector-management:not([hidden]), .unified-workbench #screen-drawer:not([hidden])) .workbench {
+  width: calc(100% - var(--drawer-width, min(520px, 48vw)) - var(--pending-width, 280px) - 34px);
+  margin-inline: auto calc(var(--drawer-width, min(520px, 48vw)) + var(--pending-width, 280px) + 22px);
+}
+.saved-account, .target-list { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.saved-account[hidden], .target-list[hidden] { display: none; }
+.target-list .target-button, .saved-account button { max-width: 100%; overflow-wrap: anywhere; }
+.inline-editor { display: flex; align-items: end; gap: 8px; margin: 8px 0; }
+.inline-editor label { flex: 1; }
+.toggle-row { justify-content: space-between; gap: 12px; }
+.switch-input { position: absolute; width: 40px; height: 22px; opacity: 0; }
+.switch-track { width: 40px; height: 22px; border: 1px solid #666; border-radius: 8px; background: #424242; position: relative; flex: none; }
+.switch-track::after { content: ''; position: absolute; inset: 3px auto auto 3px; width: 14px; height: 14px; border-radius: 5px; background: #eee; }
+.switch-input:checked + .switch-track { background: #49775d; border-color: #6cb489; }
+.switch-input:checked + .switch-track::after { left: 21px; }
+.switch-input:disabled + .switch-track { opacity: .42; }
+.switch-input:focus-visible + .switch-track { outline: 2px solid var(--accent); outline-offset: 2px; }
+.mcp-table-head, .saved-connectors .connector-button { display: grid; grid-template-columns: minmax(120px, 2fr) 1fr 70px 80px 70px; gap: 8px; align-items: center; }
+.mcp-table-head { padding: 6px 8px; color: var(--muted); font-size: 12px; border-bottom: 1px solid var(--line); }
+.saved-connectors .connector-button { width: 100%; text-align: left; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; padding: 9px 8px; }
+.saved-connectors .connector-button > :last-child { color: var(--accent); text-align: right; }
+.saved-connectors { display: block; padding: 0; }
+.saved-connectors li { margin: 0; }
+@media (max-width: 1100px) {
+  .unified-workbench { width: calc(100% - 20px); margin: 0 auto; }
+  .pending-panel { position: static; width: 100%; max-height: none; }
+  #pending-resizer { display: none; }
+  .pending-panel .panel-title { display: flex; }
+  body:has(.unified-workbench #connector-management:not([hidden]), .unified-workbench #screen-drawer:not([hidden])) .workbench { width: calc(100% - var(--drawer-width, min(520px, 48vw))); margin-inline: auto var(--drawer-width, min(520px, 48vw)); }
+}
+@media (max-width: 760px) {
+  .unified-workbench .dashboard-body { grid-template-columns: 1fr; }
+  .header-device { order: 3; width: 100%; margin: 0; flex-wrap: wrap; }
+  .mcp-table-head { display: none; }
+  .saved-connectors .connector-button { grid-template-columns: 1fr 1fr; }
+  .saved-connectors .connector-button > :last-child { text-align: left; }
 }
