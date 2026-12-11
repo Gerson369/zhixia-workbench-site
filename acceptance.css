@@ -47,3 +47,31 @@
   margin: 0;
   color: var(--muted);
 }
+
+.legacy-issue-group {
+  border-block-start: 1px solid var(--line);
+}
+.legacy-acceptance > p { margin-block-end: 8px; }
+.legacy-issue-group > summary {
+  padding: 10px 0;
+  cursor: pointer;
+  font-weight: 650;
+}
+.legacy-issue-group > summary:hover,
+.legacy-issue-group[open] > summary { color: var(--accent-hover); }
+.legacy-issue-count,
+.legacy-issue-code,
+.legacy-issue-state {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+.legacy-issue-count { margin-inline-start: 4px; white-space: nowrap; }
+.legacy-issue-code { font-variant-numeric: tabular-nums; }
+.legacy-issues li { grid-template-columns: minmax(0, 1fr) minmax(0, 38%); }
+.legacy-issue-group ul { margin-block: 0 12px; }
+.legacy-issues p { overflow-wrap: anywhere; }
+
+@media (max-width: 600px) {
+  .legacy-issues li { grid-template-columns: minmax(0, 1fr); }
+}

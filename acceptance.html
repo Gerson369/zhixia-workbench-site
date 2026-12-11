@@ -6,7 +6,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <title>问题与验收 · 知夏工作台</title>
   <link rel="stylesheet" href="./workbench.css?v=web-1.0.6">
-  <link rel="stylesheet" href="./acceptance.css">
+  <link rel="stylesheet" href="./acceptance.css?v=legacy-issues-1">
 </head>
 <body>
   <main class="workbench acceptance-page">
@@ -23,7 +23,8 @@
     </header>
 
     <section class="panel" aria-labelledby="issues-heading">
-      <h2 id="issues-heading">工作台验收记录</h2>
+      <h2 id="issues-heading">当前官网验收</h2>
+      <p class="secondary"><a class="back-link" href="#legacy-acceptance">查看旧版控制台的 160 项记录</a></p>
       <p class="secondary">记录涵盖官网操作、设备配置与机身使用。每项注明是线上复核、自动测试还是真机验收。</p>
       <p class="acceptance-summary">
         <span>共 <strong>19</strong> 项</span>
@@ -127,6 +128,887 @@
           <p>1.1.0 支持从网页配置企业微信账号和绑定已收到消息的会话，仍待真机验收。语音高级诊断、知识卡编辑和迁移另待接入。</p>
         </li>
       </ul>
+    </section>
+
+    <section class="panel legacy-acceptance" id="legacy-acceptance" aria-labelledby="legacy-acceptance-heading">
+      <h2 id="legacy-acceptance-heading">旧版控制台记录</h2>
+      <p class="secondary">共 160 项，来自本机控制台截至 2026 年 12 月 7 日的记录。各条状态对应当时的控制台、固件和测试环境。点击分类查看详情。</p>
+      <details class="legacy-issue-group">
+        <summary>2026-12-07｜1.0.58 日历查询与播报 <span class="legacy-issue-count">6 项</span></summary>
+        <ul class="acceptance-list legacy-issues">
+          <li data-legacy-issue="R01">
+            <h3><span class="legacy-issue-code">R01</span> 查询提示持续到回答</h3>
+            <span class="legacy-issue-state">真机与用户共同通过</span>
+            <p>旧版提示固定 5 秒收起。新版按查询状态保留提示，正文出声时切换到配对字幕。用户确认第一遍查到，查询提示一直显示到开始播报。设备记录到约 12 秒等待、字幕对齐和回到收听。</p>
+          </li>
+          <li data-legacy-issue="R02">
+            <h3><span class="legacy-issue-code">R02</span> 第一次查日历</h3>
+            <span class="legacy-issue-state">真机与用户共同通过</span>
+            <p>首次查询只核对凯如斯的日历工具。模拟验证其他连接器离线仍能查，并覆盖未来一个月的完整日期。旧故障未采到当时的工具返回。 用户随后在 1.0.58 真机首问查到本周课程，并确认查询提示保留到播报。</p>
+          </li>
+          <li data-legacy-issue="R03">
+            <h3><span class="legacy-issue-code">R03</span> 群成员匹配</h3>
+            <span class="legacy-issue-state">离线验收通过</span>
+            <p>先说已绑定测试群、再说成员甲时，保留群聊并按名单纠正同音字。无法发送真实通知时暂停。未向真实群发送测试。</p>
+          </li>
+          <li data-legacy-issue="R04">
+            <h3><span class="legacy-issue-code">R04</span> 半句断电</h3>
+            <span class="legacy-issue-state">故障原因待确认</span>
+            <p>新版等语音和查询任务结束才允许空闲关机。升级时备份旧版且仅更新应用分区，首次写入后需要手动开机，随后回读 1.0.58。</p>
+          </li>
+          <li data-legacy-issue="R05">
+            <h3><span class="legacy-issue-code">R05</span> 退下后告别字幕残留</h3>
+            <span class="legacy-issue-state">真机与用户共同通过</span>
+            <p>已备份 1.0.58 并回读确认 1.0.59。用户确认告别有声音和字幕，随后字幕自动收起。屏幕采样也记录到气泡收起。验收期间记录到一次软件重启，随后设备保持在线。</p>
+          </li>
+          <li data-legacy-issue="R06">
+            <h3><span class="legacy-issue-code">R06</span> 企业微信群里真正 @ 成员</h3>
+            <span class="legacy-issue-state">待实现</span>
+            <p>机器人可以在指定群中匹配成员姓名。验收需要确认该成员收到平台的实际提醒，普通文字中的 @ 不计入。</p>
+          </li>
+        </ul>
+      </details>
+      <details class="legacy-issue-group">
+        <summary>产品、Muse 和运行方式 <span class="legacy-issue-count">7 项</span></summary>
+        <ul class="acceptance-list legacy-issues">
+          <li data-legacy-issue="A01">
+            <h3><span class="legacy-issue-code">A01</span> 原厂对话能力和自定义入口</h3>
+            <span class="legacy-issue-state">已定</span>
+            <p>原厂 1.6.0 能做天气、新闻、音乐、提醒、拍照等日常任务。原厂应用未找到填自定义地址、密钥和模型的入口，由此启动专属固件开发。</p>
+          </li>
+          <li data-legacy-issue="A02">
+            <h3><span class="legacy-issue-code">A02</span> Muse 个人助手接入</h3>
+            <span class="legacy-issue-state">另一套企微机器人已接入，样机的调用入口待确认</span>
+            <p>据用户说明，另一套企微机器人已接入 Muse。此前截图已记录 Muse 发起外部 MCP 调用。历史验收待核实获授权的 API 或 MCP 能否复用，以及两台机器人能否经企微进行联动。</p>
+          </li>
+          <li data-legacy-issue="A03">
+            <h3><span class="legacy-issue-code">A03</span> 把烧录教程当成配置入口</h3>
+            <span class="legacy-issue-state">已澄清</span>
+            <p>淘宝附件里含 AI Flow、UiFlow2 和 Web Burner 的开发或烧录教程。现有机器人配置使用小伴控制台，刷固件使用单独的更新流程。</p>
+          </li>
+          <li data-legacy-issue="A04">
+            <h3><span class="legacy-issue-code">A04</span> 专属中文固件的首版范围</h3>
+            <span class="legacy-issue-state">已定</span>
+            <p>简体中文、可选小智／自定义对话、分段语音、触屏与自定义唤醒、连接器，以及原有表情、灯光、舵机和摄像头。第三方固件截图是功能参考。</p>
+          </li>
+          <li data-legacy-issue="A05">
+            <h3><span class="legacy-issue-code">A05</span> 关电脑后能否对话</h3>
+            <span class="legacy-issue-state">已验证部分</span>
+            <p>机器人接电并连 Wi-Fi 后，已保存的小智服务可用。已同步的支持直连的远程 MCP 由机器人自行调用。自定义对话还取决于已配置的聊天、识别和播报接口可达。</p>
+          </li>
+          <li data-legacy-issue="A06">
+            <h3><span class="legacy-issue-code">A06</span> 是否一定需要阿里云 ECS</h3>
+            <span class="legacy-issue-state">已定</span>
+            <p>用户最终选择优先做机器人直连。现有 ECS 可作为需要网关常开的方案，已有部署准备，暂无实际部署验收。ima、扩展 HTTP API、指定 CLI 和不受直连支持的传输仍有外部运行依赖。</p>
+          </li>
+          <li data-legacy-issue="A07">
+            <h3><span class="legacy-issue-code">A07</span> 开发阶段如何查 M5Stack 官方资料</h3>
+            <span class="legacy-issue-state">已有记录</span>
+            <p>用户提供了 M5Stack Assistant 的 ClawHub 安装入口。项目留有技能包与安装记录，用于查产品和开发资料。这里的技能属于开发辅助。</p>
+          </li>
+        </ul>
+      </details>
+      <details class="legacy-issue-group">
+        <summary>电脑连接、配对、恢复和迁移 <span class="legacy-issue-count">9 项</span></summary>
+        <ul class="acceptance-list legacy-issues">
+          <li data-legacy-issue="B01">
+            <h3><span class="legacy-issue-code">B01</span> 设备 IP 在浏览器打不开</h3>
+            <span class="legacy-issue-state">已恢复过，弱网待复查</span>
+            <p>机器人曾显示 样机局域网地址 和二维码，电脑打不开页面。当前电脑控制台可以回读设备，历史上也出现过间歇超时。</p>
+          </li>
+          <li data-legacy-issue="B02">
+            <h3><span class="legacy-issue-code">B02</span> 网页要求一直停在设置</h3>
+            <span class="legacy-issue-state">已改</span>
+            <p>未配对时需在机器人打开设置窗口。配对后控制台可在机器人其他界面读取配置，免去每次回到设置页。另有重新读取入口。</p>
+          </li>
+          <li data-legacy-issue="B03">
+            <h3><span class="legacy-issue-code">B03</span> 插上 USB 后自动发现机器人</h3>
+            <span class="legacy-issue-state">部分实现</span>
+            <p>控制台有局域网发现、候选设备和手动地址入口。仅插 USB 后自动找到并完成配对，以及自动切换目标机器人，尚无完整验收。</p>
+          </li>
+          <li data-legacy-issue="B04">
+            <h3><span class="legacy-issue-code">B04</span> 连不上时如何知道原因</h3>
+            <span class="legacy-issue-state">部分实现</span>
+            <p>已有提示区分连接、配对、设备设置窗口和超时。网络故障都能一键修复，以及各种故障的实机覆盖，仍待完成。</p>
+          </li>
+          <li data-legacy-issue="B05">
+            <h3><span class="legacy-issue-code">B05</span> 配对与更换地址让总览拉长</h3>
+            <span class="legacy-issue-state">已改</span>
+            <p>从大段展开表单改成「连接设置」弹窗，成功后返回原来的工作位置。</p>
+          </li>
+          <li data-legacy-issue="B06">
+            <h3><span class="legacy-issue-code">B06</span> 停止电脑网关后找不到重连</h3>
+            <span class="legacy-issue-state">已改</span>
+            <p>控制台可启动或停止网关。停止网关后仍可通过本机管理页看设备与配置。</p>
+          </li>
+          <li data-legacy-issue="B07">
+            <h3><span class="legacy-issue-code">B07</span> 退出后提示“无法访问此站点”</h3>
+            <span class="legacy-issue-state">已有重开入口</span>
+            <p>127.0.0.1:8766 由本机程序提供。退出整个程序后，从本机「机器人控制台」快捷方式或项目启动入口重新打开。</p>
+          </li>
+          <li data-legacy-issue="B08">
+            <h3><span class="legacy-issue-code">B08</span> 换电脑后控制台和凭据怎么办</h3>
+            <span class="legacy-issue-state">待迁移验收</span>
+            <p>固件和已写入的直连配置保存在机器人。新电脑还需运行控制台并完成配对，电脑端私密配置另行迁移。已有操作说明，暂无另一台电脑实测。</p>
+          </li>
+          <li data-legacy-issue="B09">
+            <h3><span class="legacy-issue-code">B09</span> 换电脑后的安装和迁移</h3>
+            <span class="legacy-issue-state">新版控制台已提供加密迁移，待新电脑实地验收</span>
+            <p>1.21.4 的「换电脑备份」可以导出、核验和在空白配置恢复，六项模拟通过。新电脑安装本机工作台后，需要重新配对机器人。</p>
+          </li>
+        </ul>
+      </details>
+      <details class="legacy-issue-group">
+        <summary>控制台布局、画面和同步 <span class="legacy-issue-count">16 项</span></summary>
+        <ul class="acceptance-list legacy-issues">
+          <li data-legacy-issue="C01">
+            <h3><span class="legacy-issue-code">C01</span> 原控制台布局松散</h3>
+            <span class="legacy-issue-state">已改</span>
+            <p>按用户选择采用 C 深色控制台加 A 信息布局，压缩留白，调整总览字号、信息优先级和排版。</p>
+          </li>
+          <li data-legacy-issue="C02">
+            <h3><span class="legacy-issue-code">C02</span> 总览和语音与唤醒重复</h3>
+            <span class="legacy-issue-state">已改</span>
+            <p>语音与唤醒并入总览，移除重复导航。</p>
+          </li>
+          <li data-legacy-issue="C03">
+            <h3><span class="legacy-issue-code">C03</span> 连接器逐个占整行</h3>
+            <span class="legacy-issue-state">已改</span>
+            <p>已配置和未配置的连接器并排显示名称及小字状态，适配窄屏。</p>
+          </li>
+          <li data-legacy-issue="C04">
+            <h3><span class="legacy-issue-code">C04</span> ima、MCP、API、CLI 自动展开</h3>
+            <span class="legacy-issue-state">已改</span>
+            <p>默认收起，点名称或按钮再进入配置弹窗。</p>
+          </li>
+          <li data-legacy-issue="C05">
+            <h3><span class="legacy-issue-code">C05</span> 凯如斯编辑时上下出现两套表单</h3>
+            <span class="legacy-issue-state">已改</span>
+            <p>编辑统一进入一个弹窗，保存、取消和关闭各有明确结果。</p>
+          </li>
+          <li data-legacy-issue="C06">
+            <h3><span class="legacy-issue-code">C06</span> 同步按钮藏在长侧栏底部</h3>
+            <span class="legacy-issue-state">已改</span>
+            <p>待同步操作放在侧栏上方，设备和容量信息跨页常驻。</p>
+          </li>
+          <li data-legacy-issue="C07">
+            <h3><span class="legacy-issue-code">C07</span> 保存后何时生效</h3>
+            <span class="legacy-issue-state">已验证</span>
+            <p>最新约定是逐项累计，支持撤销，点「同步到机器人」统一生效。凯如斯的一次同步已由用户确认成功且页面没有跳走。</p>
+          </li>
+          <li data-legacy-issue="C08">
+            <h3><span class="legacy-issue-code">C08</span> 断开连接器后机器人仍能调用</h3>
+            <span class="legacy-issue-state">已有同步机制，逐项待验</span>
+            <p>删除或断开也应列入待同步。同步后查实际生效配置和一次真实调用，避免把电脑配置变化误认为设备已生效。</p>
+          </li>
+          <li data-legacy-issue="C09">
+            <h3><span class="legacy-issue-code">C09</span> 直连同步失败和待办状态</h3>
+            <span class="legacy-issue-state">已见失败保留</span>
+            <p>历史出现「直连同步未完成」，待同步项保留，设备沿用上次设置。失败原因和当时引起失败的两条编辑缺少完整日志。</p>
+          </li>
+          <li data-legacy-issue="C10">
+            <h3><span class="legacy-issue-code">C10</span> 已配置、已发现、已同步、在线容易混淆</h3>
+            <span class="legacy-issue-state">已改</span>
+            <p>控制台区分电脑发现、上次配对、设备回读和待同步状态。能看见工具名称还需实际调用验证。</p>
+          </li>
+          <li data-legacy-issue="C11">
+            <h3><span class="legacy-issue-code">C11</span> 想看到机器人真实屏幕</h3>
+            <span class="legacy-issue-state">已验证</span>
+            <p>电脑已读到真实 LCD 画面，可手动或自动刷新。历史上抓取画面超时，在线状态和更新时间可用于核对。</p>
+          </li>
+          <li data-legacy-issue="C12">
+            <h3><span class="legacy-issue-code">C12</span> 总览预览过大，切页后消失</h3>
+            <span class="legacy-issue-state">已改</span>
+            <p>画面缩小，增加固定画面选项，切页时可继续查看。</p>
+          </li>
+          <li data-legacy-issue="C13">
+            <h3><span class="legacy-issue-code">C13</span> 设备信息看不全</h3>
+            <span class="legacy-issue-state">已有模块</span>
+            <p>总览有固件与控制台版本、硬件规格、设备内运行组件和容量。产品资料标示 ESP32-S3、16 MB 闪存、8 MB PSRAM、2.0 英寸 320 × 240 触屏。内存使用以设备回读为准。</p>
+          </li>
+          <li data-legacy-issue="C14">
+            <h3><span class="legacy-issue-code">C14</span> 怎么知道有新版和更新是否成功</h3>
+            <span class="legacy-issue-state">已改</span>
+            <p>控制台显示当前固件、可更新版本和更新按钮。更新后以真机版本回读为准。</p>
+          </li>
+          <li data-legacy-issue="C15">
+            <h3><span class="legacy-issue-code">C15</span> 点更新固件时报身份确认失败</h3>
+            <span class="legacy-issue-state">曾恢复</span>
+            <p>历史报无法同时确认 Wi-Fi 和 USB 对应同一台机器人。后来安装成功并读到新版本。双链路断开、插错设备等失败场景仍需按提示处理。</p>
+          </li>
+          <li data-legacy-issue="C16">
+            <h3><span class="legacy-issue-code">C16</span> 保存按钮太亮和重启后生效提示</h3>
+            <span class="legacy-issue-state">已有显示</span>
+            <p>已保存和待生效分开显示。只有内容变化时突出保存，确认设备运行配置后再显示已生效。</p>
+          </li>
+        </ul>
+      </details>
+      <details class="legacy-issue-group">
+        <summary>模型、音色和默认角色 <span class="legacy-issue-count">19 项</span></summary>
+        <ul class="acceptance-list legacy-issues">
+          <li data-legacy-issue="D01">
+            <h3><span class="legacy-issue-code">D01</span> 服务刷新后跳回小智</h3>
+            <span class="legacy-issue-state">已改</span>
+            <p>早期默认小智，后续用户以所选服务为准。网页草稿、设备已保存配置和当前运行服务分开显示。</p>
+          </li>
+          <li data-legacy-issue="D02">
+            <h3><span class="legacy-issue-code">D02</span> 自定义 API 手填步骤太多</h3>
+            <span class="legacy-issue-state">已有预设</span>
+            <p>DeepSeek、千问及其他服务商可选，按预设填写接口地址。手动配置也可用。</p>
+          </li>
+          <li data-legacy-issue="D03">
+            <h3><span class="legacy-issue-code">D03</span> 输入密钥后如何选模型</h3>
+            <span class="legacy-issue-state">已有入口</span>
+            <p>支持识别可用模型并选择。未检测到的模型或语音能力仍需看供应商响应。</p>
+          </li>
+          <li data-legacy-issue="D04">
+            <h3><span class="legacy-issue-code">D04</span> 换 DeepSeek 后有没有声音</h3>
+            <span class="legacy-issue-state">已有分路配置</span>
+            <p>聊天、语音识别、语音播报和具体音色分别选择。更换聊天模型后是否能听和说，取决于相应语音接口。</p>
+          </li>
+          <li data-legacy-issue="D05">
+            <h3><span class="legacy-issue-code">D05</span> 音色列表、试听和保存</h3>
+            <span class="legacy-issue-state">部分验证</span>
+            <p>自定义音色选择和试听可用，DeepSeek Stella／Tide 有试听记录。各服务商及机器人实际切换后的音色仍应按使用的组合核对。</p>
+          </li>
+          <li data-legacy-issue="D06">
+            <h3><span class="legacy-issue-code">D06</span> 机身里选 alloy 后，小智声音没变</h3>
+            <span class="legacy-issue-state">已澄清</span>
+            <p>机身里的 nova、alloy 等是自定义音色。小智音色跟随绑定平台的智能体，需从该智能体配置。</p>
+          </li>
+          <li data-legacy-issue="D07">
+            <h3><span class="legacy-issue-code">D07</span> 小智网页找不到绑定设备和常规音色入口</h3>
+            <span class="legacy-issue-state">待排查</span>
+            <p>手机已添加设备，网页曾显示 0 台设备或智能体未绑定。是否使用同一账户和同一绑定平台尚待对齐。</p>
+          </li>
+          <li data-legacy-issue="D08">
+            <h3><span class="legacy-issue-code">D08</span> 小智六位验证码不出现</h3>
+            <span class="legacy-issue-state">待排查</span>
+            <p>机器人重启、进入小伴后能正常对话，未播验证码。小智网页的声音复刻页是独立功能，无法代替已绑定智能体的常规音色设置。</p>
+          </li>
+          <li data-legacy-issue="D09">
+            <h3><span class="legacy-issue-code">D09</span> 小智后端模型和 TTS 的具体部署</h3>
+            <span class="legacy-issue-state">待确认</span>
+            <p>已见机器人连小智云并收到语音。共同开发记录未确认该商用服务的具体后台模型及合成部署。</p>
+          </li>
+          <li data-legacy-issue="D10">
+            <h3><span class="legacy-issue-code">D10</span> 机身点 DeepSeek 后只循环 GPT</h3>
+            <span class="legacy-issue-state">已有修正</span>
+            <p>历史可从 DeepSeek Flash 切进 GPT 列表但无法切回。后续 1.0.4 已回读 DeepSeek Flash，其他厂商的选择矩阵逐项待验。</p>
+          </li>
+          <li data-legacy-issue="D11">
+            <h3><span class="legacy-issue-code">D11</span> 广州天气误用 GPT‑4.1 mini</h3>
+            <span class="legacy-issue-state">待真机</span>
+            <p>旧天气接口报模型不受支持。后续确认设备已运行 DeepSeek Flash，但用户外出并换回小智，真实天气问答未验收。</p>
+          </li>
+          <li data-legacy-issue="D12">
+            <h3><span class="legacy-issue-code">D12</span> 自定义 API 区域杂乱</h3>
+            <span class="legacy-issue-state">已改</span>
+            <p>表单分聊天、识别和播报，手动地址与独立密钥集中在高级区域，预设、识别模型和试听放在各自模块。</p>
+          </li>
+          <li data-legacy-issue="D13">
+            <h3><span class="legacy-issue-code">D13</span> 保存后 API 密钥消失</h3>
+            <span class="legacy-issue-state">已改</span>
+            <p>输入框清空并显示「已设置／已隐藏」。设备回读用于确认是否已保存。</p>
+          </li>
+          <li data-legacy-issue="D14">
+            <h3><span class="legacy-issue-code">D14</span> 角色说明每次要手打拼音</h3>
+            <span class="legacy-issue-state">已改</span>
+            <p>可直接写中文，控制台会为已知专名补读音。连接器的中文名称和拼音也可单独编辑。</p>
+          </li>
+          <li data-legacy-issue="D15">
+            <h3><span class="legacy-issue-code">D15</span> 误把“易效能助理”当角色名</h3>
+            <span class="legacy-issue-state">已定</span>
+            <p>用户确认角色名用「成员甲」或「林知夏」，去掉泛称预设，当前使用林知夏相关设定。易效能是工具来源。</p>
+          </li>
+          <li data-legacy-issue="D16">
+            <h3><span class="legacy-issue-code">D16</span> 角色改名后唤醒词也要更新</h3>
+            <span class="legacy-issue-state">已验证当前值</span>
+            <p>当前设备已回读「你好林知夏」。角色说明能在控制台修改和保存，云端角色是否采用说明需要按服务区分。</p>
+          </li>
+          <li data-legacy-issue="D17">
+            <h3><span class="legacy-issue-code">D17</span> 小智忽略本地说明或调用错工具</h3>
+            <span class="legacy-issue-state">历史问题，见 D18</span>
+            <p>曾自称 StackChan 或温柔陪伴者，也曾拿设备状态或凯如斯工具来做自我介绍。小智的核心角色由绑定平台管理。</p>
+          </li>
+          <li data-legacy-issue="D18">
+            <h3><span class="legacy-issue-code">D18</span> 林知夏介绍怎么问</h3>
+            <span class="legacy-issue-state">已定并验收</span>
+            <p>「介绍一下你自己」可得到小智默认角色。说「林知夏，介绍一下你自己」或明确用易效能，会走介绍工具。用户接受这套问法及中文读取提示。</p>
+          </li>
+          <li data-legacy-issue="D19">
+            <h3><span class="legacy-issue-code">D19</span> 介绍中把专名说错</h3>
+            <span class="legacy-issue-state">仍有个案</span>
+            <p>见过「林之夏」「凯卢斯」「imi」等听写或播报。控制台有名称读音设置，云端识别与播报仍可能误读。本轮用户选择保留现行介绍用法。</p>
+          </li>
+        </ul>
+      </details>
+      <details class="legacy-issue-group">
+        <summary>唤醒、导航和机身表现 <span class="legacy-issue-count">23 项</span></summary>
+        <ul class="acceptance-list legacy-issues">
+          <li data-legacy-issue="E01">
+            <h3><span class="legacy-issue-code">E01</span> 最初说唤醒词没反应</h3>
+            <span class="legacy-issue-state">经历多次修复</span>
+            <p>早期「你好」「小班」「你好小伴」都叫不醒，点脸后小智可正常听答。已修过本地识别链路，后续确认能免触屏唤醒。</p>
+          </li>
+          <li data-legacy-issue="E02">
+            <h3><span class="legacy-issue-code">E02</span> 唤醒时说不同词和机器人自报口令不一致</h3>
+            <span class="legacy-issue-state">已澄清</span>
+            <p>真正生效的口令看控制台设备回读。机器人在对话中猜测的口令只是一段回答。</p>
+          </li>
+          <li data-legacy-issue="E03">
+            <h3><span class="legacy-issue-code">E03</span> 安静近场仍需喊七八遍</h3>
+            <span class="legacy-issue-state">待长期复查</span>
+            <p>历史出现靠近大声也无效，随后同一句一次可唤醒。固定语音和真人都有成功样本，远距离和长期成功率未验收。</p>
+          </li>
+          <li data-legacy-issue="E04">
+            <h3><span class="legacy-issue-code">E04</span> 唤醒推理被并发收音打断</h3>
+            <span class="legacy-issue-state">已有修复</span>
+            <p>历史定位到识别时的锁争用及片段被取消。已修正片段交接并加入回归测试。</p>
+          </li>
+          <li data-legacy-issue="E05">
+            <h3><span class="legacy-issue-code">E05</span> 电脑外放能听清但唤醒不识别</h3>
+            <span class="legacy-issue-state">历史已查</span>
+            <p>同一段测试音在点屏后可被小智听到。待机唤醒与云端收音是两条处理链，曾继续查回声处理和语音检测阈值。</p>
+          </li>
+          <li data-legacy-issue="E06">
+            <h3><span class="legacy-issue-code">E06</span> 说完唤醒词约等两秒才亮灯</h3>
+            <span class="legacy-issue-state">已优化，待量化</span>
+            <p>改为边收音边识别，命中就给短提示音和聆听灯，并提前收后续语音。最终唤醒耗时和不同距离仍需实测。</p>
+          </li>
+          <li data-legacy-issue="E07">
+            <h3><span class="legacy-issue-code">E07</span> 唤醒后是否要说完整应答</h3>
+            <span class="legacy-issue-state">已定</span>
+            <p>用户选择短回应加立即聆听，保留说完唤醒词就能接着说的交互。</p>
+          </li>
+          <li data-legacy-issue="E08">
+            <h3><span class="legacy-issue-code">E08</span> 普通讲话误唤醒、正常唤醒词偶尔漏识别</h3>
+            <span class="legacy-issue-state">待对照验收</span>
+            <p>1.0.13 小智云，唤醒词「你好林知夏」。用户确认「发生」「不要再发生」本轮未唤醒，也报告过较长的普通讲话误触发；约 40 厘米、正常发声时，有时一句能唤醒，有时需要多次。跟踪曾捕获一次从待机进入聆听的本地命中，后续 100 秒内普通讲话有语音活动但未再次命中。没有逐次对齐到用户报告的漏唤醒。1.0.14 保留原识别门槛，增加首选命令、置信度、命中位置和补帧标记。先以 40 厘米、自然声线验收，再分别对照说话朝向、背景声、同音近音和普通连续讲话，分别记录一次唤醒率和误触发。 用户在约 40 厘米对照中一次唤醒，仍报告平时会漏识别。参照小爱开放平台的声学场景测试，验收按距离、方向、背景声、正常声线与口音记录，不以一次成功判断稳定范围。 1.0.15 复测发现另一种误触发：小智播报林知夏介绍时，本地唤醒命中，机器人退出播报并重新收听。1.0.16 在答复播报期间禁用唤醒词打断，防止误触发清空播放队列；待机唤醒和点屏打断按原流程验收。 1.0.16 唤醒后调用易效能介绍一轮，播报期间没有新的唤醒命中，用户确认整段顺畅。</p>
+          </li>
+          <li data-legacy-issue="E09">
+            <h3><span class="legacy-issue-code">E09</span> 拼音能否自动显示四声</h3>
+            <span class="legacy-issue-state">已改</span>
+            <p>输入中文自动生成带调拼音，多音字和声调可编辑，读音栏直接展开。当前识别按无调拼音工作，用户接受这一行为。</p>
+          </li>
+          <li data-legacy-issue="E10">
+            <h3><span class="legacy-issue-code">E10</span> 进入小伴卡顿、白屏、连续重载三次</h3>
+            <span class="legacy-issue-state">曾复现，后来三轮正常</span>
+            <p>用户曾看到顶部栏收到约九成时卡住再白屏。之后连续进出三次正常，故障瞬间缺完整日志。</p>
+          </li>
+          <li data-legacy-issue="E11">
+            <h3><span class="legacy-issue-code">E11</span> 设置难返回，需要反复上滑</h3>
+            <span class="legacy-issue-state">已验证</span>
+            <p>增加明确返回入口，用户确认从 AI 设置返回到设置列表。</p>
+          </li>
+          <li data-legacy-issue="E12">
+            <h3><span class="legacy-issue-code">E12</span> 主页按钮常驻、挡住顶部状态栏</h3>
+            <span class="legacy-issue-state">已改</span>
+            <p>小伴界面点击才显示，自动收起。主页和返回按钮移到底部，顶部留给状态栏。用户已确认过显示和隐藏正常。</p>
+          </li>
+          <li data-legacy-issue="E13">
+            <h3><span class="legacy-issue-code">E13</span> 对话中突然关机</h3>
+            <span class="legacy-issue-state">1.0.13 已补保护与取证，待真机</span>
+            <p>历史出现过黑屏时背灯仍亮。本次 1.0.12 对话中突然离线，控制台无法通过 Wi-Fi 读取内存，电脑同时失去机器人 USB 端口。短按电源键后屏幕、Wi-Fi 和 USB 恢复，固件读回启动原因为重新上电。未录到掉线前的串口日志，因此无法区分电源管理芯片关闭、供电瞬断或软件触发的关机。已核对普通闲置关机要求对话通道关闭且音频空闲。1.0.13 保存省电设置后刷新运行中的计时，触屏操作重置闲置倒计时，关机前再次核对活动与供电。启动记录增加电源管理芯片开关机状态。电脑端计时回归已通过，本次历史断电原因仍未证实。</p>
+          </li>
+          <li data-legacy-issue="E14">
+            <h3><span class="legacy-issue-code">E14</span> 能不能远程开机</h3>
+            <span class="legacy-issue-state">受设备状态限制</span>
+            <p>设备在线可读状态。完全关机后的远程开机暂无验证入口。</p>
+          </li>
+          <li data-legacy-issue="E15">
+            <h3><span class="legacy-issue-code">E15</span> 听声识别方向并转头</h3>
+            <span class="legacy-issue-state">待实现</span>
+            <p>硬件有姿态传感器及双麦。声源定位需单独验证麦克风通道、前后区分和转动安全，再实现自动转头。已有相机或舵机能力不能确认声源方向。</p>
+          </li>
+          <li data-legacy-issue="E16">
+            <h3><span class="legacy-issue-code">E16</span> 播报时插话</h3>
+            <span class="legacy-issue-state">部分实现</span>
+            <p>触屏可主动中断，用户亲自中断过一次。任意语音插话的响应、误打断和播报回声尚未完整验收。</p>
+          </li>
+          <li data-legacy-issue="E17">
+            <h3><span class="legacy-issue-code">E17</span> 没填自定义 API 是否就不能唤醒或免费聊天</h3>
+            <span class="legacy-issue-state">已澄清</span>
+            <p>唤醒在机器人本地识别。已可使用的小智云可完成对话，自定义聊天和语音接口按所选服务填写。</p>
+          </li>
+          <li data-legacy-issue="E18">
+            <h3><span class="legacy-issue-code">E18</span> 不同说话距离与声音识别效果不一致</h3>
+            <span class="legacy-issue-state">待对照</span>
+            <p>曾有近距离放大音量才成功、固定外放能听清却没触发的反馈。测试需控制距离、背景声和人声来源。</p>
+          </li>
+          <li data-legacy-issue="E19">
+            <h3><span class="legacy-issue-code">E19</span> 音节说完才出现的识别结果被提前丢弃</h3>
+            <span class="legacy-issue-state">已有修复</span>
+            <p>已补齐有界的尾部静音推理，受控语音测试曾连续成功。</p>
+          </li>
+          <li data-legacy-issue="E20">
+            <h3><span class="legacy-issue-code">E20</span> 识别失败后的下一句可能丢开头</h3>
+            <span class="legacy-issue-state">已有修复</span>
+            <p>已补足重新进入识别前的安静段和预留前音，并覆盖连续两轮识别的交接。</p>
+          </li>
+          <li data-legacy-issue="E21">
+            <h3><span class="legacy-issue-code">E21</span> 安静环境也被检测成有人说话</h3>
+            <span class="legacy-issue-state">已调整</span>
+            <p>历史日志有大量安静帧被标记成人声、片段达到长度上限后丢弃。不同环境下的误检率仍待验收。</p>
+          </li>
+          <li data-legacy-issue="E22">
+            <h3><span class="legacy-issue-code">E22</span> 识别计算赶不上录音</h3>
+            <span class="legacy-issue-state">已有优化</span>
+            <p>曾出现缓冲积满及音频任务看门狗。已分离收音与识别并限制缓存，持续播放及高负载复测仍有价值。</p>
+          </li>
+          <li data-legacy-issue="E23">
+            <h3><span class="legacy-issue-code">E23</span> 进入小伴时界面过早显示已就绪</h3>
+            <span class="legacy-issue-state">已有防护</span>
+            <p>历史审核发现模型或音频链路未初始化完时状态已显示就绪。已调整启动次序，连续白屏问题以故障日志另行核对。</p>
+          </li>
+        </ul>
+      </details>
+      <details class="legacy-issue-group">
+        <summary>播报、字幕和收音退出 <span class="legacy-issue-count">14 项</span></summary>
+        <ul class="acceptance-list legacy-issues">
+          <li data-legacy-issue="F13">
+            <h3><span class="legacy-issue-code">F13</span> 回复一直有字幕却没有声音</h3>
+            <span class="legacy-issue-state">1.0.18 实机复现，重启后恢复</span>
+            <p>11 月 30 日 16:21，用户报告发完排期后，多轮回答都只有字幕。现场对照中，用户听不到短答；该轮收到 33 个音频包并全部入队，状态和队列丢弃均为 0。首段回复解码出 1,440 个样本，平均绝对幅度 405，设置音量为 95。首次发送排期时没有同步采样。用户重启后确认能听见回复，随后采样的两轮分别收到 62 包和 25 包，均全部入队。现有记录未测量扬声器的实际声音；下次需对照底层实际写入量及功放状态。</p>
+          </li>
+          <li data-legacy-issue="F14">
+            <h3><span class="legacy-issue-code">F14</span> 介绍易效能有声，下一轮购买指南只有字幕</h3>
+            <span class="legacy-issue-state">1.0.50 已通过离线回归，等待刷机授权</span>
+            <p>用户确认第二轮查询返回文字，正文无声，之后出现不同声线的固定失败提示。设备保留的一条失败诊断有 93 个小智音频帧，并记录缺包，未能与该购买轮逐一对应。候选固件按当前句的有声播放放行有明确对应关系的字幕，独立分路的 MQTT/UDP 聊天正文隐藏。迟到的原声保留有界的恢复时间，完整收到的原声在输出失败时最多重试一次。保留原工具调用结果，关闭小智对话里的机身录音提示。云端整段没下发原声时，需要服务端合成或重发接口。</p>
+          </li>
+          <li data-legacy-issue="F01">
+            <h3><span class="legacy-issue-code">F01</span> 绿灯收听时仍显示“正在思考”</h3>
+            <span class="legacy-issue-state">待真机</span>
+            <p>自定义 API 曾出现待机或聆听阶段残留思考文案。该模式下的灯、文字和真实状态需一并复测。</p>
+          </li>
+          <li data-legacy-issue="F02">
+            <h3><span class="legacy-issue-code">F02</span> 响应慢或显示“语音请求超过总时限”</h3>
+            <span class="legacy-issue-state">待按环节验收</span>
+            <p>自定义 ASR、聊天、工具和 TTS 都可能产生等待，已有请求时限与取消保护。</p>
+          </li>
+          <li data-legacy-issue="F03">
+            <h3><span class="legacy-issue-code">F03</span> 长字幕分段溢出气泡</h3>
+            <span class="legacy-issue-state">已有修正</span>
+            <p>已覆盖单行和气泡边界的回归测试。长回复、列表及不同页面的实体屏幕显示仍可复查。</p>
+          </li>
+          <li data-legacy-issue="F04">
+            <h3><span class="legacy-issue-code">F04</span> “你可以退下了”自定义模式仍收听</h3>
+            <span class="legacy-issue-state">待真机</span>
+            <p>小智模式已由用户确认能退出。自定义模式曾口头答应却不退出，静默一分钟也未停，需单独验收。</p>
+          </li>
+          <li data-legacy-issue="F05">
+            <h3><span class="legacy-issue-code">F05</span> 播到一半提示“语音合成没有反馈回来”</h3>
+            <span class="legacy-issue-state">待排查</span>
+            <p>伴随收音关闭，需要重新唤醒。故障曾重复，新一轮小智正常播报无法替代当时的自定义语音证据。</p>
+          </li>
+          <li data-legacy-issue="F06">
+            <h3><span class="legacy-issue-code">F06</span> 收音曾自己重新开启</h3>
+            <span class="legacy-issue-state">待排查</span>
+            <p>与语音结束、等待、唤醒或播报后的状态切换有关，具体触发源尚未抓到。</p>
+          </li>
+          <li data-legacy-issue="F07">
+            <h3><span class="legacy-issue-code">F07</span> 小智介绍只有字幕，要求重播才有声</h3>
+            <span class="legacy-issue-state">间歇问题</span>
+            <p>历史多次出现，短答与重播又可听见。最新真人复测正常，收到并入队 338 个音频包，未记录到接收或队列丢包。故障发生那一轮的音频数据仍缺失。 用户在 1.0.16 小智云约 6 分钟对话中报告一次首次答复无声、提醒重播才有声音。 提供的片段长约 1 分 05 秒，约第 8–19 秒屏幕是「正在读取林知夏的介绍」，同期音轨主要是低电平底噪；约第 19–21 秒可见正式介绍开头并伴随连续语音，后续播至约第 56 秒。这段录像能确认开始出声前的等待和后来有声播报，暂未定位用户说的首次正文无声是哪一轮。最新持久串口采样晚于视频元数据的创建时间，暂无逐轮可对齐的真机证据。后续验收单独记录第一遍正式答复是否有声，按首包、入队、解码和扬声器输出定位，避免用重播代替首次验收。</p>
+          </li>
+          <li data-legacy-issue="F08">
+            <h3><span class="legacy-issue-code">F08</span> 易效能介绍卡顿、跳字</h3>
+            <span class="legacy-issue-state">1.0.16 首轮播报通过，长期复测</span>
+            <p>1.0.11 小智云模式，开启与关闭控制台画面自动刷新均有卡顿。关闭后的一次介绍出现 9 次音频包序号跳变，机器人收到的 372 包均已入队。播放途中两次记录到 CPU0 空闲任务超时，设备运行计时持续，未重启。1.0.12 已备份旧版、写入校验并读回版本，将动态 Wi-Fi 与 UDP 接收队列容量分别从 6 调到 10。改动只针对接收端集中到包时的容量，1.0.12 首轮调用同一个介绍工具，日志覆盖从 PCM 开始到结束约 52 秒。收到的 874 包全部入队，状态和入队丢弃均为 0。该记录区间未见 UDP 序号跳变、缓冲重新填充或看门狗告警。监视串口在工具调用后短暂重连，未覆盖首个网络包。播报后内部内存本次开机最低空闲 10.3 KiB，用户确认首轮整段流畅、没有跳字，随后反馈偶尔会轻微卡一下，暂无法区分是句内还是句间。后续抓取约 3 分钟，覆盖 10 轮完整小智播报及一轮未结束播报。10 轮共收到 1512 包，全部入队。该区间未见 UDP 序号跳变、播放重新补缓冲或看门狗告警。4 次队列告警均出现在播报停止、返回收音之后，具体来源仍需核对。最低内部空闲仍为 10.3 KiB。记录中未能把偶发停顿与具体日志事件对上，继续保留 F08。 1.0.13 又出现句中停顿，连「好的，我这就退下」这类短回复都卡顿、说不完。1.0.14 已通过回归测试，同一轮播报数据恢复后的等待上限由 750 毫秒缩为 150 毫秒，新增扬声器慢写诊断。短回复的故障瞬间尚未抓到，需单独对照播报结束、会话关闭与末尾音频的先后。 随后从真机捕获一轮「你可以退下了」。小智播报收到并入队 16 包，状态丢弃和入队丢弃均为 0；在播报停止与会话关闭之前，序号从应收 13 跳到 23，缺失 10 个 60 毫秒音频包。这轮首包在播报开始信号后约 1.4 秒到达。缺包发生在播放队列之前，尚不能区分远端发送、无线传输与设备网络接收队列。1.0.15 把 UDP 接收队列从 10 调至 16，保留 1.0.14 续播修复、Wi-Fi 动态缓存数量与语音缓冲大小；重点对照短答能否完整、是否还有序号跳变及内部内存最低值。 1.0.15 真机复测「你好，林知夏，介绍一下你自己」。从识别出请求到第一段 PCM 开始约 21.5 秒，其中易效能工具执行约 18.5 秒，返回后约 2.1 秒出声。约 5.6 秒后本地唤醒命中并跳回收听，随后至少 10 包因已不在播报状态而被丢弃，这轮未记录 UDP 序号跳变。1.0.16 增加播报防误打断、流式工具结果即时读取、直连分阶段耗时。18 秒是否来自流式等待仍需真机核对。 另一次 1.0.15 严重卡顿有 8 次音频序号跳变，共缺 73 个 60 毫秒音频包；同轮播放缓冲多次见底，最长停顿为 6.774 秒。结束前收到的 199 包全部入队。卡顿期间有任务看门狗告警，采样时 CPU0 在收音、CPU1 在唤醒识别，这表明并行任务当时占据两个核心，不能单凭这次日志确定 UDP 缺包发生在哪一段。1.0.16 已备份并写入，升级后由机器人回读确认，控制台「设备与容量」已显示当前版本。 1.0.16 首轮易效能介绍复测，用户确认整段顺畅，约 31 秒的播放中 532 个音频包全部入队，未见跳号、补缓冲、播报中唤醒或任务看门狗告警。另一次短答收到并入队 46 包后正常退出。该轮易效能工具耗时约 9.5 秒，三次连接建立各约 2.95、2.73、2.69 秒，合计约 8.4 秒，结果响应为 JSON，正文读入约 33 毫秒。长时间运行和不同网络仍待复测。 1.0.16 后续反馈两次卡顿，暂未能逐次对齐故障瞬间。追加采样有一轮在首包到来时跳号，随后约 35 秒收到 597 包全部入队，没有中途续播、错状态丢弃或看门狗告警，不能据此判定这两次是播报中途丢包。独立的机器人直连测试耗时约 9.6 秒，确认凯如斯返回认证失败，易效能仍可返回工具目录。这解释了一次工具发现的等待和可用工具减少，不能直接归因为句中断续。已安装 StackChan 语音诊断技能，限时保存脱敏日志并按短答、工具长答、退下、主动打断做真机对照。</p>
+          </li>
+          <li data-legacy-issue="F09">
+            <h3><span class="legacy-issue-code">F09</span> 工具进度显示英文内部名</h3>
+            <span class="legacy-issue-state">已上机</span>
+            <p>如 pc__call_tool、self.ima.search、self.yixiaoneng.introduce 改为中文进度。用户接受「正在读取林知夏介绍」。</p>
+          </li>
+          <li data-legacy-issue="F10">
+            <h3><span class="legacy-issue-code">F10</span> 中文本地化还有遗漏</h3>
+            <span class="legacy-issue-state">已上机，实机逐页待核</span>
+            <p>1.0.10 补齐开机、配网、状态、设备设置、报错和连接器文案。品牌、模型标识和外部返回内容保持其原有名称。</p>
+          </li>
+          <li data-legacy-issue="F11">
+            <h3><span class="legacy-issue-code">F11</span> 播报开始和结束时的音频包可能被丢</h3>
+            <span class="legacy-issue-state">代码已发现</span>
+            <p>播放控制与音频包可能先后到达，历史代码会按当时界面状态丢弃早到或迟到的包。它能解释部分缺声，尚未证实为用户那次全程无声的根因。</p>
+          </li>
+          <li data-legacy-issue="F12">
+            <h3><span class="legacy-issue-code">F12</span> 播报写入诊断</h3>
+            <span class="legacy-issue-state">1.0.13 已补诊断，待真机</span>
+            <p>收到音频、入队和驱动接受样本数分开判断，驱动接受样本后才更新播报进度与唇动。零写入和短写有节流日志。电脑端已覆盖正常写入、零写入、短写和取消，扬声器听感及偶发停顿仍需真机复测。</p>
+          </li>
+        </ul>
+      </details>
+      <details class="legacy-issue-group">
+        <summary>MCP、ima、日历和自动选工具 <span class="legacy-issue-count">18 项</span></summary>
+        <ul class="acceptance-list legacy-issues">
+          <li data-legacy-issue="G01">
+            <h3><span class="legacy-issue-code">G01</span> 普通用户不知道 MCP 配置怎么填</h3>
+            <span class="legacy-issue-state">已改</span>
+            <p>支持粘贴服务商提供的完整 JSON 自动填写，也可手填名称、方式、地址和认证。先测试，后加入待同步。</p>
+          </li>
+          <li data-legacy-issue="G02">
+            <h3><span class="legacy-issue-code">G02</span> MCP 同步后不能改名称</h3>
+            <span class="legacy-issue-state">已改</span>
+            <p>可改中文显示名和读音，内部服务 ID 继续作为工具路由依据。变更按批量同步生效。</p>
+          </li>
+          <li data-legacy-issue="G03">
+            <h3><span class="legacy-issue-code">G03</span> 断开电脑后还要调用凯如斯和易效能</h3>
+            <span class="legacy-issue-state">已验证部分</span>
+            <p>已支持设备直连 HTTPS Streamable HTTP MCP。早版曾在停止电脑网关后查凯如斯，最新真机直连开启，并成功调用过易效能介绍。</p>
+          </li>
+          <li data-legacy-issue="G04">
+            <h3><span class="legacy-issue-code">G04</span> 运行方式显示直连，机器人却说找不到 MCP</h3>
+            <span class="legacy-issue-state">曾失败，成功样本已有</span>
+            <p>历史有网络、认证、会话、工具目录或超时方面的泛化报错。当前模式读回和真实调用结果仍应分开确认。</p>
+          </li>
+          <li data-legacy-issue="G05">
+            <h3><span class="legacy-issue-code">G05</span> 是否同时保留两个连接器</h3>
+            <span class="legacy-issue-state">已定</span>
+            <p>用户选择同时保留凯如斯和易效能。时间管理资料与林知夏介绍可用易效能，课程排期使用凯如斯。</p>
+          </li>
+          <li data-legacy-issue="G06">
+            <h3><span class="legacy-issue-code">G06</span> ima 已关闭时仍显示检索</h3>
+            <span class="legacy-issue-state">见记录</span>
+            <p>1.0.45 固定提供旧的 ima 搜索入口，机身读回的直连名单只有凯如斯和易效能，电脑也未保存 ima。截图没有对应的调用记录。1.0.47 仅从启用的连接器发现工具，并忽略旧入口的进度。已模拟测试关闭、启用、调用和屏幕提示。</p>
+          </li>
+          <li data-legacy-issue="G06a">
+            <h3><span class="legacy-issue-code">G06a</span> 关闭后清理机身</h3>
+            <span class="legacy-issue-state">已模拟验收</span>
+            <p>MCP 同步会写入并回读新名单。控制台 1.21.1 移除企业微信或邮箱时先核对机身账号，回读清除结果后移除电脑记录。测试使用模拟账号。</p>
+          </li>
+          <li data-legacy-issue="G07">
+            <h3><span class="legacy-issue-code">G07</span> ima 已配置却不会查排期</h3>
+            <span class="legacy-issue-state">历史有故障</span>
+            <p>先出现「无法查询」，又出现能列出 4 个 ima 工具但实际调用失败，随后小智回答没有该功能。电脑端找到资料与机器人通过语音读出是两项验收。</p>
+          </li>
+          <li data-legacy-issue="G08">
+            <h3><span class="legacy-issue-code">G08</span> ima 单次结果过大</h3>
+            <span class="legacy-issue-state">已压缩并验证电脑接口</span>
+            <p>一次查询约 8,580 字节，压缩为 3,292 字节。另一轮「排期」成功返回约 4,073 字节、5 条。共享资料仍可能受 ima 原文读取权限限制。</p>
+          </li>
+          <li data-legacy-issue="G09">
+            <h3><span class="legacy-issue-code">G09</span> 35 个电脑发现工具，机器人说只有 ima 或找不到日历</h3>
+            <span class="legacy-issue-state">已做目录与专用入口</span>
+            <p>工具过多、分页或来源不明确曾影响选择。已增加按名称找工具及日历专用入口，不能只看列表数量判断是否可用。</p>
+          </li>
+          <li data-legacy-issue="G10">
+            <h3><span class="legacy-issue-code">G10</span> 查“最新课程排期”用旧资料</h3>
+            <span class="legacy-issue-state">已定来源</span>
+            <p>以凯如斯日历实时记录为准。ima 笔记和易效能资料可用于知识问答，课程日期需以日历核对。已有一次本周查询真人验收。</p>
+          </li>
+          <li data-legacy-issue="G11">
+            <h3><span class="legacy-issue-code">G11</span> 全天活动多播一天</h3>
+            <span class="legacy-issue-state">电脑网关 1.3.1 已修正，设备直连待新版真机验证</span>
+            <p>香港一阶 433 期实际上课日期为 2026 年 11 月 28 日至 29 日。此前返回给助手的课程记录同时包含实际上课日期和排除的结束边界 30 日。修正后的全天课程查询只向助手提供实际上课日期，定时活动仍保留结束时刻。该样例及跨月、跨年、闰年场景已通过本地回归。</p>
+          </li>
+          <li data-legacy-issue="G12">
+            <h3><span class="legacy-issue-code">G12</span> “今天”漏掉昨天开始的活动</h3>
+            <span class="legacy-issue-state">已有规则，待真机</span>
+            <p>用当前北京时间算相对日期，活动只要与今天重叠就应命中，同时保留实际起止时间。跨日与全天需分别验证。</p>
+          </li>
+          <li data-legacy-issue="G13">
+            <h3><span class="legacy-issue-code">G13</span> 必须说清楚去哪查，普通话题不会自动路由</h3>
+            <span class="legacy-issue-state">部分实现</span>
+            <p>对课程、日期、林知夏介绍已有专用工具或明确提示。独立意图 Agent、跨多连接器判断和找不到时的完整策略仍待实现。</p>
+          </li>
+          <li data-legacy-issue="G14">
+            <h3><span class="legacy-issue-code">G14</span> ima、API 与 CLI 能否都写入机身</h3>
+            <span class="legacy-issue-state">尚有边界</span>
+            <p>当前设备直连覆盖支持的 MCP。ima、扩展 HTTP API 和指定 CLI 依赖运行其配套程序的电脑或外部主机。</p>
+          </li>
+          <li data-legacy-issue="G15">
+            <h3><span class="legacy-issue-code">G15</span> 读取工具目录慢</h3>
+            <span class="legacy-issue-state">已有优化，仍有等待</span>
+            <p>已使用按需读取、分页和目录复用。整个目录与真实单个工具执行是两个耗时环节。</p>
+          </li>
+          <li data-legacy-issue="G16">
+            <h3><span class="legacy-issue-code">G16</span> 林知夏介绍要等很久</h3>
+            <span class="legacy-issue-state">已上机，仍需对照</span>
+            <p>最近复测工具阶段约 11 秒，小智首个音频包额外约 3 秒。候选版可跳过首次整份目录查询、直达已配置的易效能介绍工具。已在真机确认进入专用工具，关闭预览的一轮从调用工具到收到首个音频包约 11.6 秒，包含小智生成语音的时间。开始发声后的跳字见 F08。</p>
+          </li>
+          <li data-legacy-issue="G17">
+            <h3><span class="legacy-issue-code">G17</span> 易效能出错时误拿凯如斯来介绍</h3>
+            <span class="legacy-issue-state">已有定向路由</span>
+            <p>介绍工具指定易效能。新候选已测其他连接器离线、远端工具缺失、超时和配置变化时的行为，实际播报仍按上机结果判断。</p>
+          </li>
+        </ul>
+      </details>
+      <details class="legacy-issue-group">
+        <summary>容量、内存和稳定性 <span class="legacy-issue-count">22 项</span></summary>
+        <ul class="acceptance-list legacy-issues">
+          <li data-legacy-issue="H22">
+            <h3><span class="legacy-issue-code">H22</span> 1.0.48 语音与排期</h3>
+            <span class="legacy-issue-state">真机通过一轮播报与收听，整月查询范围已核对</span>
+            <p>2026 年 12 月 4 日备份 1.0.47，更新应用分区并七次回读 1.0.48，原有唤醒、聊天与直连设置一致。用户确认亲耳听完整段易效能介绍，接着说「你可以退下了」成功。介绍尾段记录 449 个音频包均入队，状态、队列丢弃均为 0，设备从播报回到收听。随后记录新一轮识别、播放和回待机。首次把「林知夏」误听成「另一个近音名称」，经用户确认后才介绍。整月排期范围、末日与去重，以及带链接来信和日报已通过模拟，待真机逐项核对。 后续机内诊断按北京时间读取 12 月 4 日至次年 1 月 4 日零时前的排期，12 条，日期范围正确，未截断。语音触发、发送和语音回执的完整联试仍待验收。</p>
+          </li>
+          <li data-legacy-issue="H21">
+            <h3><span class="legacy-issue-code">H21</span> 普通回答和工具结果出现字幕，偶尔没有声音</h3>
+            <span class="legacy-issue-state">见记录</span>
+            <p>12 月 3 日 15:29 的故障没有完整记录。随后用户听见了查询未成功的回答，该轮记录显示收到并排入 146 个回答音频包，也有扬声器输出记录。测试复现了结束消息早于播放完成、只播开头、整段静音和用户提问后没有收到声音的情况。1.0.45 在本轮内核对收到的音频与扬声器实际接收的音频，完整原声可用时自动重播一次；收不到可用声音时以机身中文提示说明。重播不重新执行查询或发送。控制台 1.20.5 可查看最近一次回答的播放结果，也可在企业微信卡片查看机器人直连的同步状态。已备份旧版，真机多次读回 1.0.45，小智云、唤醒词、两条聊天和通讯录纠错设置均通过升级前后比对。升级后真机调用易效能介绍工具，收到并排入 120 个原声音频包，观测到非静音输出，随后恢复收听。升级后用户是否听见整段回答仍待确认。</p>
+          </li>
+          <li data-legacy-issue="H20">
+            <h3><span class="legacy-issue-code">H20</span> 发完消息亮绿灯，下一句话没有响应</h3>
+            <span class="legacy-issue-state">见记录</span>
+            <p>12 月 3 日，用户听到发送回执，随后说“退下”没有响应，样机机器人自行退出。当时运行 1.0.43。14:40:41 至 14:45:02 两段采集之间有空档，后一段仅见唤醒检测。运行时间确认这一过程中设备持续开机。这轮故障的采音、上传和云端识别情况无法还原。旧固件在模拟中丢弃了连续 10 批共 30 个语音包后仍显示正在收听。1.0.44 在连续三批上传失败、收听启动失败或启动后约五至六秒无采样时退出，发提示音并保留故障原因。模拟中安静等待 30 秒或短暂丢包后均能继续收听，故障后的提示也能保留。控制台 1.20.3 已上线，在「真机运行内存」中可查看本次开机最近一次收听故障。真机已回读 1.0.44 和原有设置。</p>
+          </li>
+          <li data-legacy-issue="H19">
+            <h3><span class="legacy-issue-code">H19</span> 收件人近音与无声确认</h3>
+            <span class="legacy-issue-state">见记录</span>
+            <p>12 月 3 日机身读回 1.0.43，控制台 1.20.2。成员乙单聊已补充“成员乙的近音”。模拟“把未来一个月的排期发给成员乙的近音”时，完整结果投递至同一已绑定收件人，缺项时拦截。同样可信的多人候选保留草稿，等用户选择。小智云收件确认出现字幕但未检出有效音频时，本地播报“还没发，请说全名或序号”；首次本地播报仍无非静音输出可再播一次。已验证重复提示不重发消息、用户打断会取消旧提示、云轮次只有字幕且未结束时的超时处理。故障原轮缺少同时段音频记录，模拟静音已通过。升级后用户已听到真机确认问句。</p>
+          </li>
+          <li data-legacy-issue="H18">
+            <h3><span class="legacy-issue-code">H18</span> 实时画面、待听留言和空间整理</h3>
+            <span class="legacy-issue-state">见记录</span>
+            <p>控制台 1.20.1 在可见页面以每秒一帧为目标，慢帧不叠加，断线显示重试倒计时，编辑期间保留输入。360、390、768、1440 像素宽度均通过独立浏览器检查。固件 1.0.42 的待听按钮与主页按钮距最近两侧各 5 像素。模拟测试验证自动朗读仍保留、主动听完逐条清理、中断保留、重启去重。机身设置空间不足时可按提示整理旧副本并保存，再由控制台回读确认。1.0.41 真机启动时，留言计数任务在外部栈读取 NVS，触发芯片断言并反复重启。1.0.42 由内部栈发布绑定名单快照。12 月 3 日更新应用分区后，37 秒内 8 次回读；原唤醒词、两个聊天和来信朗读已核对。独立浏览器收到真机 320×240 画面 5 帧，4 次间隔为 1004、999、481、1591 毫秒，平均 1.02 秒。</p>
+          </li>
+          <li data-legacy-issue="H17">
+            <h3><span class="legacy-issue-code">H17</span> 唤醒词保存失败</h3>
+            <span class="legacy-issue-state">真机与用户共同通过</span>
+            <p>旧版保存「呼叫林知夏」时，机身内部设置区返回 4357，控制台将明确拒绝显示为确认未完成。1.0.40 会先验证当前配置，再按需回收已停用的旧副本并重试；1.19.1 只提交修改的字段，区分保存失败与回读失败。12 月 3 日已备份 1.0.38 并升级，保存后再次重启，机身读回「呼叫林知夏」，读音「hu jiao lin zhi xia」，无需再重启。用户说出「呼叫林知夏」，已确认真机进入聆听状态。</p>
+          </li>
+          <li data-legacy-issue="H16">
+            <h3><span class="legacy-issue-code">H16</span> 回听错过的企业微信来信</h3>
+            <span class="legacy-issue-state">见记录</span>
+            <p>固件 1.0.39 在已开启来信朗读、TF 卡可写且时间已校准时，按北京时间保存当天最近 32 条来信。已当场读过的来信也能回听。问「今天有什么留言？」或轻点表情画面左上角「留言」，会按到达顺序播报发件人和正文。12 月 3 日模拟验证了单聊、群聊、重复投递和重启回听。控制台 1.19.0 已上线。</p>
+          </li>
+          <li data-legacy-issue="H15">
+            <h3><span class="legacy-issue-code">H15</span> 语音收件人误听与固件版本显示</h3>
+            <span class="legacy-issue-state">见记录</span>
+            <p>样机机器人的机身设置已读回：单聊「成员乙」和已绑定测试群的姓名名单都包含「近音一、近音二、近音三、近音四」的纠正。1.0.38 按所选聊天和群名单匹配，收件人有歧义时保留消息、等用户选人。模拟验证使用虚拟目标。新固件的设备版本、升级包和控制台均使用三段数字；旧固件仍按原始标识核对备份。 12 月 3 日已备份旧固件并升级，重启后从样机机器人读回固件 1.0.38，控制台 1.18.4。设备直发和来信朗读已启用，长连接已建立；已绑定测试群中的成员甲、成员乙和四条纠正均已回读。模拟测试已覆盖单聊选人、群内选人和发送回执，升级后实际口音与扬声器听感待真机语音验收。</p>
+          </li>
+          <li data-legacy-issue="H14">
+            <h3><span class="legacy-issue-code">H14</span> 查询整月排期后发送，发送后有字幕却没听到回执</h3>
+            <span class="legacy-issue-state">见记录</span>
+            <p>12 月 3 日从样机机器人读回 1.0.36、小智语音模式。1.0.37 模拟验证包括把周范围当作整月、遗漏月底课程、服务表示未返回全部、错收件人、只查询时擅自转发，以及回执首段出声前被新的无声回复打断。凯如斯待办按清单或关键词读取，无法核对日期覆盖时暂停转发。本轮未向真实聊天发送消息。用户报告的当次故障没有能对齐的扬声器记录，1.0.37 的实际听感待验收。</p>
+          </li>
+          <li data-legacy-issue="H13">
+            <h3><span class="legacy-issue-code">H13</span> 知识卡、点名和播报的回归</h3>
+            <span class="legacy-issue-state">1.0.36 已通过模拟验收</span>
+            <p>已发布控制台 1.18.1 和本机升级包。正式起始表能回答“排期里的结束日期怎么计算”；仅多音字副读音相符或已确认的对象消失时先核对。长来信模拟读完 55 段，扬声器连续占用 90 秒后能补播发送回执。真机仍为 1.0.35，1.0.36 的升级和听感另行核对。</p>
+          </li>
+          <li data-legacy-issue="H12">
+            <h3><span class="legacy-issue-code">H12</span> 插入自己维护的 TF 知识卡</h3>
+            <span class="legacy-issue-state">真机已读回</span>
+            <p>固件 1.0.35 已读到两条群内姓名、六条定义、四条工作约定。可在「设备总览 → TF 存储卡」查看条目数，取卡后机身保存的姓名和聊天仍可使用。</p>
+          </li>
+          <li data-legacy-issue="H01">
+            <h3><span class="legacy-issue-code">H01</span> “7500 字节”容易误解为设备容量</h3>
+            <span class="legacy-issue-state">已澄清</span>
+            <p>这是小智链路单次工具结果的上限。设备设置上限是 3,072 字节，工具目录上限是 65,536 字节。三个限制分别存在。</p>
+          </li>
+          <li data-legacy-issue="H02">
+            <h3><span class="legacy-issue-code">H02</span> 最多能存几个连接器</h3>
+            <span class="legacy-issue-state">已有提示</span>
+            <p>控制台按配置与目录的字节占用提示上限，单个连接器占用量不同。超限可替换、删除或取消，原配置有保留路径。</p>
+          </li>
+          <li data-legacy-issue="H03">
+            <h3><span class="legacy-issue-code">H03</span> 想直接看机器人内存</h3>
+            <span class="legacy-issue-state">已有真机读数</span>
+            <p>显示内部 RAM 和 PSRAM 的当前空闲、历史最低和最大连续空闲块，可刷新。设备未读到或数据过期时要看采样状态。</p>
+          </li>
+          <li data-legacy-issue="H04">
+            <h3><span class="legacy-issue-code">H04</span> 查连接器时提示“系统内存紧张”</h3>
+            <span class="legacy-issue-state">待压力复测</span>
+            <p>历史提示有明确场景。短时状态正常仍需核对查询、播报和多工具切换的峰值，尤其是内部 RAM 与连续空闲块。</p>
+          </li>
+          <li data-legacy-issue="H05">
+            <h3><span class="legacy-issue-code">H05</span> 内存优化对其他功能有何影响</h3>
+            <span class="legacy-issue-state">待持续回归</span>
+            <p>1.0.6 等版本减轻了音频、网络或连接器的峰值占用。范围和工具结果受既有上限约束。持续查询、长语音和多个连接器并用仍需观察。</p>
+          </li>
+          <li data-legacy-issue="H06">
+            <h3><span class="legacy-issue-code">H06</span> 固件版本要自动更新，防止刷错包</h3>
+            <span class="legacy-issue-state">已改</span>
+            <p>构建附带版本号和时间戳，控制台检查版本及更新包，刷完以设备回读核对。</p>
+          </li>
+          <li data-legacy-issue="H07">
+            <h3><span class="legacy-issue-code">H07</span> 刷入失败与恢复</h3>
+            <span class="legacy-issue-state">已有流程</span>
+            <p>历史 USB 掉线或无法匹配会阻止更新。已有先备份、写入后校验和回读的流程，已备份 1.0.11，并校验写入 1.0.12。重启后已从同一台机器人读回新版。</p>
+          </li>
+          <li data-legacy-issue="H08">
+            <h3><span class="legacy-issue-code">H08</span> 固件能装下与运行内存是否足够</h3>
+            <span class="legacy-issue-state">分开核对</span>
+            <p>1.0.11 已通过应用分区校验，剩余约 41 KiB。这个数值是固件分区余量。运行内存看设备实时读数和长时间压力测试。</p>
+          </li>
+          <li data-legacy-issue="H09">
+            <h3><span class="legacy-issue-code">H09</span> 早期音频启动和网页服务同时占内存，引起重启</h3>
+            <span class="legacy-issue-state">已有修复</span>
+            <p>历史日志曾记录内存分配失败及重复启动。已调整服务释放和音频初始化的先后顺序。后来的无故黑屏仍需独立查因。</p>
+          </li>
+          <li data-legacy-issue="H10">
+            <h3><span class="legacy-issue-code">H10</span> 为内存优化取舍后台摄像头和显示缓冲</h3>
+            <span class="legacy-issue-state">已记录</span>
+            <p>历史方案为减轻内存峰值，关闭过待机摄像头追踪并缩小显示缓冲。拍照、追踪和常用动作要分别回归。</p>
+          </li>
+          <li data-legacy-issue="H11">
+            <h3><span class="legacy-issue-code">H11</span> 刷写后原配置、校准与硬件能力是否都保留</h3>
+            <span class="legacy-issue-state">部分验证</span>
+            <p>已做过配置备份及键值比对。完整的表情、灯光、触摸、舵机校准和摄像头测试还应按同一固件版本逐项验收。</p>
+          </li>
+        </ul>
+      </details>
+      <details class="legacy-issue-group">
+        <summary>历史审核遗留项 <span class="legacy-issue-count">7 项</span></summary>
+        <ul class="acceptance-list legacy-issues">
+          <li data-legacy-issue="I01">
+            <h3><span class="legacy-issue-code">I01</span> 更换 API 地址时重新确认认证</h3>
+            <span class="legacy-issue-state">已修复并通过回归</span>
+            <p>控制台 1.21.4 在更换服务地址后会要求重新填写认证或清除旧认证。已通过回归测试。</p>
+          </li>
+          <li data-legacy-issue="I02">
+            <h3><span class="legacy-issue-code">I02</span> 编辑 API 或 CLI 时可能丢失工作目录、超时或输出限制</h3>
+            <span class="legacy-issue-state">已修复并通过回归</span>
+            <p>历史审核列过保存覆盖问题，应验证既有服务修改一个字段后其他限制仍被正确保存。 1.21.4 编辑表单会保留未修改的工作目录、超时和输出限制。</p>
+          </li>
+          <li data-legacy-issue="I03">
+            <h3><span class="legacy-issue-code">I03</span> 网关启动时发现失败后如何恢复</h3>
+            <span class="legacy-issue-state">部分改进</span>
+            <p>已有刷新、启动和重连入口。逐个连接器故障恢复及全部离线场景的复验待补。</p>
+          </li>
+          <li data-legacy-issue="I04">
+            <h3><span class="legacy-issue-code">I04</span> ima 搜索部分结果被误当完整</h3>
+            <span class="legacy-issue-state">已有修正</span>
+            <p>分页及部分结果标记已有处理。是否拿到最新版和原文仍取决于权限与所查来源。</p>
+          </li>
+          <li data-legacy-issue="I05">
+            <h3><span class="legacy-issue-code">I05</span> 自动注音失败时影响保存</h3>
+            <span class="legacy-issue-state">已有手动回退</span>
+            <p>页面提供手改并显示参考不可用。注音失败、输入过快和编辑期间切换设备的边界仍可纳入回归。</p>
+          </li>
+          <li data-legacy-issue="I06">
+            <h3><span class="legacy-issue-code">I06</span> 慢网络可拖长语音请求</h3>
+            <span class="legacy-issue-state">已有回归测试</span>
+            <p>历史发现连接、上传和读取各自重用超时可能拉长总耗时，已按同一请求的剩余时间限制和取消，真实弱网长跑仍待测试。</p>
+          </li>
+          <li data-legacy-issue="I07">
+            <h3><span class="legacy-issue-code">I07</span> 打断后旧请求可能影响新一轮</h3>
+            <span class="legacy-issue-state">已有回归测试</span>
+            <p>历史审查发现过未清理请求、播放结束交接和任务退出顺序问题。已加入请求批次和取消保护，连续打断、换服务、断网恢复还需真机覆盖。</p>
+          </li>
+        </ul>
+      </details>
+      <details class="legacy-issue-group">
+        <summary>企业微信智能机器人与语音邮件（2026-11-30） <span class="legacy-issue-count">14 项</span></summary>
+        <ul class="acceptance-list legacy-issues">
+          <li data-legacy-issue="J01">
+            <h3><span class="legacy-issue-code">J01</span> 多个企业微信智能机器人</h3>
+            <span class="legacy-issue-state">首台真实接入已验证</span>
+            <p>控制台显示「智能机器人」并以小字标注「企业微信」，可分别保存、选择、连接、移除多台机器人。每台的连接状态、回调地址和聊天别名独立。旧单机器人配置在保存时迁移；保存状态与连接状态分开显示。多台并行仍只有模拟验收。</p>
+          </li>
+          <li data-legacy-issue="J02">
+            <h3><span class="legacy-issue-code">J02</span> 长连接与 URL 回调</h3>
+            <span class="legacy-issue-state">长连接真实验收通过</span>
+            <p>长连接用于从机器人主动向已绑定聊天发消息；URL 回调用于接收消息及在平台允许范围内回复，需可从企业微信访问的 HTTPS 地址。同一机器人一次只启用一种接入方式。真实机器人长连接已建立并完成单聊文字发送；URL 回调只有模拟验收，尚无公网地址验收。</p>
+          </li>
+          <li data-legacy-issue="J03">
+            <h3><span class="legacy-issue-code">J03</span> 指定单聊和语音正文</h3>
+            <span class="legacy-issue-state">直发已到达，正文完整性待排查</span>
+            <p>长连接收到用户新发的一条单聊消息后，会话已绑定为「我的单聊」，重启后再次收消息完成核对。本机经网关向该单聊发出一条文字测试，企业微信接口受理，用户截图确认收到。真机旧语音调用经明确提示工具后发送「你好」并获收件确认。1.0.17 的自然语音直接调用 pc__wecom_send，网关返回成功，但用户截图显示收到的是「小伴语音」，短于这次预定的「小伴语音直发验收。」；不能把接口成功等同于正文完整。v1.2.4 在单机器人单会话时只要求正文，多目标必须明确指定。错目标、重绑和未验证会话的模拟拒绝测试通过。</p>
+          </li>
+          <li data-legacy-issue="J04">
+            <h3><span class="legacy-issue-code">J04</span> 多个发件邮箱</h3>
+            <span class="legacy-issue-state">模拟验收通过，待真实接入</span>
+            <p>可同时添加 QQ、个人 163、企业微信邮箱及自定义 SMTP，预填服务器可修改。语音发送需指定发件邮箱名称、收件人、主题、正文；密码只存于本机私密配置且页面不回显。虚拟 SMTP 已覆盖成功、失败和结果未确认的超时情形；目前没有已配置邮箱，没有向真实收件人发送。</p>
+          </li>
+          <li data-legacy-issue="J05">
+            <h3><span class="legacy-issue-code">J05</span> 真机语音入口</h3>
+            <span class="legacy-issue-state">直接选工具与单聊到达已验证</span>
+            <p>当前真机已刷入 1.0.17 并回读确认，运行方式为电脑网关；网关列出 pc__wecom_send 为 1 个生效工具。用户不说「调用工具」的单句语音已触发该工具，目标单聊收到文字，但正文比预定内容短；完整发送仍需复测。再次向真实聊天或真实邮箱发送测试需取得明确授权。</p>
+          </li>
+          <li data-legacy-issue="J06">
+            <h3><span class="legacy-issue-code">J06</span> 控制台 v1.2.6</h3>
+            <span class="legacy-issue-state">已本地验收</span>
+            <p>版本号位于左上角控制台标题下方。v1.2.3 为长连接设置 15 秒认证上限；v1.2.4 缩减单目标语音工具参数；v1.2.5 增加已连接机器人就地改名、待核对聊天自动刷新、版本变更刷新提示和已验证绑定的持久标记；v1.2.6 增加已绑定聊天直接修改语音别名。模拟发送、网关、邮箱及界面回归通过。运行进程和网关回读为 1.2.6，长连接已重连，原单聊重启后仍显示已核对，未因保存或重启自动发送消息。</p>
+          </li>
+          <li data-legacy-issue="J07">
+            <h3><span class="legacy-issue-code">J07</span> 兼容固件构建与刷写</h3>
+            <span class="legacy-issue-state">1.0.17 已完成并回读</span>
+            <p>此前中文构建路径使最终链接失败；将工程与工具链置于实际英文路径后，全量构建成功。1.0.17-cn.20261130133644 应用镜像 5,140,672 字节，低于 5,177,344 字节分区上限，剩余 36,672 字节。升级包及校验清单已在本机配套。获准更新后，更新器核对设备身份、备份旧固件、只写应用分区并重启，机器人回读为 1.0.17。</p>
+          </li>
+          <li data-legacy-issue="J08">
+            <h3><span class="legacy-issue-code">J08</span> 自然语音直接调用消息工具</h3>
+            <span class="legacy-issue-state">首次真机触发成功，完整正文待验收</span>
+            <p>旧 1.0.16 小智云入口只向云端公布通用「列出工具」「调用工具」，导致模型经常先口头拒绝或漏参；1.0.17 把 pc__wecom_send 直接列为小智可用工具，只有正文必填，机器人名与聊天别名可选，多目标仍由网关拒绝猜测。首次不说「调用工具」的真实语音触发了发送工具，网关返回成功，企业微信收件截图显示正文被缩短。主机模拟用完整的「小伴语音直发验收。」核对固件接口及网关到发送器的正文传递，结果逐字一致。原始消息正文不进入日志，当次识别字幕未知；需要在获得新的真实发送授权后才能再次做单聊正文验收。</p>
+          </li>
+          <li data-legacy-issue="J09">
+            <h3><span class="legacy-issue-code">J09</span> 机器人改名、聊天别名与待核对</h3>
+            <span class="legacy-issue-state">控制台已修复</span>
+            <p>已连接机器人旁有「改名」，只改本机控制台和语音称呼，保留 Bot ID、Secret、长连接及目标验证；企业微信内显示名不变。已绑定聊天旁有「改别名」，无需重填隐藏聊天 ID；原核对状态保持，手动添加且尚未核对的聊天不会因改名变成已核对。截图中的 1.2.3 页面曾在后台更新后保持旧状态；1.2.5 在待核对时自动刷新，切回页面时也刷新，并提示新版页面可手动重载。仅由机器人实际收到消息后绑定的聊天才获得可跨重启的核对标记，手填聊天 ID 仍需实收消息验证。运行版已回读「我的单聊」重启后已核对。</p>
+          </li>
+          <li data-legacy-issue="J10">
+            <h3><span class="legacy-issue-code">J10</span> 关电脑后的设备直发</h3>
+            <span class="legacy-issue-state">1.0.18 真机语音发送已收件确认，关电脑实测待做</span>
+            <p>固件新增企业微信按需长连接发送、SMTP 465 直发，以及配对保护的设备配置入口；语音工具直接提供目标和正文，单机器人单聊天时可只给正文，也可只给聊天别名。目标必须来自已核对会话。邮箱要求收件人、主题和正文。Secret 与邮箱授权码保存在设备私有 NVS，状态回读不回显。机器人现已回读 1.0.18，设备保存并启用了「样机机器人」到「我的单聊」；电脑长连接已停用，设备回读显示已启用。用户自行对桌面机器人说“发今天的天气情况”，并提供企业微信收件截图；收件文字为广州天气描述。控制台在这段时间没有记录电脑网关的发送工具调用，支持设备原生通道已工作；仍未做电脑关机状态下的独立复测。控制台 1.2.9 已运行；聊天的持久核对状态在电脑断线后仍正确显示。当前每类设备端只启用一个所选账号；控制台仍可保存多台智能机器人和多个邮箱。模拟测试覆盖路由、参数、回执、超时、配置冲突及脱敏。URL 回调仍需可访问的接收服务，关电脑的主动发送走长连接。</p>
+          </li>
+          <li data-legacy-issue="J11">
+            <h3><span class="legacy-issue-code">J11</span> 应用分区空间优化</h3>
+            <span class="legacy-issue-state">1.0.18 已刷入并回读</span>
+            <p>板载 16 MB Flash 分成两个各 5,177,344 字节的应用分区、资源分区等；8 MB PSRAM 是运行内存，microSD 是文件存储，都不会自动扩容应用分区。为当前已确认的 IPv4 Wi-Fi 网络关闭未用 IPv6，另关闭未用 TLS 服务端，仅保留 TLS 客户端。1.0.18-cn.20261130143644 应用镜像为 5,141,744 字节，应用分区剩余 35,600 字节；与 1.0.17 相比分区余量仅少 1,072 字节。已按用户本次授权核对同一设备、备份旧应用、仅刷应用分区、重启并从设备回读版本；设置未清除。空闲时内部内存约 34 KiB，最大连续块约 17 KiB，PSRAM 空闲约 3.4 MiB；语音和网络并发时的最低值仍待验收。IPv6-only 网络不能使用此版；该次验收使用 IPv4 局域网。</p>
+          </li>
+          <li data-legacy-issue="J12">
+            <h3><span class="legacy-issue-code">J12</span> microSD 选型</h3>
+            <span class="legacy-issue-state">已核对</span>
+            <p>StackChan 官方规格为 microSD 卡槽，用户截图中的 16 GB SanDisk TF/microSD 卡可作为文件存储使用，建议 FAT32。无需为了本次固件空间余量购买；将字体迁入卡会让显示依赖插卡，当前未采用。</p>
+          </li>
+          <li data-legacy-issue="J13">
+            <h3><span class="legacy-issue-code">J13</span> 凯如斯和易效能工具发现</h3>
+            <span class="legacy-issue-state">真机语音已验证两项</span>
+            <p>两项原有认证经只读握手均返回 401；用户在服务方生成新令牌并在本机控制台更新后，电脑端只读工具目录分别返回凯如斯 25 个、易效能 5 个工具。控制台 1.2.9 的测试结果漏传工具数量，曾误显示连接成功但没有工具；1.2.10 修正数量回传，并对 401/403 显示不含密钥的明确错误。当前运行控制台 1.2.10，刷新页面后用户截图显示两项均为「电脑已发现工具」，本机状态列出 30 个远程工具。两项已重新选入机器人直连并回读；随后用户确认桌面机器人语音查到了凯如斯课程排期，也读出了易效能介绍。固件 1.0.18 的只读直连诊断接口尚未注册，但不影响这两项实际语音调用。</p>
+          </li>
+          <li data-legacy-issue="J14">
+            <h3><span class="legacy-issue-code">J14</span> 工作台 1.3.0</h3>
+            <span class="legacy-issue-state">已在现有设备上核对</span>
+            <p>首页将 USB 与同一局域网的 StackChan 匹配，成功读取这台机器人的设置后显示「桌面机器人已连接」。本机识别到 1 台并匹配，实读固件 1.0.18、配置占用 1,896 / 3,072 字节、直连 MCP 2 项。凯如斯 25 个、易效能 5 个工具来自电脑读取的服务目录。「样机机器人」已启用桌面直发，「我的单聊」已绑定，邮箱尚未配置。页面读取到了实时屏幕。电脑、平板和手机宽度验证通过。首次配对、一键配置、编辑中刷新、离线旧读数、多个候选设备、修改 MCP 后重新测试、聊天和邮箱操作均以模拟数据核对。现场核验保留了现有设备的配对。面向新 Windows x64 电脑提供本地启动包。</p>
+          </li>
+        </ul>
+      </details>
+      <details class="legacy-issue-group">
+        <summary>2026-12-01 企业微信多聊天、别名和来信朗读 <span class="legacy-issue-count">3 项</span></summary>
+        <ul class="acceptance-list legacy-issues">
+          <li data-legacy-issue="J18">
+            <h3><span class="legacy-issue-code">J18</span> 来信能报出实际发件人的名字吗</h3>
+            <span class="legacy-issue-state">单聊实机通过</span>
+            <p>样机机器人已用企业微信授权匹配发件人。用户从原单聊发一次“好的”，听到“收到一条消息，成员乙说，好的”。1.0.21 播放计数成功 1、补读 0、失败 0。</p>
+          </li>
+          <li data-legacy-issue="J19">
+            <h3><span class="legacy-issue-code">J19</span> 群里不同同事的来信能按姓名播报吗</h3>
+            <span class="legacy-issue-state">已完成模拟验收</span>
+            <p>1.0.22 固件与控制台 1.8.0 已配套构建，已有姓名按设备、智能机器人和已绑定群分别保存。模拟测试覆盖换人、改授权、断网、电脑关机后加载姓名及手动称呼优先。群成员首次使用姓名仍需按真实来信与企业微信核对。</p>
+          </li>
+          <li data-legacy-issue="J20">
+            <h3><span class="legacy-issue-code">J20</span> 新聊天自动识别与名称同步</h3>
+            <span class="legacy-issue-state">已在本机读回群成员称呼</span>
+            <p>单聊显示成员、群聊显示群名及最近发起人。姓名按真实来信账号核对。名单只显示聊天资料，确认绑定才保存到电脑，原设备发送和朗读范围由用户选择同步。同名且无法区分时暂停绑定。宽窄屏和长连接、URL 回调、设备直连均已模拟。当前真实检查已核对样机机器人的官方名称、原单聊及配对发现接口，新群发起人待真实群互动验证。 1.21.4 可按群显示设备保存的发件人姓名，并让用户核对后加入该群的语音名单。未与机器人互动的群和成员仍待核对。</p>
+          </li>
+        </ul>
+      </details>
+      <details class="legacy-issue-group">
+        <summary>2026-12-04 控制台与固件联调 <span class="legacy-issue-count">2 项</span></summary>
+        <ul class="acceptance-list legacy-issues">
+          <li data-legacy-issue="H23">
+            <h3><span class="legacy-issue-code">H23</span> 1.0.49 工具识别</h3>
+            <span class="legacy-issue-state">应用分区升级后真机回读，语音待核对</span>
+            <p>已校验 1.0.48 备份和新镜像。唤醒词、两项直连服务、两个企业微信聊天与收信朗读保持启用。本机角色明确是林知夏时，易效能工具可处理自我介绍里的特定误听。需听完真实语音用例后再确认小智当轮行为。</p>
+          </li>
+          <li data-legacy-issue="C17">
+            <h3><span class="legacy-issue-code">C17</span> TF 换卡与语音观察</h3>
+            <span class="legacy-issue-state">控制台已上线</span>
+            <p>同容量换卡也会重新读取已打开的目录页。设备与容量中可查当前控制台观察到的最近 24 条语音异常和补播，只留状态和时间。</p>
+          </li>
+        </ul>
+      </details>
+      <details class="legacy-issue-group">
+        <summary>旧版验收清单 <span class="legacy-issue-count">6 条</span></summary>
+        <ul class="recovery-steps">
+          <li>2026 年 12 月 3 日。控制台 1.21.1 已验证 ima 未连接，凯如斯 25 个、易效能 5 个。已回读固件 1.0.47、实测芯片、Wi-Fi 名称和信号强度。待真实对话复核旧 ima 进度和小智从第一项到第五项完整朗读，机身错误提示出声单独记录。</li>
+          <li>F08、G16、F07　用同一句易效能介绍对比首音时间、音频包序号、入队与播放补缓冲、最低内部空闲内存。同步听辨是否缺字，检查 CPU0 空闲任务超时是否还出现。</li>
+          <li>H04、E13　1.0.13 先验收接电与电池两种条件下的省电设置、触屏和长对话。连续查工具并长播报，记录内部内存低水位、断续和电源事件。</li>
+          <li>G03、G11、G12、G13　电脑网关停止时，分别问易效能介绍、凯如斯本周课程和跨日活动，再用省略来源的自然问法查一次路由。</li>
+          <li>E03、E06、E08　用日常音量和距离，在安静、播放中和多轮对话后分别记录唤醒时间、漏唤醒和误唤醒。</li>
+          <li>D07、D08、F04、E15、E16、B08　按当前需求推进小智绑定与音色、自定义模式退出、听声转头、语音插话和换电脑验证。</li>
+        </ul>
+      </details>
     </section>
 
     <section class="panel" aria-labelledby="environment-heading">

@@ -279,7 +279,7 @@ function closeConnectorConfirm(restoreFocus = false) {
 function workspaceFromHash() {
   const hash = window.location?.hash;
   if (['#firmware', '#update', '#factory-restore', '#factory-install'].includes(hash)) return 'firmware';
-  if (hash === '#acceptance') return 'acceptance';
+  if (hash === '#acceptance' || hash === '#legacy-acceptance') return 'acceptance';
   return 'device';
 }
 
@@ -317,6 +317,7 @@ async function showWorkspaceView() {
   currentWorkspace = next;
   renderWorkspace();
   if (next === 'device' && window.location?.hash === '#connectors') ui.connectorSection.scrollIntoView?.();
+  if (next === 'acceptance' && window.location?.hash === '#legacy-acceptance') byId('legacy-acceptance')?.scrollIntoView?.();
   if (next !== 'firmware' && !leavingFirmware) return;
   switchingWorkspace = true;
   try {
