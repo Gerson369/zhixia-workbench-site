@@ -26,8 +26,7 @@ const ui = {
   pendingSync: byId('pending-sync'), pendingStatus: byId('pending-status'), pendingEmpty: byId('pending-empty'),
   headerUsb: byId('header-usb'), headerUsbText: byId('header-usb-text'), headerFirmware: byId('header-firmware'),
   headerBattery: byId('header-battery'), headerRefresh: byId('header-refresh'),
-  deviceSidebar: byId('device-sidebar'), dashboardActions: byId('dashboard-actions'), wifiSection: byId('wifi'),
-  connectionSection: byId('connect'), storageSection: byId('storage'), managementSection: byId('management'),
+  wifiSection: byId('wifi'),
   tabNetwork: byId('tab-network'), tabMcp: byId('tab-mcp'), tabWecom: byId('tab-wecom'),
   homeLink: byId('home-link'), deviceViewLink: byId('device-view-link'),
   firmwareViewLink: byId('firmware-view-link'), acceptanceViewLink: byId('acceptance-view-link'),
@@ -2002,10 +2001,6 @@ if (!usbAvailable) {
   message(ui.connection, '当前浏览器不支持 USB 配置或刷机。你可以查看固件版本和使用帮助。连接或更新机器人，请在电脑的 Chrome 或 Edge 中打开知夏工作台。', 'warning');
 }
 setControls();
-ui.dashboardActions.append(ui.wecomPanel);
-ui.deviceSidebar.append(ui.storageSection, ui.managementSection, ui.connectionSection);
-ui.deviceWorkspace.append(ui.pendingPanel);
-ui.pendingPanel.append(ui.pendingSync);
 selectControlTab('network');
 void showWorkspaceView();
 if (usbAvailable) void connect({ interactive: false, firstLoad: true });

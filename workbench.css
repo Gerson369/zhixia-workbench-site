@@ -163,7 +163,6 @@ body:has(.unified-workbench) { min-height: 100vh; background: #1b1410; color: #f
 .heading-group { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; }
 .readout-count { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
 
-.device-sidebar { min-width: 0; }
 .pending-list { margin: 10px 0 0; padding-inline-start: 25px; }
 .pending-list li { padding: 5px 0; border-bottom: 1px solid var(--line); }
 .pending-list li:last-child { border-bottom: 0; }
@@ -551,7 +550,19 @@ body:has(.unified-workbench) { background: #121212; color: #e8e8e8; }
 .unified-workbench :is(code, #connected-version, #header-firmware, #header-battery, #wifi-current) {
   font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
 }
-.unified-workbench .dashboard-body { grid-template-columns: minmax(280px, 1fr) minmax(0, 2fr); gap: 10px; }
+.unified-workbench .dashboard-body {
+  grid-template:
+    "screen actions" auto
+    "capacity actions" auto
+    "support actions" 1fr / minmax(280px, 1fr) minmax(0, 2fr);
+  gap: 0 10px;
+}
+#screen-panel { grid-area: screen; }
+#dashboard-actions { grid-area: actions; }
+#device-capacity { grid-area: capacity; }
+.device-support { grid-area: support; min-width: 0; }
+.storage-subsection { border-block-start: 1px solid var(--line); margin-block-start: 12px; padding-block-start: 12px; }
+.storage-subsection h3 { margin: 0; font-size: 14px; }
 .unified-workbench .panel { border-radius: 6px; padding: 12px; background: var(--surface); }
 .unified-workbench .connection { border-inline-start: 1px solid var(--line); }
 .header-device { display: flex; align-items: center; gap: 12px; margin-inline-start: auto; white-space: nowrap; font-size: 12px; }
@@ -572,15 +583,16 @@ body:has(.unified-workbench) { background: #121212; color: #e8e8e8; }
   width: min(calc(100% - 20px), 1600px);
   margin-inline: auto;
 }
-#device-workspace[data-usb-unavailable] .dashboard-body { grid-template-columns: minmax(0, 1fr); }
-#device-workspace[data-usb-unavailable] .device-sidebar { max-width: 780px; }
+#device-workspace[data-usb-unavailable] .dashboard-body {
+  grid-template: "support" "capacity" / minmax(0, 1fr);
+  max-width: 780px;
+}
 .pending-panel {
   position: fixed; z-index: 5; inset: 60px 10px 10px auto; width: var(--pending-width, 280px);
   display: flex; flex-direction: column; overflow: auto;
 }
 .pending-panel .panel-title { display: block; }
 .pending-panel .panel-title > div { min-width: 0; }
-.pending-panel .panel-title > button { position: sticky; top: 100%; width: 100%; margin-top: 12px; }
 .pending-panel .pending-list { flex: 1; padding-inline-start: 22px; }
 .pending-panel > #pending-sync { width: 100%; margin-top: 12px; }
 .pending-panel .pending-list li { overflow-wrap: anywhere; }
@@ -617,6 +629,7 @@ body:has(.unified-workbench #connector-management:not([hidden]), .unified-workbe
 @media (max-width: 1100px) {
   .unified-workbench { width: calc(100% - 20px); margin: 0 auto; }
   .pending-panel { position: static; width: 100%; max-height: none; }
+  .pending-panel:has(.pending-list:empty):has(#pending-status:empty) { display: none; }
   #pending-resizer { display: none; }
   .pending-panel .panel-title { display: flex; }
 }
@@ -629,9 +642,9 @@ body:has(.unified-workbench #connector-management:not([hidden]), .unified-workbe
     margin-inline: auto;
   }
   .unified-workbench, .unified-workbench:has(#device-workspace[hidden], #device-workspace[data-usb-unavailable]) { width: 100%; }
-  .unified-workbench .dashboard-body { grid-template-columns: minmax(0, 1fr); }
-  #device-workspace[data-usb-unavailable] .device-sidebar { display: flex; flex-direction: column; }
-  #device-workspace[data-usb-unavailable] #connect { order: -1; }
+  .unified-workbench .dashboard-body {
+    grid-template: "screen" "actions" "capacity" "support" / minmax(0, 1fr);
+  }
   body:has(#device-workspace[data-usb-unavailable]) .header-device { display: none; }
   .header-device { order: 3; width: 100%; margin: 0; flex-wrap: wrap; }
   .mcp-table-head { display: none; }

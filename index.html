@@ -5,16 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <title>知夏工作台 · 桌面机器人配置</title>
-  <link rel="stylesheet" href="./workbench.css?v=web-1.0.5">
+  <link rel="stylesheet" href="./workbench.css?v=web-1.0.6">
   <link rel="stylesheet" href="./acceptance.css">
-  <script type="module" src="./workbench.mjs?v=web-1.0.5"></script>
+  <script type="module" src="./workbench.mjs?v=web-1.0.6"></script>
 </head>
 <body>
   <main class="workbench dashboard unified-workbench">
     <header class="masthead" id="home">
       <div class="brand">
         <h1><a id="home-link" class="home-link" href="#home" aria-label="知夏工作台首页">知夏工作台</a></h1>
-        <span class="web-version">网页 v1.0.5</span>
+        <span class="web-version">网页 v1.0.6</span>
       </div>
       <nav class="section-links" aria-label="主导航">
         <a id="device-view-link" href="#home" aria-current="page">设备总览</a>
@@ -45,75 +45,9 @@
       <a class="back-link" href="#firmware">查看固件版本</a>
       <a class="back-link" href="#acceptance">查看问题与验收</a>
     </div>
-    <section class="panel connection" id="connect" aria-labelledby="device-heading">
-      <div class="panel-title">
-        <h2 id="device-heading">设备连接</h2>
-        <div class="connection-actions">
-          <button id="connect-button" type="button" class="primary" aria-describedby="connection-status mac-usb-permission">连接并配置机器人</button>
-          <button id="refresh-button" type="button" class="quiet" disabled hidden>重新读取设备</button>
-        </div>
-      </div>
-      <p id="mac-usb-permission" class="secondary"><strong>Mac 用户</strong>插上数据线后，如果弹出「允许配件连接」，请先点「允许」，再连接机器人。</p>
-      <dl class="device-facts" id="device-facts" hidden>
-        <div><dt>当前固件</dt><dd id="connected-version">—</dd></div>
-        <div><dt>连接方式</dt><dd>USB 数据线</dd></div>
-        <div><dt>工具运行方式</dt><dd id="connected-mode">尚未读取</dd></div>
-        <div><dt>本次连接支持</dt><dd id="connected-capabilities">尚未读取</dd></div>
-      </dl>
-      <p id="firmware-status" class="secondary operation-status" role="status"></p>
-      <p id="connection-next" class="secondary operation-status"></p>
-      <div id="setup-access" class="setup-access" hidden>
-        <p id="setup-access-status" class="feedback" role="status"></p>
-        <button id="setup-access-check" type="button" class="secondary-button" disabled>检查网页配置授权</button>
-      </div>
-      <details class="config-details" id="xiaozhi-activation">
-        <summary>首次使用语音？激活小智设备</summary>
-        <ol class="recovery-steps">
-          <li>让机器人连上可访问互联网的 Wi-Fi。在机身打开「小伴」（已更名的设备可能显示「林知夏」），等屏幕显示 6 位小智验证码。</li>
-          <li><a href="https://xiaozhi.me/console/" class="back-link" target="_blank" rel="noopener noreferrer">打开小智控制台 ↗</a>，按官网提示注册或登录，打开「智能体 → 添加设备」。</li>
-          <li>在小智控制台输入机器人当前显示的 6 位验证码并提交。等待机器人完成激活，再唤醒试说一句话。</li>
-        </ol>
-        <p class="secondary">迟迟没有验证码时，先检查机身联网并重新进入「小伴」（已更名的设备进入「林知夏」）。验证码失效时，以机身新显示的数字为准。<a class="back-link" href="https://docs.xiaozhi.me/zh/getting-started/wifi-and-binding.html" target="_blank" rel="noopener noreferrer">小智官方绑定指引 ↗</a></p>
-      </details>
-      <details class="setup-guide" id="setup-guide">
-        <summary>连接帮助与设置说明</summary>
-        <div class="guide-paths">
-          <div>
-            <h3>已装知夏固件</h3>
-            <ol>
-              <li>打开机器人，用能传数据的 USB 线连接电脑。</li>
-              <li>用电脑版 Chrome 或 Edge 打开工作台，点「连接并配置机器人」。如果浏览器显示 USB 设备列表，请选中机器人。</li>
-              <li>1.1.3 起，主动连接后可以配置。自动重连时点「开始配置」。断开 USB 后权限结束。旧固件请按网页提示在机身授权。</li>
-            </ol>
-          </div>
-          <div>
-            <h3>刚拆箱的原厂新机</h3>
-            <p>网页首装暂未开放。可以先按 M5Stack 原厂说明完成开机和原厂设置。</p>
-            <p><a class="back-link" href="https://docs.m5stack.com/zh_CN/StackChan" target="_blank" rel="noopener noreferrer">查看原厂使用说明 ↗</a></p>
-          </div>
-        </div>
-        <p class="secondary">浏览器列表没有设备时，先换一根能传数据的线或换一个 USB 接口。提示端口被占用时，关闭其他打开同一台机器人的网页或工具，再连接一次。</p>
-        <dl class="compact-facts">
-          <div><dt>查看实时画面</dt><dd>使用机身「屏幕镜像」。</dd></div>
-          <div><dt>调用电脑上的工具</dt><dd>使用「电脑网关 / MCP」，电脑和机器人需在同一网络，电脑需保持运行。机器人直连 MCP 可以脱离电脑使用。</dd></div>
-          <div><dt>更换对话服务</dt><dd>使用「AI 接口」设置对话服务地址和凭据。</dd></div>
-        </dl>
-      </details>
-    </section>
 
-    <section class="panel pending-panel" id="pending-panel" aria-labelledby="pending-heading" hidden>
-      <div id="pending-resizer" class="drawer-resizer" role="separator" tabindex="0" aria-label="调整待写入侧栏宽度" aria-orientation="vertical"></div>
-      <div class="panel-title">
-        <div><h2 id="pending-heading">待写入变更</h2><p class="secondary">逐项写入并回读确认。断开前未写入的项目会清空；密码和 Secret 只留在本次页面内存中。</p></div>
-        <button id="pending-sync" class="primary" type="button">一键写入设备</button>
-      </div>
-      <ol id="pending-list" class="pending-list"></ol>
-      <p id="pending-empty" class="secondary">暂无待写入变更。</p>
-      <p id="pending-status" class="feedback" role="status"></p>
-    </section>
 
     <div class="dashboard-body">
-      <div class="device-sidebar" id="device-sidebar">
       <section class="panel" id="screen-panel" aria-labelledby="screen-heading">
         <div class="panel-title">
           <h2 id="screen-heading">机器人实时屏幕</h2>
@@ -138,33 +72,44 @@
         <p id="screen-status" class="feedback" role="status" aria-live="off">尚未连接机器人。</p>
         <p class="secondary screen-privacy">画面仅在本机显示，切换标签页时暂停刷新。</p>
       </section>
-      <section class="panel" aria-labelledby="diagnostics-heading">
-        <div class="panel-title">
-          <h2 id="diagnostics-heading">设备与容量</h2>
-          <button id="diagnostics-read" class="quiet" type="button" disabled>读取机身数据</button>
-        </div>
-        <p id="diagnostics-status" class="feedback" role="status">连接机器人后检查机身读数。</p>
-        <dl id="diagnostics-facts" class="compact-facts" hidden></dl>
-        <details class="config-details">
-          <summary>产品参数</summary>
-          <dl class="compact-facts">
-            <div><dt>系列</dt><dd>StackChan K151 / K151-R</dd></div>
-            <div><dt>处理器</dt><dd>ESP32-S3 · 双核 240 MHz</dd></div>
-            <div><dt>标称存储</dt><dd>16 MB 闪存 · 8 MB PSRAM</dd></div>
-            <div><dt>电池与触控屏</dt><dd>550 mAh · 2 英寸 320 × 240</dd></div>
-            <div><dt>无线连接</dt><dd>2.4 GHz Wi-Fi · 蓝牙 5 LE</dd></div>
-          </dl>
-          <p><a class="back-link" href="https://docs.m5stack.com/zh_CN/StackChan#规格参数" target="_blank" rel="noopener noreferrer">M5Stack 标称参数 ↗</a></p>
-        </details>
-      </section>
-      </div>
 
       <div class="dashboard-actions" id="dashboard-actions">
+        <div id="setup-access" class="setup-access" hidden>
+          <p id="setup-access-status" class="feedback" role="status"></p>
+          <button id="setup-access-check" type="button" class="secondary-button" disabled>检查网页配置授权</button>
+        </div>
         <div class="control-tabs" role="tablist" aria-label="设备配置">
           <button id="tab-network" type="button" role="tab" aria-selected="true" aria-controls="wifi">网络</button>
           <button id="tab-mcp" type="button" role="tab" aria-selected="false" aria-controls="connectors">连接器 MCP</button>
           <button id="tab-wecom" type="button" role="tab" aria-selected="false" aria-controls="wecom-panel">企业微信</button>
         </div>
+        <section class="panel wifi-panel" id="wifi" aria-labelledby="wifi-heading">
+          <div class="panel-title">
+            <h2 id="wifi-heading">机器人 Wi-Fi</h2>
+            <button id="wifi-scan" class="secondary-button" type="button" disabled hidden>搜索附近网络</button>
+          </div>
+          <p id="wifi-current" class="feedback" role="status">等待连接机器人，尚未读取当前网络。</p>
+          <ul class="wifi-results" id="wifi-results" aria-label="搜索到的 Wi-Fi 网络"></ul>
+          <p id="wifi-status" class="feedback operation-status" role="status"></p>
+          <details class="config-details" id="wifi-editor" hidden>
+            <summary>更换 Wi-Fi</summary>
+            <div class="editor">
+              <div>
+                <p class="secondary">通过 USB 为机器人配置 2.4 GHz Wi-Fi。</p>
+                <div class="wifi-fields">
+                  <label for="wifi-list">附近的网络<select id="wifi-list" disabled><option value="">选择网络，或直接填写名称</option></select></label>
+                  <label for="wifi-ssid">Wi-Fi 名称<input id="wifi-ssid" type="text" maxlength="32" autocomplete="off" disabled></label>
+                  <label for="wifi-password">Wi-Fi 密码<input id="wifi-password" type="password" maxlength="64" autocomplete="new-password" disabled></label>
+                </div>
+                <div class="actions">
+                  <button id="wifi-connect" type="button" class="primary" disabled>加入待写入</button>
+                  <button id="wifi-clear" type="button" class="quiet" disabled>清空</button>
+                </div>
+              </div>
+            </div>
+          </details>
+        </section>
+
         <section class="panel connectors" id="connectors" aria-labelledby="connector-heading">
           <div class="panel-title">
             <div class="heading-group">
@@ -243,81 +188,74 @@
           <div class="config-details">
             <button id="wecom-open" class="quiet" type="button" aria-controls="wecom-panel" aria-expanded="false">设置企业微信智能机器人</button>
           </div>
-          <aside class="workbench-drawer" id="wecom-panel" aria-labelledby="wecom-title" hidden>
-            <div id="wecom-resizer" class="drawer-resizer" role="separator" tabindex="0" aria-label="调整侧栏宽度" aria-orientation="vertical"></div>
-            <div class="panel-title">
-              <h2 id="wecom-title">企业微信智能机器人</h2>
-              <button id="wecom-close" class="quiet" type="button">关闭企微设置</button>
-            </div>
-            <p class="secondary">在企业微信「工作台 → 智能机器人」用 API 模式创建，选择「使用长连接」，获取 Bot ID 和 Secret。</p>
-            <p><a class="back-link" href="https://cloud.tencent.com/document/product/1831/137051" target="_blank" rel="noopener noreferrer">查看企业微信长连接配置步骤 ↗</a></p>
-            <p id="wecom-status" class="feedback" role="status">连接机器人后检查网页配置能力。</p>
-            <progress id="wecom-progress" max="3" value="0" aria-label="企微连接进度" hidden></progress>
-            <button id="wecom-access" class="secondary-button" type="button" hidden>开始配置</button>
-            <div id="wecom-controls" hidden>
-              <p class="secondary" id="wecom-draft-policy">加入待写入后会清空 Bot ID 和 Secret 输入框；只有点击「一键写入设备」才会发给机器人。断开 USB 或离开网页时清空本次未提交的输入。</p>
-              <div class="actions">
-                <button id="wecom-refresh" class="quiet" type="button">读取企微配置与最近会话</button>
-              </div>
-              <p id="wecom-account" class="secondary operation-status"></p>
-              <div id="wecom-saved-account" class="saved-account" hidden>
-                <button id="wecom-saved-name" type="button" class="quiet" aria-label="编辑已绑定的企微机器人名称"></button>
-                <span class="state-dot" aria-hidden="true"></span><span>机身已绑定</span>
-              </div>
-              <div id="wecom-credentials" class="mcp-fields">
-                <label for="wecom-name">机器人名称<input id="wecom-name" maxlength="32" autocomplete="off"></label>
-                <label for="wecom-bot-id">Bot ID<input id="wecom-bot-id" type="password" maxlength="128" autocomplete="off" placeholder="从企业微信复制 Bot ID"><small>仅首次连接账号时填写。</small></label>
-                <label for="wecom-secret">Secret<input id="wecom-secret" type="password" maxlength="256" autocomplete="new-password" aria-describedby="wecom-draft-policy" placeholder="从企业微信复制 Secret"><small>不会在网页中显示已保存的值。</small></label>
-              </div>
-              <div id="wecom-name-editor" class="inline-editor" hidden><label for="wecom-edit-name">机器人新名称<input id="wecom-edit-name" maxlength="32" autocomplete="off"></label><button id="wecom-name-save" class="quiet" type="button">加入待写入</button></div>
-              <label class="toggle-row" for="wecom-read-aloud"><span>收到已绑定会话的文字时朗读</span><input id="wecom-read-aloud" class="switch-input" type="checkbox" role="switch" aria-describedby="wecom-aloud-help" disabled><span class="switch-track" aria-hidden="true"></span></label>
-              <p id="wecom-aloud-help" class="secondary" role="status"></p>
-              <button id="wecom-save" class="primary" type="button" disabled>保存企微设置到机器人</button>
-              <div id="wecom-targets" class="target-list" role="group" aria-label="已绑定的企微会话"></div>
-              <div id="wecom-target-editor" class="inline-editor" hidden><label for="wecom-target-name">会话新名称<input id="wecom-target-name" maxlength="32" autocomplete="off"></label><button id="wecom-target-save" class="quiet" type="button">加入待写入</button></div>
-              <p class="secondary">显示「企微长连接已接通」后，给企微机器人发一条消息，群聊中请先 @ 它。再读取最近会话，选中发信人并设置语音称呼。绑定与朗读开关都需保存到机身。</p>
-              <div class="mcp-fields">
-                <label for="wecom-discovered">最近会话<select id="wecom-discovered"></select></label>
-                <label for="wecom-alias">语音称呼<input id="wecom-alias" maxlength="32" autocomplete="off"></label>
-              </div>
-              <button id="wecom-bind" class="secondary-button" type="button" disabled>加入待写入</button>
-            </div>
-          </aside>
         </section>
 
-        <section class="panel wifi-panel" id="wifi" aria-labelledby="wifi-heading">
+        <aside class="workbench-drawer" id="wecom-panel" aria-labelledby="wecom-title" hidden>
+          <div id="wecom-resizer" class="drawer-resizer" role="separator" tabindex="0" aria-label="调整侧栏宽度" aria-orientation="vertical"></div>
           <div class="panel-title">
-            <h2 id="wifi-heading">机器人 Wi-Fi</h2>
-            <button id="wifi-scan" class="secondary-button" type="button" disabled hidden>搜索附近网络</button>
+            <h2 id="wecom-title">企业微信智能机器人</h2>
+            <button id="wecom-close" class="quiet" type="button">关闭企微设置</button>
           </div>
-          <p id="wifi-current" class="feedback" role="status">等待连接机器人，尚未读取当前网络。</p>
-          <ul class="wifi-results" id="wifi-results" aria-label="搜索到的 Wi-Fi 网络"></ul>
-          <p id="wifi-status" class="feedback operation-status" role="status"></p>
-          <details class="config-details" id="wifi-editor" hidden>
-            <summary>更换 Wi-Fi</summary>
-            <div class="editor">
-              <div>
-                <p class="secondary">通过 USB 为机器人配置 2.4 GHz Wi-Fi。</p>
-                <div class="wifi-fields">
-                  <label for="wifi-list">附近的网络<select id="wifi-list" disabled><option value="">选择网络，或直接填写名称</option></select></label>
-                  <label for="wifi-ssid">Wi-Fi 名称<input id="wifi-ssid" type="text" maxlength="32" autocomplete="off" disabled></label>
-                  <label for="wifi-password">Wi-Fi 密码<input id="wifi-password" type="password" maxlength="64" autocomplete="new-password" disabled></label>
-                </div>
-                <div class="actions">
-                  <button id="wifi-connect" type="button" class="primary" disabled>加入待写入</button>
-                  <button id="wifi-clear" type="button" class="quiet" disabled>清空</button>
-                </div>
-              </div>
+          <p class="secondary">在企业微信「工作台 → 智能机器人」用 API 模式创建，选择「使用长连接」，获取 Bot ID 和 Secret。</p>
+          <p><a class="back-link" href="https://cloud.tencent.com/document/product/1831/137051" target="_blank" rel="noopener noreferrer">查看企业微信长连接配置步骤 ↗</a></p>
+          <p id="wecom-status" class="feedback" role="status">连接机器人后检查网页配置能力。</p>
+          <progress id="wecom-progress" max="3" value="0" aria-label="企微连接进度" hidden></progress>
+          <button id="wecom-access" class="secondary-button" type="button" hidden>开始配置</button>
+          <div id="wecom-controls" hidden>
+            <p class="secondary" id="wecom-draft-policy">加入待写入后会清空 Bot ID 和 Secret 输入框；只有点击「一键写入设备」才会发给机器人。断开 USB 或离开网页时清空本次未提交的输入。</p>
+            <div class="actions">
+              <button id="wecom-refresh" class="quiet" type="button">读取企微配置与最近会话</button>
             </div>
-          </details>
-        </section>
+            <p id="wecom-account" class="secondary operation-status"></p>
+            <div id="wecom-saved-account" class="saved-account" hidden>
+              <button id="wecom-saved-name" type="button" class="quiet" aria-label="编辑已绑定的企微机器人名称"></button>
+              <span class="state-dot" aria-hidden="true"></span><span>机身已绑定</span>
+            </div>
+            <div id="wecom-credentials" class="mcp-fields">
+              <label for="wecom-name">机器人名称<input id="wecom-name" maxlength="32" autocomplete="off"></label>
+              <label for="wecom-bot-id">Bot ID<input id="wecom-bot-id" type="password" maxlength="128" autocomplete="off" placeholder="从企业微信复制 Bot ID"><small>仅首次连接账号时填写。</small></label>
+              <label for="wecom-secret">Secret<input id="wecom-secret" type="password" maxlength="256" autocomplete="new-password" aria-describedby="wecom-draft-policy" placeholder="从企业微信复制 Secret"><small>不会在网页中显示已保存的值。</small></label>
+            </div>
+            <div id="wecom-name-editor" class="inline-editor" hidden><label for="wecom-edit-name">机器人新名称<input id="wecom-edit-name" maxlength="32" autocomplete="off"></label><button id="wecom-name-save" class="quiet" type="button">加入待写入</button></div>
+            <label class="toggle-row" for="wecom-read-aloud"><span>收到已绑定会话的文字时朗读</span><input id="wecom-read-aloud" class="switch-input" type="checkbox" role="switch" aria-describedby="wecom-aloud-help" disabled><span class="switch-track" aria-hidden="true"></span></label>
+            <p id="wecom-aloud-help" class="secondary" role="status"></p>
+            <button id="wecom-save" class="primary" type="button" disabled>保存企微设置到机器人</button>
+            <div id="wecom-targets" class="target-list" role="group" aria-label="已绑定的企微会话"></div>
+            <div id="wecom-target-editor" class="inline-editor" hidden><label for="wecom-target-name">会话新名称<input id="wecom-target-name" maxlength="32" autocomplete="off"></label><button id="wecom-target-save" class="quiet" type="button">加入待写入</button></div>
+            <p class="secondary">显示「企微长连接已接通」后，给企微机器人发一条消息，群聊中请先 @ 它。再读取最近会话，选中发信人并设置语音称呼。绑定与朗读开关都需保存到机身。</p>
+            <div class="mcp-fields">
+              <label for="wecom-discovered">最近会话<select id="wecom-discovered"></select></label>
+              <label for="wecom-alias">语音称呼<input id="wecom-alias" maxlength="32" autocomplete="off"></label>
+            </div>
+            <button id="wecom-bind" class="secondary-button" type="button" disabled>加入待写入</button>
+          </div>
+        </aside>
 
-        <section class="panel" id="storage" aria-labelledby="storage-heading">
+        <section class="panel pending-panel" id="pending-panel" aria-labelledby="pending-heading" hidden>
+          <div id="pending-resizer" class="drawer-resizer" role="separator" tabindex="0" aria-label="调整待写入侧栏宽度" aria-orientation="vertical"></div>
           <div class="panel-title">
-            <h2 id="storage-heading">TF 存储卡</h2>
+            <div><h2 id="pending-heading">待写入变更</h2><p class="secondary">逐项写入并回读确认。断开前未写入的项目会清空；密码和 Secret 只留在本次页面内存中。</p></div>
+          </div>
+          <ol id="pending-list" class="pending-list"></ol>
+          <p id="pending-empty" class="secondary">暂无待写入变更。</p>
+          <p id="pending-status" class="feedback" role="status"></p>
+          <button id="pending-sync" class="primary" type="button">一键写入设备</button>
+        </section>
+      </div>
+
+      <section class="panel" id="device-capacity" aria-labelledby="diagnostics-heading">
+        <div class="panel-title">
+          <h2 id="diagnostics-heading">设备与容量</h2>
+          <button id="diagnostics-read" class="quiet" type="button" disabled>读取机身数据</button>
+        </div>
+        <p id="diagnostics-status" class="feedback" role="status">连接机器人后检查机身读数。</p>
+        <dl id="diagnostics-facts" class="compact-facts" hidden></dl>
+        <section class="storage-subsection" id="storage" aria-labelledby="storage-heading">
+          <div class="panel-title">
+            <h3 id="storage-heading">TF 存储卡</h3>
             <div class="connection-actions">
               <button id="tf-access" class="quiet" type="button" hidden>检查机身授权</button>
-              <button id="tf-read" class="quiet" type="button" disabled>检测</button>
+              <button id="tf-read" class="quiet" type="button" disabled>检测 TF 卡</button>
             </div>
           </div>
           <p id="tf-capacity" class="secondary operation-status"></p>
@@ -336,7 +274,71 @@
             <p class="secondary">请在机身停止录音或等文件操作结束后再取卡。</p>
           </details>
         </section>
+        <details class="config-details">
+          <summary>产品参数</summary>
+          <dl class="compact-facts">
+            <div><dt>系列</dt><dd>StackChan K151 / K151-R</dd></div>
+            <div><dt>处理器</dt><dd>ESP32-S3 · 双核 240 MHz</dd></div>
+            <div><dt>标称存储</dt><dd>16 MB 闪存 · 8 MB PSRAM</dd></div>
+            <div><dt>电池与触控屏</dt><dd>550 mAh · 2 英寸 320 × 240</dd></div>
+            <div><dt>无线连接</dt><dd>2.4 GHz Wi-Fi · 蓝牙 5 LE</dd></div>
+          </dl>
+          <p><a class="back-link" href="https://docs.m5stack.com/zh_CN/StackChan#规格参数" target="_blank" rel="noopener noreferrer">M5Stack 标称参数 ↗</a></p>
+        </details>
+      </section>
 
+      <div class="device-support">
+        <section class="panel connection" id="connect" aria-labelledby="device-heading">
+          <div class="panel-title">
+            <h2 id="device-heading">设备连接</h2>
+            <div class="connection-actions">
+              <button id="connect-button" type="button" class="primary" aria-describedby="connection-status mac-usb-permission">连接并配置机器人</button>
+              <button id="refresh-button" type="button" class="quiet" disabled hidden>重新读取设备</button>
+            </div>
+          </div>
+          <p id="mac-usb-permission" class="secondary"><strong>Mac 用户</strong>插上数据线后，如果弹出「允许配件连接」，请先点「允许」，再连接机器人。</p>
+          <dl class="device-facts" id="device-facts" hidden>
+            <div><dt>当前固件</dt><dd id="connected-version">—</dd></div>
+            <div><dt>连接方式</dt><dd>USB 数据线</dd></div>
+            <div><dt>工具运行方式</dt><dd id="connected-mode">尚未读取</dd></div>
+            <div><dt>本次连接支持</dt><dd id="connected-capabilities">尚未读取</dd></div>
+          </dl>
+          <p id="firmware-status" class="secondary operation-status" role="status"></p>
+          <p id="connection-next" class="secondary operation-status"></p>
+          <details class="config-details" id="xiaozhi-activation">
+            <summary>首次使用语音？激活小智设备</summary>
+            <ol class="recovery-steps">
+              <li>让机器人连上可访问互联网的 Wi-Fi。在机身打开「小伴」（已更名的设备可能显示「林知夏」），等屏幕显示 6 位小智验证码。</li>
+              <li><a href="https://xiaozhi.me/console/" class="back-link" target="_blank" rel="noopener noreferrer">打开小智控制台 ↗</a>，按官网提示注册或登录，打开「智能体 → 添加设备」。</li>
+              <li>在小智控制台输入机器人当前显示的 6 位验证码并提交。等待机器人完成激活，再唤醒试说一句话。</li>
+            </ol>
+            <p class="secondary">迟迟没有验证码时，先检查机身联网并重新进入「小伴」（已更名的设备进入「林知夏」）。验证码失效时，以机身新显示的数字为准。<a class="back-link" href="https://docs.xiaozhi.me/zh/getting-started/wifi-and-binding.html" target="_blank" rel="noopener noreferrer">小智官方绑定指引 ↗</a></p>
+          </details>
+          <details class="setup-guide" id="setup-guide">
+            <summary>连接帮助与设置说明</summary>
+            <div class="guide-paths">
+              <div>
+                <h3>已装知夏固件</h3>
+                <ol>
+                  <li>打开机器人，用能传数据的 USB 线连接电脑。</li>
+                  <li>用电脑版 Chrome 或 Edge 打开工作台，点「连接并配置机器人」。如果浏览器显示 USB 设备列表，请选中机器人。</li>
+                  <li>1.1.3 起，主动连接后可以配置。自动重连时点「开始配置」。断开 USB 后权限结束。旧固件请按网页提示在机身授权。</li>
+                </ol>
+              </div>
+              <div>
+                <h3>刚拆箱的原厂新机</h3>
+                <p>网页首装暂未开放。可以先按 M5Stack 原厂说明完成开机和原厂设置。</p>
+                <p><a class="back-link" href="https://docs.m5stack.com/zh_CN/StackChan" target="_blank" rel="noopener noreferrer">查看原厂使用说明 ↗</a></p>
+              </div>
+            </div>
+            <p class="secondary">浏览器列表没有设备时，先换一根能传数据的线或换一个 USB 接口。提示端口被占用时，关闭其他打开同一台机器人的网页或工具，再连接一次。</p>
+            <dl class="compact-facts">
+              <div><dt>查看实时画面</dt><dd>使用机身「屏幕镜像」。</dd></div>
+              <div><dt>调用电脑上的工具</dt><dd>使用「电脑网关 / MCP」，电脑和机器人需在同一网络，电脑需保持运行。机器人直连 MCP 可以脱离电脑使用。</dd></div>
+              <div><dt>更换对话服务</dt><dd>使用「AI 接口」设置对话服务地址和凭据。</dd></div>
+            </dl>
+          </details>
+        </section>
         <section class="panel" id="management" aria-labelledby="management-heading">
           <h2 id="management-heading">本机高级设置</h2>
           <details class="config-details">
