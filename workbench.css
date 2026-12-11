@@ -163,6 +163,10 @@ body:has(.unified-workbench) { min-height: 100vh; background: #1b1410; color: #f
 .readout-count { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
 
 .device-sidebar { min-width: 0; }
+.pending-list { margin: 10px 0 0; padding-inline-start: 25px; }
+.pending-list li { padding: 5px 0; border-bottom: 1px solid var(--line); }
+.pending-list li:last-child { border-bottom: 0; }
+.pending-list button { margin-inline-start: 12px; }
 .screen-stage {
   display: grid;
   place-items: center;
@@ -181,7 +185,7 @@ body:has(.unified-workbench) { min-height: 100vh; background: #1b1410; color: #f
   z-index: 20;
   inset: 0 0 0 auto;
   box-sizing: border-box;
-  width: min(520px, 48vw);
+  width: var(--drawer-width, min(520px, 48vw));
   padding: 16px;
   overflow: auto;
   border-inline-start: 1px solid var(--control-line);
@@ -189,11 +193,28 @@ body:has(.unified-workbench) { min-height: 100vh; background: #1b1410; color: #f
   color: inherit;
   overscroll-behavior: contain;
 }
+.drawer-resizer {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 9px;
+  cursor: ew-resize;
+  touch-action: none;
+}
+.drawer-resizer:focus-visible { outline-offset: -3px; }
+.toggle-row { display: flex; align-items: center; gap: 8px; margin: 12px 0; }
+#wecom-progress { display: block; width: 100%; height: 8px; margin: 8px 0; accent-color: var(--accent); }
+#wecom-progress[hidden] { display: none; }
+@media (min-width: 901px) {
+  body:has(.workbench-drawer:not([hidden])) .workbench {
+    width: calc(100% - var(--drawer-width, min(520px, 48vw)));
+    margin-inline: auto var(--drawer-width, min(520px, 48vw));
+  }
+}
 .workbench-drawer > .panel-title {
   padding-bottom: 8px;
   border-bottom: 1px solid var(--line);
 }
-#screen-drawer { width: min(720px, 54vw); }
+#screen-drawer { width: var(--drawer-width, min(720px, 54vw)); }
 .delete-actions { margin-inline-start: auto; text-align: end; }
 .tool-names {
   display: grid;
@@ -245,6 +266,7 @@ body:has(.unified-workbench) { min-height: 100vh; background: #1b1410; color: #f
     border-inline-start: 0;
     border-top: 1px solid var(--control-line);
   }
+  .drawer-resizer { display: none; }
   .workbench-drawer > .panel-title {
     position: sticky;
     top: 0;
